@@ -1,0 +1,20 @@
+{
+  "method": "h1_3_sleep_replay",
+  "model_name": "Qwen/Qwen2.5-1.5B",
+  "seed": 42,
+  "nq_init": 0.1451,
+  "nq_final": 0.1756,
+  "rel_forgetting_drop": 0.0,
+  "core_init": 0.1032,
+  "core_final_param": 0.7608,
+  "core_final_hybrid": 0.8275,
+  "early_core_final": 0.7823,
+  "new_writes": 74,
+  "replay_writes": 149,
+  "total_fact_updates": 223,
+  "core_writes": 74,
+  "noise_writes": 0,
+  "gate_precision": 1.0,
+  "ext_buf_size": 330,
+  "wall_min": 8.91
+}

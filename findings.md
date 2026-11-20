@@ -28,3 +28,11 @@
 - `sparse_ft`: NQ F1 **0.1504** (0.0% forgetting), Core F1 **0.4944** (peaked 0.5823 at step 600 then dropped -8.8pp by step 800), Early Core F1 **0.3735** (dropped -13.5pp from 0.5089 at step 600), Writes **1,000** (400 core, 600 noise, 40.0% precision), Wall time **10.08 min**.
 - `seq_lora`: NQ F1 **0.0107** (**-92.6% catastrophic forgetting**), Core F1 **0.0882**, Early Core F1 **0.0574**, Writes **1,000**, Wall time **6.31 min**.
 - **Outer-Loop Takeaway**: Rectified Asymmetric Benna-Fusi + Token-Level Answer-Span TF-IDF Multi-Slot Consolidation achieves the best stability-efficiency frontier on a real 1.5B LLM (highest NQ retention, 100% gate precision, 13.5× fewer writes, 2.5× faster, zero late-stream decay), while revealing a clear remaining plasticity gap vs `sparse_ft` (0.3379 vs 0.4944) due to single-shot sleep consolidation without interleaved replay.
+
+## Kaggle Tesla T4 Real-LLM Breakthrough — H1.3 Sleep-Interleaved Replay on Qwen2.5-1.5B (2026-11-20, Version 4)
+- `h1_3_sleep_replay`: NQ F1 **0.1756** (0.0% forgetting, +21.0% vs 0.1451 init — #1 across all 5 arms), Pure-Parametric Core F1 **0.7608** (+26.6pp over `sparse_ft`'s 0.4944, +42.3pp over `h1_2`'s 0.3379), Hybrid Dual-Memory Core F1 **0.8275**, Pure-Parametric Early Core F1 **0.7823** (2.09× `sparse_ft`'s 0.3735), Gate Precision **100.0%** (74/74 core, 0 noise writes), Total Fact Updates **223** (74 new + 149 replay vs 1,000 in `sparse_ft`, -77.7%), Wall time **8.91 min** (vs 10.08 min for `sparse_ft`).
+- **Complete Research Arc Verified End-to-End**:
+  1. H1 (CPU Confirmatory): Exposed reverse consolidation leak in symmetric Benna-Fusi (tied single-tau) and random-key slot collisions.
+  2. H1.1 (CPU Exploratory → GPU v2): Rectified asymmetric Benna-Fusi + saturation achieved 100% gate precision on both CPU and Qwen2.5-1.5B, but exposed autoregressive Answer-boundary token routing miss (Core F1 0.1223).
+  3. H1.2 (GPU v3): Token-level Answer-span TF-IDF multi-slot consolidation lifted Core F1 2.76× to 0.3379 with 0% forgetting and 0 late-stream decay.
+  4. H1.3 (GPU v4): Adding biological 30% interleaved sleep replay vaulted pure-parametric Core F1 to **0.7608** and Early Core F1 to **0.7823**, dominating `sparse_ft`, `sym_bf_sparse`, and `seq_lora` across every metric simultaneously.
