@@ -1,0 +1,36 @@
+project: dual-memory-cl-llm
+research_question: "如何设计面向大语言模型的海马体-新皮层双记忆持续学习机制，以同时缓解参数级灾难性遗忘、外部存储功能性遗忘与跨事件情景绑定失效？"
+phase: bootstrap_complete
+status: ready_for_inner_loop
+created_at: "2026-11-20"
+locked_evaluation:
+  benchmarks:
+    - "TriviaQA / NaturalQuestions streaming fact acquisition & retention (Lin et al., 2025 setup)"
+    - "Episodic Knowledge Binding multi-event retrieval benchmark (Mantovani et al.)"
+    - "General capability retention suite (MMLU / GSM8K subset)"
+  primary_metrics:
+    - "New Knowledge Acquisition Accuracy (Plasticity)"
+    - "Old Knowledge Retention / Relative F1 Drop (Stability)"
+    - "Multi-Event Cued Recall F1 (Episodic Binding)"
+    - "Consolidation Compute & Storage Overhead (Efficiency)"
+  baselines:
+    - "Sequential LoRA"
+    - "I-LoRA (EMA dual-memory LoRA, arXiv:2402.18865)"
+    - "RAG-only External Episodic Store"
+    - "Sparse Memory Finetuning (TF-IDF slot routing, arXiv:2510.15103)"
+hypotheses:
+  - id: H1
+    slug: adaptive-benna-fusi-sparse-consolidation
+    title: "多时间尺度突触巩固驱动的外部-参数异步迁移（Benna-Fusi → Sparse Memory Slots）"
+    status: untested
+    priority: 1
+  - id: H2
+    slug: generative-cued-replay-subspace-isolation
+    title: "归因引导子空间隔离 + 生成式线索回放协同破解跨事件情景绑定失效"
+    status: untested
+    priority: 2
+  - id: H3
+    slug: surprise-gated-dual-speed-routing
+    title: "基于预测惊奇度与干扰熵的自适应双速路由（解决固定 EMA 与启发式 TF-IDF 的漂移）"
+    status: untested
+    priority: 3
