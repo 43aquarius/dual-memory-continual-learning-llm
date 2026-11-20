@@ -16,3 +16,8 @@
   - Never use symmetric diffusive coupling for multi-timescale consolidation gates when inter-session intervals exceed `1/c`.
   - Never prune an episodic buffer entry before verifying key-aligned slot convergence in parametric memory.
   - Current results are on a 64-dim NumPy neural memory-layer prototype (CPU); GPU validation on real Transformer hidden states + TriviaQA/NQ is required before claiming LLM-scale generality.
+
+## Kaggle Tesla T4 Real-LLM Results — Qwen2.5-1.5B (2026-11-20, Run v2)
+- **Confirmed at LLM scale**: `h1_1_rectified_bf` achieved **100.0% gate precision** (74/74 core writes, 0 noise writes) vs **0.0%** for `sym_bf_sparse` (0/120 core, 120 burst noise writes) and **40.0%** for `sparse_ft` (400/1000), while maintaining **0.0% NQ forgetting** (0.1451 -> 0.1609) in **3.24 min** (vs 10.45 min for `sparse_ft`).
+- **New Real-LLM Discovery (Why Core F1 lagged: 0.1223 vs 0.2707)**: Aligning 1 sparse slot key to the *whole-sequence mean-pooled* hidden state misses the *autoregressive `Answer:` boundary token* hidden state during generation, and 8 gradient steps on 1 slot under-fitted compared to `sparse_ft`'s 20 cumulative steps across 8 active slots per token.
+- **Next Hypothesis Refinement (H1.2)**: Align sparse slot keys to the **`Answer:` prompt-boundary hidden states** (or multi-token top-k TF-IDF slots gated by Rectified Benna-Fusi) + increase consolidation steps per sleep cycle + replace `peft` with pure-PyTorch `LoRALinear` to bypass Kaggle's `torchao 0.10.0` conflict.

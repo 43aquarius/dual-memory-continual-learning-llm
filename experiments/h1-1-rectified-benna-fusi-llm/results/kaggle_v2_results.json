@@ -1,0 +1,45 @@
+{
+  "hardware": "Kaggle Tesla T4",
+  "model": "Qwen/Qwen2.5-1.5B (bf16)",
+  "seed": 42,
+  "init": {"nq_f1": 0.1451, "core_f1": 0.1032},
+  "arms": [
+    {
+      "method": "h1_1_rectified_bf",
+      "nq_final": 0.1609,
+      "rel_forgetting_drop": 0.0,
+      "core_final": 0.1223,
+      "early_core_final": 0.1122,
+      "param_writes": 74,
+      "core_writes": 74,
+      "noise_writes": 0,
+      "gate_precision": 1.0,
+      "wall_min": 3.24
+    },
+    {
+      "method": "sym_bf_sparse",
+      "nq_final": 0.1496,
+      "rel_forgetting_drop": 0.0,
+      "core_final": 0.1223,
+      "early_core_final": 0.1122,
+      "param_writes": 120,
+      "core_writes": 0,
+      "noise_writes": 120,
+      "gate_precision": 0.0,
+      "wall_min": 3.87
+    },
+    {
+      "method": "sparse_ft",
+      "nq_final": 0.1472,
+      "rel_forgetting_drop": 0.0,
+      "core_final": 0.2707,
+      "early_core_final": 0.2320,
+      "param_writes": 1000,
+      "core_writes": 400,
+      "noise_writes": 600,
+      "gate_precision": 0.40,
+      "wall_min": 10.45
+    }
+  ],
+  "notes": "seq_lora crashed at init due to Kaggle preinstalled peft/torchao 0.10.0 mismatch. h1_1_rectified_bf confirmed 100% gate precision and 0% NQ forgetting, but underperformed sparse_ft on Core F1 (0.1223 vs 0.2707) due to sequence-mean-pool key misalignment at autoregressive Answer: boundary and low consolidation steps (8 vs 20 cumulative)."
+}
