@@ -1,0 +1,324 @@
+{
+  "full_ft": {
+    "pre_acc_init": {
+      "mean": 0.999,
+      "std": 0.002
+    },
+    "old_final": {
+      "mean": 0.042,
+      "std": 0.0163
+    },
+    "rel_forget_drop": {
+      "mean": 0.958,
+      "std": 0.0163
+    },
+    "core_final": {
+      "mean": 0.2,
+      "std": 0.0462
+    },
+    "early_at_250": {
+      "mean": 0.595,
+      "std": 0.1177
+    },
+    "early_final": {
+      "mean": 0.0,
+      "std": 0.0
+    },
+    "func_forget_drop": {
+      "mean": 1.0,
+      "std": 0.0
+    },
+    "h_mean": {
+      "mean": 0.0674,
+      "std": 0.0227
+    },
+    "param_writes": {
+      "mean": 1280.4,
+      "std": 7.0314
+    },
+    "final_ext_size": {
+      "mean": 0.0,
+      "std": 0.0
+    },
+    "wall_s": {
+      "mean": 0.7293,
+      "std": 0.0084
+    }
+  },
+  "seq_lora": {
+    "pre_acc_init": {
+      "mean": 0.999,
+      "std": 0.002
+    },
+    "old_final": {
+      "mean": 0.804,
+      "std": 0.0203
+    },
+    "rel_forget_drop": {
+      "mean": 0.1952,
+      "std": 0.0195
+    },
+    "core_final": {
+      "mean": 0.0517,
+      "std": 0.0062
+    },
+    "early_at_250": {
+      "mean": 0.175,
+      "std": 0.0387
+    },
+    "early_final": {
+      "mean": 0.0,
+      "std": 0.0
+    },
+    "func_forget_drop": {
+      "mean": 1.0,
+      "std": 0.0
+    },
+    "h_mean": {
+      "mean": 0.097,
+      "std": 0.0111
+    },
+    "param_writes": {
+      "mean": 1280.4,
+      "std": 7.0314
+    },
+    "final_ext_size": {
+      "mean": 0.0,
+      "std": 0.0
+    },
+    "wall_s": {
+      "mean": 1.4426,
+      "std": 0.0258
+    }
+  },
+  "rag_only": {
+    "pre_acc_init": {
+      "mean": 0.999,
+      "std": 0.002
+    },
+    "old_final": {
+      "mean": 0.999,
+      "std": 0.002
+    },
+    "rel_forget_drop": {
+      "mean": 0.0,
+      "std": 0.0
+    },
+    "core_final": {
+      "mean": 0.9983,
+      "std": 0.0033
+    },
+    "early_at_250": {
+      "mean": 1.0,
+      "std": 0.0
+    },
+    "early_final": {
+      "mean": 0.98,
+      "std": 0.0187
+    },
+    "func_forget_drop": {
+      "mean": 0.02,
+      "std": 0.0187
+    },
+    "h_mean": {
+      "mean": 0.9987,
+      "std": 0.0027
+    },
+    "param_writes": {
+      "mean": 0.0,
+      "std": 0.0
+    },
+    "final_ext_size": {
+      "mean": 800.0,
+      "std": 0.0
+    },
+    "wall_s": {
+      "mean": 0.6505,
+      "std": 0.0084
+    }
+  },
+  "sparse_ft": {
+    "pre_acc_init": {
+      "mean": 0.999,
+      "std": 0.002
+    },
+    "old_final": {
+      "mean": 0.906,
+      "std": 0.0111
+    },
+    "rel_forget_drop": {
+      "mean": 0.0931,
+      "std": 0.0095
+    },
+    "core_final": {
+      "mean": 0.345,
+      "std": 0.0397
+    },
+    "early_at_250": {
+      "mean": 0.565,
+      "std": 0.1079
+    },
+    "early_final": {
+      "mean": 0.025,
+      "std": 0.0274
+    },
+    "func_forget_drop": {
+      "mean": 0.9554,
+      "std": 0.0552
+    },
+    "h_mean": {
+      "mean": 0.4981,
+      "std": 0.0386
+    },
+    "param_writes": {
+      "mean": 1280.4,
+      "std": 7.0314
+    },
+    "final_ext_size": {
+      "mean": 0.0,
+      "std": 0.0
+    },
+    "wall_s": {
+      "mean": 1.8668,
+      "std": 0.0642
+    }
+  },
+  "h1_benna_fusi_sparse": {
+    "pre_acc_init": {
+      "mean": 0.999,
+      "std": 0.002
+    },
+    "old_final": {
+      "mean": 0.983,
+      "std": 0.004
+    },
+    "rel_forget_drop": {
+      "mean": 0.016,
+      "std": 0.0049
+    },
+    "core_final": {
+      "mean": 0.385,
+      "std": 0.0611
+    },
+    "early_at_250": {
+      "mean": 0.575,
+      "std": 0.0707
+    },
+    "early_final": {
+      "mean": 0.29,
+      "std": 0.049
+    },
+    "func_forget_drop": {
+      "mean": 0.4977,
+      "std": 0.0452
+    },
+    "h_mean": {
+      "mean": 0.5504,
+      "std": 0.0649
+    },
+    "param_writes": {
+      "mean": 77.4,
+      "std": 3.6111
+    },
+    "final_ext_size": {
+      "mean": 55.8,
+      "std": 6.9685
+    },
+    "wall_s": {
+      "mean": 0.3568,
+      "std": 0.0041
+    }
+  },
+  "h1_ablation_single_tau": {
+    "pre_acc_init": {
+      "mean": 0.999,
+      "std": 0.002
+    },
+    "old_final": {
+      "mean": 0.983,
+      "std": 0.0051
+    },
+    "rel_forget_drop": {
+      "mean": 0.016,
+      "std": 0.0058
+    },
+    "core_final": {
+      "mean": 0.3833,
+      "std": 0.0447
+    },
+    "early_at_250": {
+      "mean": 0.48,
+      "std": 0.04
+    },
+    "early_final": {
+      "mean": 0.33,
+      "std": 0.043
+    },
+    "func_forget_drop": {
+      "mean": 0.3137,
+      "std": 0.0543
+    },
+    "h_mean": {
+      "mean": 0.55,
+      "std": 0.0472
+    },
+    "param_writes": {
+      "mean": 85.6,
+      "std": 3.1369
+    },
+    "final_ext_size": {
+      "mean": 38.6,
+      "std": 5.1225
+    },
+    "wall_s": {
+      "mean": 0.3753,
+      "std": 0.0023
+    }
+  },
+  "h1_ablation_no_prune": {
+    "pre_acc_init": {
+      "mean": 0.999,
+      "std": 0.002
+    },
+    "old_final": {
+      "mean": 0.986,
+      "std": 0.0058
+    },
+    "rel_forget_drop": {
+      "mean": 0.013,
+      "std": 0.0068
+    },
+    "core_final": {
+      "mean": 0.9983,
+      "std": 0.0033
+    },
+    "early_at_250": {
+      "mean": 1.0,
+      "std": 0.0
+    },
+    "early_final": {
+      "mean": 0.98,
+      "std": 0.0187
+    },
+    "func_forget_drop": {
+      "mean": 0.02,
+      "std": 0.0187
+    },
+    "h_mean": {
+      "mean": 0.9921,
+      "std": 0.0029
+    },
+    "param_writes": {
+      "mean": 66.4,
+      "std": 3.4409
+    },
+    "final_ext_size": {
+      "mean": 800.0,
+      "std": 0.0
+    },
+    "wall_s": {
+      "mean": 0.8941,
+      "std": 0.0105
+    }
+  }
+}

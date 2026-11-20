@@ -1,7 +1,7 @@
 project: dual-memory-cl-llm
 research_question: "如何设计面向大语言模型的海马体-新皮层双记忆持续学习机制，以同时缓解参数级灾难性遗忘、外部存储功能性遗忘与跨事件情景绑定失效？"
-phase: bootstrap_complete
-status: ready_for_inner_loop
+phase: outer_loop_1_complete
+status: deepen_H1_1
 created_at: "2026-11-20"
 locked_evaluation:
   benchmarks:

@@ -1,0 +1,138 @@
+{
+  "sparse_ft": {
+    "old_acc": {
+      "mean": 0.906,
+      "std": 0.0208
+    },
+    "forget_pct": {
+      "mean": 0.0931,
+      "std": 0.0213
+    },
+    "core_acc": {
+      "mean": 0.384,
+      "std": 0.0383
+    },
+    "h_mean": {
+      "mean": 0.5384,
+      "std": 0.0386
+    },
+    "param_writes": {
+      "mean": 1300.0,
+      "std": 0.0
+    },
+    "core_writes": {
+      "mean": 500.0,
+      "std": 0.0
+    },
+    "noise_writes": {
+      "mean": 800.0,
+      "std": 0.0
+    },
+    "gate_precision": {
+      "mean": 0.3846,
+      "std": 0.0
+    }
+  },
+  "h1_single_tau_aligned": {
+    "old_acc": {
+      "mean": 0.997,
+      "std": 0.0024
+    },
+    "forget_pct": {
+      "mean": 0.002,
+      "std": 0.0024
+    },
+    "core_acc": {
+      "mean": 0.0,
+      "std": 0.0
+    },
+    "h_mean": {
+      "mean": 0.0,
+      "std": 0.0
+    },
+    "param_writes": {
+      "mean": 160.0,
+      "std": 0.0
+    },
+    "core_writes": {
+      "mean": 0.0,
+      "std": 0.0
+    },
+    "noise_writes": {
+      "mean": 160.0,
+      "std": 0.0
+    },
+    "gate_precision": {
+      "mean": 0.0,
+      "std": 0.0
+    }
+  },
+  "h1_sym_benna_fusi_aligned": {
+    "old_acc": {
+      "mean": 0.999,
+      "std": 0.002
+    },
+    "forget_pct": {
+      "mean": 0.0,
+      "std": 0.0
+    },
+    "core_acc": {
+      "mean": 0.0,
+      "std": 0.0
+    },
+    "h_mean": {
+      "mean": 0.0,
+      "std": 0.0
+    },
+    "param_writes": {
+      "mean": 24.2,
+      "std": 2.9257
+    },
+    "core_writes": {
+      "mean": 0.0,
+      "std": 0.0
+    },
+    "noise_writes": {
+      "mean": 24.2,
+      "std": 2.9257
+    },
+    "gate_precision": {
+      "mean": 0.0,
+      "std": 0.0
+    }
+  },
+  "h1_rect_benna_fusi_aligned": {
+    "old_acc": {
+      "mean": 0.993,
+      "std": 0.0051
+    },
+    "forget_pct": {
+      "mean": 0.006,
+      "std": 0.0058
+    },
+    "core_acc": {
+      "mean": 1.0,
+      "std": 0.0
+    },
+    "h_mean": {
+      "mean": 0.9965,
+      "std": 0.0026
+    },
+    "param_writes": {
+      "mean": 90.2,
+      "std": 2.3152
+    },
+    "core_writes": {
+      "mean": 90.2,
+      "std": 2.3152
+    },
+    "noise_writes": {
+      "mean": 0.0,
+      "std": 0.0
+    },
+    "gate_precision": {
+      "mean": 1.0,
+      "std": 0.0
+    }
+  }
+}
