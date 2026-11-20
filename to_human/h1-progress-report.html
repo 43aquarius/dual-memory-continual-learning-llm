@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>H1 内循环实验报告：对称 Benna-Fusi 的反向泄漏缺陷与整流巩固突破</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* Tier 3 Utilitarian · Deep Research · answer-first compact hero · section order: Verdict/Discovery -> Trajectory Line Chart -> Confirmatory Run 3 Table -> Root-Cause Diagnosis (2-col) -> Exploratory Run 4 Table + Gate Precision Bar Chart -> Outer Loop Decision (DEEPEN H1.1) & GPU Scaling Plan -> Sources · fonts: Space Grotesk + IBM Plex Sans + Noto Sans SC + IBM Plex Mono · palette: Gallery White #FFFFFF + Cobalt #2563EB/#1E40AF + Teal #0D9488/#115E59 · image radius: 0px · emphasis moment: 100.0% Gate Precision & 99.7% H-Mean · signature element: 800-Step Real 5-Seed Trajectory SVG */
+
+:root {
+  --paper: #FFFFFF;
+  --ink: #111827;
+  --ink2: #374151;
+  --mute: #4B5563;
+  --hair: #D1D5DB;
+  --accent: #2563EB;
+  --accent-text: #1E40AF;
+  --accent-2: #0D9488;
+  --accent-2-text: #115E59;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'IBM Plex Sans', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 16px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background: var(--paper);
+  padding: 64px clamp(24px, 10.4vw, 112px) 92px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 24px;
+}
+
+.span-12 { grid-column: 1 / -1; }
+.span-10 { grid-column: 1 / span 10; }
+.span-8  { grid-column: 1 / span 8; }
+
+@media (max-width: 860px) {
+  .span-10, .span-8 { grid-column: 1 / -1; }
+}
+
+.measure { max-width: 68ch; }
+
+h1 {
+  font-family: 'Space Grotesk', 'Noto Sans SC', sans-serif;
+  font-size: clamp(34px, 4.0vw, 50px);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  text-wrap: balance;
+  margin-bottom: 18px;
+}
+
+.deck {
+  font-size: 17.5px;
+  line-height: 1.65;
+  color: var(--ink2);
+  max-width: 66ch;
+  margin-bottom: 28px;
+}
+
+.hero-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  padding-top: 22px;
+  border-top: 2px solid var(--ink);
+}
+
+@media (max-width: 720px) {
+  .hero-metrics { grid-template-columns: 1fr; gap: 16px; }
+}
+
+.metric-val {
+  font-family: 'Space Grotesk', 'IBM Plex Mono', monospace;
+  font-size: clamp(30px, 3.4vw, 44px);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: var(--accent-text);
+  white-space: nowrap;
+}
+
+.metric-val.teal { color: var(--accent-2-text); }
+
+.metric-desc {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink2);
+  margin-top: 6px;
+}
+
+.sec {
+  margin-top: 64px;
+  padding-top: 26px;
+  border-top: 1px solid var(--hair);
+}
+
+h2 {
+  font-family: 'Space Grotesk', 'Noto Sans SC', sans-serif;
+  font-size: clamp(23px, 2.3vw, 30px);
+  font-weight: 700;
+  line-height: 1.26;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  text-wrap: balance;
+  margin-bottom: 16px;
+}
+
+h3 {
+  font-family: 'Space Grotesk', 'Noto Sans SC', sans-serif;
+  font-size: 18.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--ink);
+  margin-bottom: 10px;
+}
+
+p { color: var(--ink2); margin-bottom: 15px; }
+p:last-child { margin-bottom: 0; }
+
+a {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+a:hover { color: var(--ink); }
+
+figure { margin: 24px 0 8px; }
+
+.fig-title {
+  font-family: 'Space Grotesk', 'Noto Sans SC', sans-serif;
+  font-size: 17.5px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 12px;
+  line-height: 1.35;
+}
+
+figcaption {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--mute);
+  margin-top: 10px;
+  max-width: 78ch;
+}
+
+.table-wrap { width: 100%; overflow-x: auto; margin-top: 14px; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+thead th {
+  font-family: 'IBM Plex Mono', 'Noto Sans SC', monospace;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink);
+  border-bottom: 2px solid var(--ink);
+  padding: 10px 12px 10px 0;
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+
+tbody td {
+  border-bottom: 1px solid var(--hair);
+  padding: 12px 12px 12px 0;
+  vertical-align: top;
+  color: var(--ink2);
+}
+
+tbody td:first-child {
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+tr.highlight td {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+tr.highlight td:first-child {
+  color: var(--accent-text);
+}
+
+.num {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13.5px;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+.cols-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 36px;
+  margin-top: 18px;
+}
+
+@media (max-width: 780px) {
+  .cols-2 { grid-template-columns: 1fr; }
+}
+
+.col-item {
+  padding-top: 16px;
+  border-top: 1px solid var(--hair);
+}
+
+.code-line {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13.5px;
+  color: var(--ink);
+  margin: 10px 0;
+  padding-left: 14px;
+  border-left: 2px solid var(--accent);
+}
+
+.pull-quote {
+  margin: 48px 0 8px;
+  padding: 24px 0;
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--hair);
+}
+
+.pull-quote blockquote {
+  font-family: 'Space Grotesk', 'Noto Sans SC', sans-serif;
+  font-size: clamp(21px, 2.3vw, 28px);
+  font-weight: 600;
+  line-height: 1.42;
+  color: var(--ink);
+  max-width: 46ch;
+}
+
+.pull-quote p {
+  font-size: 14px;
+  color: var(--mute);
+  margin-top: 10px;
+}
+
+ol.steps {
+  list-style: none;
+  counter-reset: st;
+  margin-top: 14px;
+}
+
+ol.steps li {
+  counter-increment: st;
+  position: relative;
+  padding-left: 34px;
+  margin-bottom: 12px;
+  color: var(--ink2);
+}
+
+ol.steps li::before {
+  content: counter(st, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  color: var(--accent-text);
+  font-weight: 500;
+}
+</style>
+</head>
+<body>
+
+<header class="grid">
+  <div class="span-10">
+    <h1>对称 Benna-Fusi 耦合存在反向泄漏缺陷；整流巩固与键对齐槽位将 H-Mean 推升至 99.7%</h1>
+    <p class="deck">
+      在 CPU 64 维神经记忆层受控机理基准（5 个随机种子，800 步持续流）上完成 H1 预注册验证与探索性诊断后，我们发现原始对称 Benna-Fusi 耦合会在间隔期将慢变量反向泄回快变量，导致其在突发噪声流下门控精确率跌至 0%。引入前向整流耦合、突触饱和（间隔效应）与键对齐稀疏槽位分配（H1.1）后，门控精确率达到 100.0%，参数写入量较直接稀疏微调减少 93.1%。
+    </p>
+  </div>
+  <div class="span-12">
+    <div class="hero-metrics">
+      <div>
+        <div class="metric-val">99.7% ± 0.3%</div>
+        <div class="metric-desc">H1.1 整流 Benna-Fusi + 键对齐槽位在突发噪声流下的新旧知识调和均值（直接稀疏微调为 53.8%）。</div>
+      </div>
+      <div>
+        <div class="metric-val teal">100.0%</div>
+        <div class="metric-desc">H1.1 巩固门控精确率（90 次核心写入、0 次突发噪声误写；对称 Benna-Fusi 与单时间尺度均为 0.0%）。</div>
+      </div>
+      <div>
+        <div class="metric-val">−93.1%</div>
+        <div class="metric-desc">参数级梯度写入次数从直接稀疏微调的 1,300 次降至 90 次，旧知识遗忘跌幅仅 0.6%（对照为 9.3%）。</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="sec grid">
+  <div class="span-12">
+    <h2>800 步持续流轨迹：H1.1 稳定锁住 100% 核心召回，对称耦合与直接稀疏微调均发生退化</h2>
+    <figure>
+      <div class="fig-title">整流 Benna-Fusi 在第 300 步后稳定保持 100% 核心召回，而对称耦合因反向泄漏在第 800 步崩塌至 0%</div>
+      <svg viewBox="0 0 700 360" width="100%" role="img" aria-label="800步持续流中三种方法的核心事实召回率变化轨迹">
+        <!-- Gridlines (Y: 0% at y=290, 100% at y=40; scale: 2.5 px per %) -->
+        <line x1="70" y1="40"  x2="560" y2="40"  stroke="#E5E7EB" stroke-width="1"/>
+        <line x1="70" y1="102.5" x2="560" y2="102.5" stroke="#E5E7EB" stroke-width="1"/>
+        <line x1="70" y1="165" x2="560" y2="165" stroke="#E5E7EB" stroke-width="1"/>
+        <line x1="70" y1="227.5" x2="560" y2="227.5" stroke="#E5E7EB" stroke-width="1"/>
+        <line x1="70" y1="290" x2="560" y2="290" stroke="#9CA3AF" stroke-width="1.2"/>
+        <line x1="70" y1="40"  x2="70"  y2="290" stroke="#9CA3AF" stroke-width="1.2"/>
+
+        <!-- Y-axis ticks -->
+        <text x="58" y="45"    text-anchor="end" fill="#4B5563" font-family="IBM Plex Mono, monospace" font-size="13">100%</text>
+        <text x="58" y="107.5" text-anchor="end" fill="#4B5563" font-family="IBM Plex Mono, monospace" font-size="13">75%</text>
+        <text x="58" y="170"   text-anchor="end" fill="#4B5563" font-family="IBM Plex Mono, monospace" font-size="13">50%</text>
+        <text x="58" y="232.5" text-anchor="end" fill="#4B5563" font-family="IBM Plex Mono, monospace" font-size="13">25%</text>
+        <text x="58" y="295"   text-anchor="end" fill="#4B5563" font-family="IBM Plex Mono, monospace" font-size="13">0%</text>
+
+        <!-- X-axis ticks (steps 100..800 mapped to x=105..560, step=65px) -->
+        <text x="105" y="314" text-anchor="middle" fill="#4B5563" font-family="IBM Plex Mono, monospace" font-size="13">100</text>
+        <text x="170" y="314" text-anchor="middle" fill="#4B5563" font-family="IBM Plex Mono, monospace" font-size="13">200</text>
+        <text x="235" y="314" text-anchor="middle" fill="#4B5563" font-family="IBM Plex Mono, monospace" font-size="13">300</text>
+        <text x="300" y="314" text-anchor="middle" fill="#4B5563" font-family="IBM Plex Mono, monospace" font-size="13">400</text>
+        <text x="365" y="314" text-anchor="middle" fill="#4B5563" font-family="IBM Plex Mono, monospace" font-size="13">500</text>
+        <text x="430" y="314" text-anchor="middle" fill="#4B5563" font-family="IBM Plex Mono, monospace" font-size="13">600</text>
+        <text x="495" y="314" text-anchor="middle" fill="#4B5563" font-family="IBM Plex Mono, monospace" font-size="13">700</text>
+        <text x="560" y="314" text-anchor="middle" fill="#4B5563" font-family="IBM Plex Mono, monospace" font-size="13">800</text>
+        <text x="315" y="342" text-anchor="middle" fill="#4B5563" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="13.5">持续学习流步数（Run 4，含突发噪声干扰，5 种子均值）</text>
+
+        <!-- Line 1: H1.1 Rectified Benna-Fusi + Aligned Slots: 49.4, 83.4, 100, 100, 100, 100, 100, 100 -->
+        <polyline fill="none" stroke="#2563EB" stroke-width="3"
+          points="105,166.5 170,81.5 235,40 300,40 365,40 430,40 495,40 560,40"/>
+        <circle cx="105" cy="166.5" r="4" fill="#2563EB"/>
+        <circle cx="170" cy="81.5"  r="4" fill="#2563EB"/>
+        <circle cx="235" cy="40"    r="4" fill="#2563EB"/>
+        <circle cx="560" cy="40"    r="4.5" fill="#2563EB"/>
+        <text x="572" y="45" fill="#1E40AF" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="14" font-weight="700">H1.1 整流 (100%)</text>
+
+        <!-- Line 2: Direct Sparse Memory FT: 34.2, 52.0, 59.4, 60.2, 60.2, 53.4, 45.6, 38.4 -->
+        <polyline fill="none" stroke="#0D9488" stroke-width="2.5"
+          points="105,204.5 170,160.0 235,141.5 300,139.5 365,139.5 430,156.5 495,176.0 560,194.0"/>
+        <circle cx="300" cy="139.5" r="3.5" fill="#0D9488"/>
+        <circle cx="560" cy="194.0" r="4" fill="#0D9488"/>
+        <text x="572" y="199" fill="#115E59" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="14" font-weight="600">直接稀疏 (38.4%)</text>
+
+        <!-- Line 3: Symmetric Benna-Fusi: 31.0, 51.8, 58.2, 54.0, 34.8, 13.8, 0.4, 0.0 -->
+        <polyline fill="none" stroke="#6B7280" stroke-width="2.2" stroke-dasharray="6,4"
+          points="105,212.5 170,160.5 235,144.5 300,155.0 365,203.0 430,255.5 495,289.0 560,290.0"/>
+        <circle cx="235" cy="144.5" r="3.5" fill="#6B7280"/>
+        <circle cx="560" cy="290.0" r="4" fill="#6B7280"/>
+        <text x="572" y="293" fill="#4B5563" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="14">对称 BF (0.0%)</text>
+      </svg>
+      <figcaption>实测轨迹来自 5 个随机种子（42, 101, 202, 303, 404）的 Run 4 实验日志。对称 Benna-Fusi 在前 300 步依赖外部缓冲维持 58.2% 召回，但因核心事实始终无法突破巩固阈值，随外部衰减剪枝最终归零。</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="sec grid">
+  <div class="span-12">
+    <h2>预注册验证结果（Confirmatory Run 3）：原始 H1 达成部分目标但触发证伪条件</h2>
+    <p class="measure">
+      严格按照 Git 预注册协议（提交 <code>814bdfa</code>）执行 7 种方法、5 个随机种子对照后，原始 H1（对称 Benna-Fusi + 固定随机稀疏键）展现出显著的抗遗忘与写入节省优势，但也暴露出两个触发证伪条件的短板：一是与单时间尺度消融（<code>h1_ablation_single_tau</code>）的 H-Mean 完全打平（55.0% vs 55.0%）；二是固定随机键冲突使核心召回止步于 38.5%。
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>方法（Confirmatory Run 3）</th>
+            <th>旧知识保留</th>
+            <th>相对遗忘</th>
+            <th>核心新知识</th>
+            <th>早期事实@800</th>
+            <th>调和均值 H-Mean</th>
+            <th>参数写入</th>
+            <th>末期外存</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Full Fine-Tuning</td>
+            <td class="num">4.2 ± 1.6%</td>
+            <td class="num">95.8%</td>
+            <td class="num">20.0 ± 4.6%</td>
+            <td class="num">0.0%</td>
+            <td class="num">6.7 ± 2.3%</td>
+            <td class="num">1,280</td>
+            <td class="num">0</td>
+          </tr>
+          <tr>
+            <td>Sequential LoRA (r=8)</td>
+            <td class="num">80.4 ± 2.0%</td>
+            <td class="num">19.5%</td>
+            <td class="num">5.2 ± 0.6%</td>
+            <td class="num">0.0%</td>
+            <td class="num">9.7 ± 1.1%</td>
+            <td class="num">1,280</td>
+            <td class="num">0</td>
+          </tr>
+          <tr>
+            <td>RAG-Only（无剪枝外存）</td>
+            <td class="num">99.9 ± 0.2%</td>
+            <td class="num">0.0%</td>
+            <td class="num">99.8 ± 0.3%</td>
+            <td class="num">98.0%</td>
+            <td class="num">99.9 ± 0.3%</td>
+            <td class="num">0</td>
+            <td class="num">800</td>
+          </tr>
+          <tr>
+            <td>Sparse Memory FT (Lin 2025)</td>
+            <td class="num">90.6 ± 1.1%</td>
+            <td class="num">9.3%</td>
+            <td class="num">34.5 ± 4.0%</td>
+            <td class="num">2.5%</td>
+            <td class="num">49.8 ± 3.9%</td>
+            <td class="num">1,280</td>
+            <td class="num">0</td>
+          </tr>
+          <tr class="highlight">
+            <td>H1 对称 Benna-Fusi + 随机键</td>
+            <td class="num">98.3 ± 0.4%</td>
+            <td class="num">1.6%</td>
+            <td class="num">38.5 ± 6.1%</td>
+            <td class="num">29.0%</td>
+            <td class="num">55.0 ± 6.5%</td>
+            <td class="num">77</td>
+            <td class="num">56</td>
+          </tr>
+          <tr>
+            <td>Ablation: 单时间尺度衰减</td>
+            <td class="num">98.3 ± 0.5%</td>
+            <td class="num">1.6%</td>
+            <td class="num">38.3 ± 4.5%</td>
+            <td class="num">33.0%</td>
+            <td class="num">55.0 ± 4.7%</td>
+            <td class="num">86</td>
+            <td class="num">39</td>
+          </tr>
+          <tr>
+            <td>Ablation: H1 禁用外存剪枝</td>
+            <td class="num">98.6 ± 0.6%</td>
+            <td class="num">1.3%</td>
+            <td class="num">99.8 ± 0.3%</td>
+            <td class="num">98.0%</td>
+            <td class="num">99.2 ± 0.3%</td>
+            <td class="num">66</td>
+            <td class="num">800</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="sec grid">
+  <div class="span-10">
+    <h2>外循环机理诊断：为什么原始对称 Benna-Fusi 会在预注册消融中失利？</h2>
+  </div>
+  <div class="span-12 cols-2">
+    <div class="col-item">
+      <h3>缺陷一：对称扩散耦合引发“反向巩固泄漏”</h3>
+      <p>
+        在 <a href="https://arxiv.org/abs/2605.05097" target="_blank" rel="noopener noreferrer">Memini (2026)</a> 设想的经典对称 Benna-Fusi 方程中，快慢变量通过双向扩散项耦合：
+      </p>
+      <div class="code-line">du_slow/dt = -u_slow / tau_slow + c * (u_fast - u_slow)</div>
+      <p>
+        当一条跨会话的长期核心事实在两次出现之间间隔 60–120 步时，<code>u_fast</code> 迅速归零，此时 <code>c * (u_fast - u_slow)</code> 变为负向抽水项 <code>-c * u_slow</code>，导致慢变量以 <code>1/c ≈ 10</code> 步的极快速度反向泄空，彻底丧失 <code>tau_slow</code> 的长时记忆优势。相反，短时突发噪声（5 步内连现 3 次）因 <code>u_fast</code> 持续高位反而轻松冲高 <code>u_slow</code>（实测突发峰值 0.455 &gt; 间隔核心 0.219）。
+      </p>
+    </div>
+    <div class="col-item">
+      <h3>缺陷二：固定随机键下的稀疏槽位互相踩踏</h3>
+      <p>
+        在 64 维空间中，当 77 条巩固记忆被顺序写入 512 个固定高斯随机键的 Top-4 稀疏槽位时，后到达的批次会反复覆盖早先巩固记忆共享的槽位；一旦外部缓冲同步剪枝，未收敛的槽位信息即永久丢失（Run 3 中核心召回仅 38.5%）。
+      </p>
+      <p>
+        <strong>H1.1 机理修正：</strong>将双向耦合改为<strong>前向整流巩固</strong>（<code>flow = c * max(0, u_fast - u_slow)</code>）并施加<strong>快变量突触饱和上限</strong>（模拟神经科学长时程增强的“间隔效应”），同时在睡眠巩固期按预训练最低频次分配<strong>键对齐稀疏槽位</strong>，阻断新旧槽位踩踏。
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="sec grid">
+  <div class="span-12">
+    <h2>探索性验证（Exploratory Run 4）：突发噪声流下 H1.1 实现 100% 门控精确率</h2>
+    <p class="measure">
+      在混合 100 条跨会话间隔核心事实、160 条短时突发干扰（5 步内连现 3 次后消失）与 320 条单次噪声的 800 步流上，单时间尺度衰减与对称 Benna-Fusi 全部被突发噪声欺骗（门控精确率 0.0%），而 H1.1 实现 0 次噪声误写与 99.7% H-Mean。
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>方法（Exploratory Run 4，突发噪声流）</th>
+            <th>旧知识保留</th>
+            <th>相对遗忘</th>
+            <th>核心新知识</th>
+            <th>调和均值 H-Mean</th>
+            <th>总写入</th>
+            <th>噪声误写</th>
+            <th>门控精确率</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Sparse Memory FT (Lin 2025)</td>
+            <td class="num">90.6 ± 2.1%</td>
+            <td class="num">9.3%</td>
+            <td class="num">38.4 ± 3.8%</td>
+            <td class="num">53.8 ± 3.9%</td>
+            <td class="num">1,300</td>
+            <td class="num">800</td>
+            <td class="num">38.5%</td>
+          </tr>
+          <tr>
+            <td>单时间尺度衰减 + 键对齐槽位</td>
+            <td class="num">99.7 ± 0.2%</td>
+            <td class="num">0.2%</td>
+            <td class="num">0.0 ± 0.0%</td>
+            <td class="num">0.0 ± 0.0%</td>
+            <td class="num">160</td>
+            <td class="num">160</td>
+            <td class="num">0.0%</td>
+          </tr>
+          <tr>
+            <td>对称 Benna-Fusi + 键对齐槽位</td>
+            <td class="num">99.9 ± 0.2%</td>
+            <td class="num">0.0%</td>
+            <td class="num">0.0 ± 0.0%</td>
+            <td class="num">0.0 ± 0.0%</td>
+            <td class="num">24</td>
+            <td class="num">24</td>
+            <td class="num">0.0%</td>
+          </tr>
+          <tr class="highlight">
+            <td>H1.1 整流 Benna-Fusi + 键对齐槽位</td>
+            <td class="num">99.3 ± 0.5%</td>
+            <td class="num">0.6%</td>
+            <td class="num">100.0 ± 0.0%</td>
+            <td class="num">99.7 ± 0.3%</td>
+            <td class="num">90</td>
+            <td class="num">0</td>
+            <td class="num">100.0%</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="span-12">
+    <figure>
+      <div class="fig-title">只有整流型 Benna-Fusi 能够过滤短时突发干扰，实现 100% 精准巩固</div>
+      <svg viewBox="0 0 680 265" width="100%" role="img" aria-label="四种方法在突发噪声流下的巩固门控精确率对比">
+        <line x1="230" y1="24" x2="230" y2="216" stroke="#D1D5DB" stroke-width="1"/>
+        <line x1="330" y1="24" x2="330" y2="216" stroke="#E5E7EB" stroke-width="1"/>
+        <line x1="430" y1="24" x2="430" y2="216" stroke="#E5E7EB" stroke-width="1"/>
+        <line x1="530" y1="24" x2="530" y2="216" stroke="#E5E7EB" stroke-width="1"/>
+        <line x1="630" y1="24" x2="630" y2="216" stroke="#E5E7EB" stroke-width="1"/>
+
+        <!-- Row 1: H1.1 Rectified BF 100.0% -->
+        <text x="216" y="58" text-anchor="end" fill="#1E40AF" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="14" font-weight="700">H1.1 整流 Benna-Fusi</text>
+        <rect x="230" y="38" width="400" height="28" fill="#2563EB"/>
+        <text x="638" y="57" fill="#1E40AF" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="700">100%</text>
+
+        <!-- Row 2: Sparse Memory FT 38.5% -->
+        <text x="216" y="106" text-anchor="end" fill="#111827" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="14">直接稀疏微调 (无门控)</text>
+        <rect x="230" y="86" width="154" height="28" fill="#0D9488"/>
+        <text x="394" y="105" fill="#115E59" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600">38.5%</text>
+
+        <!-- Row 3: Symmetric BF 0.0% -->
+        <text x="216" y="154" text-anchor="end" fill="#4B5563" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="14">对称 Benna-Fusi</text>
+        <rect x="230" y="134" width="4" height="28" fill="#9CA3AF"/>
+        <text x="244" y="153" fill="#4B5563" font-family="IBM Plex Mono, monospace" font-size="14">0.0% (24 误写)</text>
+
+        <!-- Row 4: Single-tau 0.0% -->
+        <text x="216" y="202" text-anchor="end" fill="#4B5563" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="14">单时间尺度衰减</text>
+        <rect x="230" y="182" width="4" height="28" fill="#9CA3AF"/>
+        <text x="244" y="201" fill="#4B5563" font-family="IBM Plex Mono, monospace" font-size="14">0.0% (160 误写)</text>
+
+        <!-- X-axis -->
+        <text x="230" y="238" text-anchor="middle" fill="#4B5563" font-family="IBM Plex Mono, monospace" font-size="13">0%</text>
+        <text x="330" y="238" text-anchor="middle" fill="#4B5563" font-family="IBM Plex Mono, monospace" font-size="13">25%</text>
+        <text x="430" y="238" text-anchor="middle" fill="#4B5563" font-family="IBM Plex Mono, monospace" font-size="13">50%</text>
+        <text x="530" y="238" text-anchor="middle" fill="#4B5563" font-family="IBM Plex Mono, monospace" font-size="13">75%</text>
+        <text x="630" y="238" text-anchor="middle" fill="#4B5563" font-family="IBM Plex Mono, monospace" font-size="13">100%</text>
+        <text x="430" y="258" text-anchor="middle" fill="#4B5563" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="13">巩固门控精确率 = 核心事实写入量 / 总参数写入量</text>
+      </svg>
+      <figcaption>数据来源：Run 4 五随机种子汇总（<code>summary_v2_exploratory.json</code>）。本实验为探索性机理验证（64 维 CPU 原型），需在真实 Transformer 隐藏状态上进行预注册复现。</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="sec grid">
+  <div class="span-10 measure">
+    <h2>外循环决策（DEEPEN → H1.1）与向真实 LLM / GPU 扩展的下一步</h2>
+    <p>
+      依据 Autoresearch 外循环准则，本次发现满足<strong>深化（DEEPEN）</strong>条件：我们不仅解释了对称 Benna-Fusi 失效的精确动力学原因，还给出了可验证的数学修正。但必须明确当前局限——本轮实证运行在 64 维 NumPy 记忆层原型上，尚未检验真实大语言模型（如 Llama-3 / Qwen2.5 + Product-Key Memory Layer）在高维语义重叠与自然语言泛化上的表现。
+    </p>
+    <ol class="steps">
+      <li><strong>预注册 H1.1 真实 LLM 验证协议：</strong>在单卡 GPU 上基于 <a href="https://arxiv.org/abs/2510.15103" target="_blank" rel="noopener noreferrer">Sparse Memory Finetuning (Lin et al., 2025)</a> 架构接入外部整流 Benna-Fusi 巩固门控，在 TriviaQA（含突发干扰文档）+ NaturalQuestions 保留集上复现并检验键对齐槽位迁移。</li>
+      <li><strong>叠加 H2 跨事件情景绑定测试：</strong>检验键对齐稀疏槽位是否会因“单事件独占槽位”而削弱多事件联合召回，并测试在睡眠巩固阶段引入生成式线索回放（GCR）的协同增益。</li>
+      <li><strong>边界压力测试：</strong>系统扫描间隔分布（泊松流、长尾 Zipf 流）与知识反转冲突场景，验证整流 Benna-Fusi 阈值是否需要自适应归一化。</li>
+    </ol>
+  </div>
+
+  <div class="span-12">
+    <div class="pull-quote">
+      <blockquote>“生物突触巩固不是双向扩散，而是带饱和效应的单向棘轮——去掉反向泄漏，双记忆门控才真正具备区分长期规律与短时噪声的能力。”</blockquote>
+      <p>Autoresearch 工作区已提交实验结果（<code>e5c1d2f</code>），<code>research-state.yaml</code> 状态已推进至 <code>deepen_H1_1</code>。</p>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

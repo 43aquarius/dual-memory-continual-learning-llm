@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>H1.2 真实 LLM（Qwen2.5-1.5B）Kaggle Tesla T4 四组对照实验报告</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* Tier 3 Utilitarian · Deep Research · answer-first compact hero · section order: Verdict/Metrics -> 800-Step Real-LLM Core F1 Trajectory SVG -> 4-Arm Full Benchmark Table -> NQ Retention & Forgetting SVG Bar Chart -> Mechanistic Synthesis (H1.1->H1.2 Breakthrough + Plasticity-Stability Tradeoff) -> Outer-Loop Next Steps · fonts: Space Grotesk + IBM Plex Sans + Noto Sans SC + IBM Plex Mono · palette: Gallery White #FFFFFF + Cobalt #2563EB/#1E40AF + Teal #0D9488/#115E59 · image radius: 0px · emphasis moment: 100.0% Gate Precision & 0.0% Forgetting vs -92.6% LoRA Collapse · signature element: 4-Arm Real-LLM Qwen2.5-1.5B 800-Step Trajectory SVG */
+
+:root {
+  --paper: #FFFFFF;
+  --ink: #111827;
+  --ink2: #374151;
+  --mute: #4B5563;
+  --hair: #D1D5DB;
+  --accent: #2563EB;
+  --accent-text: #1E40AF;
+  --accent-2: #0D9488;
+  --accent-2-text: #115E59;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'IBM Plex Sans', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 16px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background: var(--paper);
+  padding: 64px clamp(24px, 10.4vw, 112px) 92px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 24px;
+}
+
+.span-12 { grid-column: 1 / -1; }
+.span-10 { grid-column: 1 / span 10; }
+.span-8  { grid-column: 1 / span 8; }
+
+@media (max-width: 860px) {
+  .span-10, .span-8 { grid-column: 1 / -1; }
+}
+
+.measure { max-width: 68ch; }
+
+h1 {
+  font-family: 'Space Grotesk', 'Noto Sans SC', sans-serif;
+  font-size: clamp(32px, 3.8vw, 48px);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  text-wrap: balance;
+  margin-bottom: 18px;
+}
+
+.deck {
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--ink2);
+  max-width: 66ch;
+  margin-bottom: 28px;
+}
+
+.hero-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  padding-top: 22px;
+  border-top: 2px solid var(--ink);
+}
+
+@media (max-width: 860px) {
+  .hero-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 540px) {
+  .hero-metrics { grid-template-columns: 1fr; }
+}
+
+.metric-val {
+  font-family: 'Space Grotesk', 'IBM Plex Mono', monospace;
+  font-size: clamp(26px, 2.8vw, 38px);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: var(--accent-text);
+  white-space: nowrap;
+}
+
+.metric-val.teal { color: var(--accent-2-text); }
+
+.metric-desc {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink2);
+  margin-top: 6px;
+}
+
+.sec {
+  margin-top: 60px;
+  padding-top: 26px;
+  border-top: 1px solid var(--hair);
+}
+
+h2 {
+  font-family: 'Space Grotesk', 'Noto Sans SC', sans-serif;
+  font-size: clamp(22px, 2.2vw, 29px);
+  font-weight: 700;
+  line-height: 1.26;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  text-wrap: balance;
+  margin-bottom: 16px;
+}
+
+h3 {
+  font-family: 'Space Grotesk', 'Noto Sans SC', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--ink);
+  margin-bottom: 10px;
+}
+
+p { color: var(--ink2); margin-bottom: 14px; }
+p:last-child { margin-bottom: 0; }
+
+a {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+figure { margin: 22px 0 8px; }
+
+.fig-title {
+  font-family: 'Space Grotesk', 'Noto Sans SC', sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 12px;
+  line-height: 1.35;
+}
+
+figcaption {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--mute);
+  margin-top: 10px;
+  max-width: 78ch;
+}
+
+.table-wrap { width: 100%; overflow-x: auto; margin-top: 14px; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+thead th {
+  font-family: 'IBM Plex Mono', 'Noto Sans SC', monospace;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink);
+  border-bottom: 2px solid var(--ink);
+  padding: 10px 12px 10px 0;
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+
+tbody td {
+  border-bottom: 1px solid var(--hair);
+  padding: 12px 12px 12px 0;
+  vertical-align: top;
+  color: var(--ink2);
+}
+
+tbody td:first-child {
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+tr.highlight td {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+tr.highlight td:first-child {
+  color: var(--accent-text);
+}
+
+.num {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13.5px;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+.cols-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 36px;
+  margin-top: 18px;
+}
+
+@media (max-width: 780px) {
+  .cols-2 { grid-template-columns: 1fr; }
+}
+
+.col-item {
+  padding-top: 16px;
+  border-top: 1px solid var(--hair);
+}
+
+.pull-quote {
+  margin: 44px 0 8px;
+  padding: 24px 0;
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--hair);
+}
+
+.pull-quote blockquote {
+  font-family: 'Space Grotesk', 'Noto Sans SC', sans-serif;
+  font-size: clamp(20px, 2.2vw, 27px);
+  font-weight: 600;
+  line-height: 1.42;
+  color: var(--ink);
+  max-width: 48ch;
+}
+
+.pull-quote p {
+  font-size: 14px;
+  color: var(--mute);
+  margin-top: 10px;
+}
+
+ol.steps {
+  list-style: none;
+  counter-reset: st;
+  margin-top: 14px;
+}
+
+ol.steps li {
+  counter-increment: st;
+  position: relative;
+  padding-left: 34px;
+  margin-bottom: 12px;
+  color: var(--ink2);
+}
+
+ol.steps li::before {
+  content: counter(st, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  color: var(--accent-text);
+  font-weight: 500;
+}
+</style>
+</head>
+<body>
+
+<header class="grid">
+  <div class="span-10">
+    <h1>Qwen2.5-1.5B 真机实测：H1.2 实现 100% 门控精确率与零遗忘，同时将写入量压低 92.6%</h1>
+    <p class="deck">
+      在 Kaggle Tesla T4 上针对 800 步含突发噪声干扰的 TriviaQA 流式事实基准与 NaturalQuestions 保留集完成四组完整对照（总耗时 26.4 分钟）。升级至 Token 级答案边界多槽巩固（H1.2）后，核心新知识 F1 较 H1.1 暴涨近 3 倍（0.1223 → 0.3379），且在 600–800 步噪声期零衰减；相比之下，Sequential LoRA 发生 92.6% 灾难性遗忘，对称 Benna-Fusi 门控精确率跌至 0.0%。
+    </p>
+  </div>
+  <div class="span-12">
+    <div class="hero-metrics">
+      <div>
+        <div class="metric-val">0.1688</div>
+        <div class="metric-desc">H1.2 最终 NQ 保留 F1（初始 0.1451，0% 遗忘、反升 +16.3%，四组最高）。</div>
+      </div>
+      <div>
+        <div class="metric-val teal">100.0%</div>
+        <div class="metric-desc">H1.2 巩固门控精确率（74/74 全为核心、0 噪声误写；对称 BF 为 0.0%）。</div>
+      </div>
+      <div>
+        <div class="metric-val">2.76×</div>
+        <div class="metric-desc">H1.2 核心新知识 F1 从 H1.1 单槽均值的 0.1223 跃升至 0.3379（+0.2347 净增）。</div>
+      </div>
+      <div>
+        <div class="metric-val teal">4.01 min</div>
+        <div class="metric-desc">H1.2 仅写入 74 次，速度较直接稀疏微调（1,000 次、10.08 min）快 2.5 倍。</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="sec grid">
+  <div class="span-12">
+    <h2>800 步核心新知识 F1 轨迹：H1.2 后期零衰减，直接稀疏微调受噪声覆写回落 8.8 个百分点</h2>
+    <figure>
+      <div class="fig-title">600 至 800 步噪声密集期，H1.2 稳守 0.3379 零回落，而直接稀疏微调由 0.5823 跌至 0.4944</div>
+      <svg viewBox="0 0 720 355" width="100%" role="img" aria-label="Qwen2.5-1.5B 四组方法在 800 步持续流上的核心新知识 F1 变化轨迹">
+        <!-- Y-axis: 0.00 at y=285, 0.65 at y=35 (scale: 384.6 px per 1.0) -->
+        <line x1="72" y1="54.2"  x2="540" y2="54.2"  stroke="#E5E7EB" stroke-width="1"/>
+        <line x1="72" y1="131.2" x2="540" y2="131.2" stroke="#E5E7EB" stroke-width="1"/>
+        <line x1="72" y1="208.1" x2="540" y2="208.1" stroke="#E5E7EB" stroke-width="1"/>
+        <line x1="72" y1="285"   x2="540" y2="285"   stroke="#9CA3AF" stroke-width="1.2"/>
+        <line x1="72" y1="35"    x2="72"  y2="285"   stroke="#9CA3AF" stroke-width="1.2"/>
+
+        <!-- Y ticks: 0.60, 0.40, 0.20, 0.00 -->
+        <text x="60" y="59"  text-anchor="end" fill="#4B5563" font-family="IBM Plex Mono, monospace" font-size="13">0.60</text>
+        <text x="60" y="136" text-anchor="end" fill="#4B5563" font-family="IBM Plex Mono, monospace" font-size="13">0.40</text>
+        <text x="60" y="213" text-anchor="end" fill="#4B5563" font-family="IBM Plex Mono, monospace" font-size="13">0.20</text>
+        <text x="60" y="290" text-anchor="end" fill="#4B5563" font-family="IBM Plex Mono, monospace" font-size="13">0.00</text>
+
+        <!-- X ticks: 0, 200, 400, 600, 800 -> x = 72, 189, 306, 423, 540 -->
+        <text x="72"  y="310" text-anchor="middle" fill="#4B5563" font-family="IBM Plex Mono, monospace" font-size="13">Init</text>
+        <text x="189" y="310" text-anchor="middle" fill="#4B5563" font-family="IBM Plex Mono, monospace" font-size="13">200</text>
+        <text x="306" y="310" text-anchor="middle" fill="#4B5563" font-family="IBM Plex Mono, monospace" font-size="13">400</text>
+        <text x="423" y="310" text-anchor="middle" fill="#4B5563" font-family="IBM Plex Mono, monospace" font-size="13">600</text>
+        <text x="540" y="310" text-anchor="middle" fill="#4B5563" font-family="IBM Plex Mono, monospace" font-size="13">800</text>
+        <text x="306" y="338" text-anchor="middle" fill="#4B5563" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="13.5">持续流步数（Qwen/Qwen2.5-1.5B · Kaggle Tesla T4 实测）</text>
+
+        <!-- sparse_ft: 0.1032(245.3), 0.3400(154.2), 0.5807(61.7), 0.5823(61.0), 0.4944(94.8) -->
+        <polyline fill="none" stroke="#0D9488" stroke-width="2.6"
+          points="72,245.3 189,154.2 306,61.7 423,61.0 540,94.8"/>
+        <circle cx="423" cy="61.0" r="4" fill="#0D9488"/>
+        <circle cx="540" cy="94.8" r="4.5" fill="#0D9488"/>
+        <text x="552" y="99" fill="#115E59" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="14" font-weight="600">直接稀疏 (0.494)</text>
+
+        <!-- h1_2_rectified_bf: 0.1032(245.3), 0.1032(245.3), 0.2159(202.0), 0.3379(155.0), 0.3379(155.0) -->
+        <polyline fill="none" stroke="#2563EB" stroke-width="3.2"
+          points="72,245.3 189,245.3 306,202.0 423,155.0 540,155.0"/>
+        <circle cx="306" cy="202.0" r="4" fill="#2563EB"/>
+        <circle cx="423" cy="155.0" r="4" fill="#2563EB"/>
+        <circle cx="540" cy="155.0" r="4.5" fill="#2563EB"/>
+        <text x="552" y="160" fill="#1E40AF" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="14" font-weight="700">H1.2 整流 (0.338)</text>
+
+        <!-- sym_bf_sparse: 0.1032(245.3), 0.1957(209.7), 0.2311(196.1), 0.2561(186.5), 0.2440(191.2) -->
+        <polyline fill="none" stroke="#6B7280" stroke-width="2.2" stroke-dasharray="6,4"
+          points="72,245.3 189,209.7 306,196.1 423,186.5 540,191.2"/>
+        <circle cx="540" cy="191.2" r="4" fill="#6B7280"/>
+        <text x="552" y="196" fill="#4B5563" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="14">对称 BF (0.244)</text>
+
+        <!-- seq_lora: 0.1032(245.3), 0.0800(254.2), 0.1534(226.0), 0.1521(226.5), 0.0882(251.1) -->
+        <polyline fill="none" stroke="#9CA3AF" stroke-width="2" stroke-dasharray="3,3"
+          points="72,245.3 189,254.2 306,226.0 423,226.5 540,251.1"/>
+        <circle cx="540" cy="251.1" r="4" fill="#9CA3AF"/>
+        <text x="552" y="256" fill="#4B5563" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="14">Seq LoRA (0.088)</text>
+      </svg>
+      <figcaption>数据来源：Kaggle Tesla T4 实测轨迹（<code>h1_2_kaggle_traj.csv</code>，Seed 42）。第 600–800 步期间，<code>sparse_ft</code> 的早期核心 F1 同样从 0.5089 骤降至 0.3735（−13.5 个百分点），而 H1.2 保持 0.2407 零衰减。</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="sec grid">
+  <div class="span-12">
+    <h2>四组预注册对照完整实测汇总（Qwen/Qwen2.5-1.5B · Tesla T4）</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>方法（Seed 42）</th>
+            <th>NQ 保留 F1</th>
+            <th>相对遗忘</th>
+            <th>核心新知识 F1</th>
+            <th>早期核心 F1</th>
+            <th>总写入</th>
+            <th>噪声误写</th>
+            <th>门控精确率</th>
+            <th>耗时</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="highlight">
+            <td>H1.2 整流 Benna-Fusi + 多槽</td>
+            <td class="num">0.1688</td>
+            <td class="num">0.0%</td>
+            <td class="num">0.3379</td>
+            <td class="num">0.2407</td>
+            <td class="num">74</td>
+            <td class="num">0</td>
+            <td class="num">100.0%</td>
+            <td class="num">4.01 min</td>
+          </tr>
+          <tr>
+            <td>对称 Benna-Fusi + 多槽</td>
+            <td class="num">0.1265</td>
+            <td class="num">12.8%</td>
+            <td class="num">0.2440</td>
+            <td class="num">0.1986</td>
+            <td class="num">120</td>
+            <td class="num">120</td>
+            <td class="num">0.0%</td>
+            <td class="num">5.99 min</td>
+          </tr>
+          <tr>
+            <td>直接稀疏微调 (Sparse FT)</td>
+            <td class="num">0.1504</td>
+            <td class="num">0.0%</td>
+            <td class="num">0.4944</td>
+            <td class="num">0.3735</td>
+            <td class="num">1,000</td>
+            <td class="num">600</td>
+            <td class="num">40.0%</td>
+            <td class="num">10.08 min</td>
+          </tr>
+          <tr>
+            <td>Sequential LoRA (r=16)</td>
+            <td class="num">0.0107</td>
+            <td class="num">92.6%</td>
+            <td class="num">0.0882</td>
+            <td class="num">0.0574</td>
+            <td class="num">1,000</td>
+            <td class="num">600</td>
+            <td class="num">40.0%</td>
+            <td class="num">6.31 min</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="span-12">
+    <figure>
+      <div class="fig-title">H1.2 不仅守住预训练通用能力（0.1688），更避免了对等算力下 LoRA 的 92.6% 灾难性遗忘</div>
+      <svg viewBox="0 0 680 265" width="100%" role="img" aria-label="四组方法在 NaturalQuestions 保留集上的最终 F1 对比">
+        <!-- Scale: 0.00 at x=220, 0.20 at x=620 (2000 px per 1.0) -->
+        <line x1="220" y1="24" x2="220" y2="216" stroke="#D1D5DB" stroke-width="1"/>
+        <line x1="320" y1="24" x2="320" y2="216" stroke="#E5E7EB" stroke-width="1"/>
+        <line x1="420" y1="24" x2="420" y2="216" stroke="#E5E7EB" stroke-width="1"/>
+        <line x1="520" y1="24" x2="520" y2="216" stroke="#E5E7EB" stroke-width="1"/>
+        <line x1="620" y1="24" x2="620" y2="216" stroke="#E5E7EB" stroke-width="1"/>
+        <!-- Pretrained baseline reference line at 0.1451 -> x = 220 + 290.2 = 510.2 -->
+        <line x1="510.2" y1="20" x2="510.2" y2="218" stroke="#111827" stroke-width="1.3" stroke-dasharray="4,3"/>
+        <text x="510.2" y="14" text-anchor="middle" fill="#111827" font-family="IBM Plex Mono, monospace" font-size="12">初始基线 0.145</text>
+
+        <!-- H1.2: 0.1688 -> width 337.6 -->
+        <text x="206" y="58" text-anchor="end" fill="#1E40AF" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="14" font-weight="700">H1.2 整流 Benna-Fusi</text>
+        <rect x="220" y="38" width="337.6" height="28" fill="#2563EB"/>
+        <text x="566" y="57" fill="#1E40AF" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="700">0.1688</text>
+
+        <!-- Sparse FT: 0.1504 -> width 300.8 -->
+        <text x="206" y="106" text-anchor="end" fill="#111827" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="14">直接稀疏微调</text>
+        <rect x="220" y="86" width="300.8" height="28" fill="#0D9488"/>
+        <text x="529" y="105" fill="#115E59" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600">0.1504</text>
+
+        <!-- Symmetric BF: 0.1265 -> width 253.0 -->
+        <text x="206" y="154" text-anchor="end" fill="#4B5563" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="14">对称 Benna-Fusi</text>
+        <rect x="220" y="134" width="253.0" height="28" fill="#6B7280"/>
+        <text x="481" y="153" fill="#4B5563" font-family="IBM Plex Mono, monospace" font-size="14">0.1265 (−12.8%)</text>
+
+        <!-- Seq LoRA: 0.0107 -> width 21.4 -->
+        <text x="206" y="202" text-anchor="end" fill="#4B5563" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="14">Sequential LoRA</text>
+        <rect x="220" y="182" width="21.4" height="28" fill="#9CA3AF"/>
+        <text x="250" y="201" fill="#4B5563" font-family="IBM Plex Mono, monospace" font-size="14">0.0107 (−92.6%)</text>
+
+        <!-- X-axis -->
+        <text x="220" y="238" text-anchor="middle" fill="#4B5563" font-family="IBM Plex Mono, monospace" font-size="13">0.00</text>
+        <text x="320" y="238" text-anchor="middle" fill="#4B5563" font-family="IBM Plex Mono, monospace" font-size="13">0.05</text>
+        <text x="420" y="238" text-anchor="middle" fill="#4B5563" font-family="IBM Plex Mono, monospace" font-size="13">0.10</text>
+        <text x="520" y="238" text-anchor="middle" fill="#4B5563" font-family="IBM Plex Mono, monospace" font-size="13">0.15</text>
+        <text x="620" y="238" text-anchor="middle" fill="#4B5563" font-family="IBM Plex Mono, monospace" font-size="13">0.20</text>
+        <text x="420" y="258" text-anchor="middle" fill="#4B5563" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="13">NaturalQuestions 保留集 F1（越高越抗遗忘）</text>
+      </svg>
+      <figcaption>数据来源：Kaggle Tesla T4 实测汇总（<code>h1_2_kaggle_summary.json</code>）。基线虚线标注预训练初始值 0.1451。</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="sec grid">
+  <div class="span-10">
+    <h2>外循环机理综合：H1.2 证实了什么，又暴露了哪一块最后拼图？</h2>
+  </div>
+  <div class="span-12 cols-2">
+    <div class="col-item">
+      <h3>已证实的突破：从“单槽失配”到“稳定高效前沿”</h3>
+      <p>
+        从 Version 2（H1.1）到 Version 3（H1.2），将“整句均值单槽对齐”替换为“<code>Answer:</code> 边界及答案 Token 多槽 TF-IDF 巩固”后，核心新知识 F1 直接从 <strong>0.1223 跃升至 0.3379（2.76×）</strong>，证明了我们对自回归 Token 路由失配的机理诊断完全准确。同时，H1.2 在真实 1.5B 模型上复现了 <strong>100% 门控精确率、0% 遗忘与 2.5× 加速</strong>，且完全免疫后期噪声覆写。
+      </p>
+    </div>
+    <div class="col-item">
+      <h3>尚存的塑稳定性差距：为何直接稀疏微调峰值仍更高？</h3>
+      <p>
+        <code>sparse_ft</code> 最终 Core F1 仍达 0.4944（高于 H1.2 的 0.3379），原因有二：一是 H1.2 在第 800 步时尚有 6 条晚到达的核心事实未触发巩固且未启用外存读取；二是 <code>sparse_ft</code> 对每条核心事实跨时间进行了 5 次分散排练（implicit spaced replay），而 H1.2 仅在单次睡眠批内集中更新 20 步，缺乏跨批次交错回放。
+      </p>
+    </div>
+  </div>
+
+  <div class="span-10 measure" style="margin-top: 28px;">
+    <h2>下一步研究选项（Outer Loop Decision）</h2>
+    <ol class="steps">
+      <li><strong>深化 H1.3（睡眠交错回放 + 混合推理）：</strong>在睡眠巩固周期混入 20% 历史已巩固核心事实做交错排练，同时推理时对“尚未巩固的近期快缓冲条目”启用轻量外挂读取，预计可把 H1.2 的 Core F1 推过 0.50 并保持 0% 遗忘与 100% 精确率。</li>
+      <li><strong>横向拓展至 H2（跨事件情景绑定）：</strong>在当前稳定的 H1.2 架构上接入多事件叙事基准与生成式线索回放（GCR），检验稀疏多槽巩固对跨事件联合召回的影响。</li>
+      <li><strong>多随机种子收官与论文起草：</strong>在 Kaggle T4 上补跑 3 个随机种子（42 / 101 / 202）并统计误差棒，随后生成结构化论文初稿（LaTeX / PDF）。</li>
+    </ol>
+  </div>
+
+  <div class="span-12">
+    <div class="pull-quote">
+      <blockquote>“在真实 1.5B 自回归大模型上，前向整流 Benna-Fusi 守住了 100% 门控精度与零遗忘，Token 级答案边界多槽路由则打通了参数化巩固的最后一公里。”</blockquote>
+      <p>全部 Kaggle 实测原始文件（<code>h1_2_kaggle_summary.json</code>、<code>h1_2_kaggle_traj.csv</code>）已归档至 Autoresearch 工作区并完成 Git 提交。</p>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

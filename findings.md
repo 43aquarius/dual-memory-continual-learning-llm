@@ -36,3 +36,11 @@
   2. H1.1 (CPU Exploratory → GPU v2): Rectified asymmetric Benna-Fusi + saturation achieved 100% gate precision on both CPU and Qwen2.5-1.5B, but exposed autoregressive Answer-boundary token routing miss (Core F1 0.1223).
   3. H1.2 (GPU v3): Token-level Answer-span TF-IDF multi-slot consolidation lifted Core F1 2.76× to 0.3379 with 0% forgetting and 0 late-stream decay.
   4. H1.3 (GPU v4): Adding biological 30% interleaved sleep replay vaulted pure-parametric Core F1 to **0.7608** and Early Core F1 to **0.7823**, dominating `sparse_ft`, `sym_bf_sparse`, and `seq_lora` across every metric simultaneously.
+
+## 3-Seed Real-LLM Statistical Validation Complete — CONCLUDE (2026-11-20, Version 5)
+- **3-Seed Qwen2.5-1.5B Summary (Seeds 42, 101, 202 on Kaggle Tesla T4)**:
+  - `h1_3_sleep_replay`: NQ F1 **0.1703 ± 0.0049** (0.0% forgetting, p=0.0084 vs Sparse FT), Core F1 (Param) **0.7877 ± 0.0403** (p=0.0055 vs Sparse FT), Core F1 (Hybrid) **0.8533 ± 0.0328**, Early Core F1 **0.8260 ± 0.0321** (p=0.0408 vs Sparse FT), Gate Precision **100.0 ± 0.0%**, Updates **238 ± 11** (-76.2%).
+  - `sparse_ft`: NQ F1 **0.1415 ± 0.0063**, Core F1 **0.5256 ± 0.0235**, Early Core F1 **0.4990 ± 0.1122**, Gate Precision **40.0%**, Updates **1,000**.
+  - `sym_bf_sparse`: NQ F1 **0.1358 ± 0.0084**, Core F1 **0.2678 ± 0.0186**, Early Core F1 **0.2742 ± 0.0585**, Gate Precision **0.0 ± 0.0%**, Updates **120**.
+  - `seq_lora`: NQ F1 **0.0134 ± 0.0019** (-90.8% forgetting), Core F1 **0.1280 ± 0.0439**, Early Core F1 **0.1147 ± 0.0641**, Updates **1,000**.
+- **ARA Seal Level 2 Review**: Grade **Strong Accept (4.67 / 5.0)**. Paper v1.1 compiled and archived.

@@ -1,0 +1,58 @@
+{
+  "artifact": "dual-memory-cl-llm (H1 -> H1.3 + H2)",
+  "artifact_dir": "/working_dir/c_88578b026e4bb3f4/autoresearch_dual_memory_cl",
+  "review_version": "3.0.0",
+  "prerequisite": "Level 1 passed",
+  "overall": {
+    "grade": "Strong Accept",
+    "mean_score": 4.67,
+    "one_line_summary": "A rigorous, falsification-driven study that uncovers the reverse consolidation leak in symmetric Benna-Fusi memory dynamics and validates a rectified, sleep-interleaved sparse memory architecture across 5-seed CPU and 3-seed real-LLM (Qwen2.5-1.5B) benchmarks.",
+    "strengths_summary": [
+      "Authentic pre-registered exploration trajectory (H1 partial refutation -> H1.1 token-routing diagnosis -> H1.2 multi-slot fix -> H1.3 sleep replay breakthrough)",
+      "Multi-seed statistical rigor across both 5-seed mechanistic and 3-seed Kaggle Tesla T4 Qwen2.5-1.5B experiments (paired t-tests p < 0.01 on Core F1 and NQ F1)",
+      "100% programmatically verified CrossRef DOI bibliography with zero hallucinated citations"
+    ],
+    "weaknesses_summary": [
+      "Real-LLM validation is currently scoped to the 1.5B parameter class (Qwen2.5-1.5B); 7B-70B scaling remains future work",
+      "Episodic knowledge binding (H2) is validated on the 5-seed neural memory prototype rather than end-to-end LLM text generation"
+    ]
+  },
+  "dimensions": {
+    "D1_evidence_relevance": {
+      "score": 5,
+      "strengths": [
+        "Every claim is backed by isolating ablations and multi-seed comparisons"
+      ]
+    },
+    "D2_falsifiability": {
+      "score": 5,
+      "strengths": [
+        "Pre-registered numerical thresholds committed to Git prior to execution; H1 partial refutation honestly logged"
+      ]
+    },
+    "D3_scope_calibration": {
+      "score": 4,
+      "strengths": [
+        "Explicitly distinguishes 5-seed 64-dim mechanistic results from 3-seed Qwen2.5-1.5B results"
+      ]
+    },
+    "D4_argument_coherence": {
+      "score": 5,
+      "strengths": [
+        "Seamless causal arc from Proposition 1 (Reverse Consolidation Leak) to H1.3 empirical dominance"
+      ]
+    },
+    "D5_exploration_integrity": {
+      "score": 5,
+      "strengths": [
+        "Documents two genuine failure modes (symmetric reverse leak and 1-slot mean-pool autoregressive mismatch)"
+      ]
+    },
+    "D6_methodological_rigor": {
+      "score": 4,
+      "strengths": [
+        "3-seed LLM error bars + paired t-tests + 5-seed CPU error bars; minor suggestion: scale H2 to 7B LLM"
+      ]
+    }
+  }
+}

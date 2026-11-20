@@ -1,0 +1,15 @@
+{
+  "id": "aquars/h1-1-rectified-benna-fusi-sparse-memory-llm",
+  "title": "H1.1 Rectified Benna-Fusi Sparse Memory LLM",
+  "code_file": "h1_1_kaggle_run.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_tpu": "false",
+  "enable_internet": "true",
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": []
+}
