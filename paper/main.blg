@@ -1,0 +1,49 @@
+This is BibTeX, Version 0.99d (TeX Live 2022/Debian)
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: main.aux
+The style file: plainnat.bst
+Database file #1: references.bib
+Warning--string name "july" is undefined
+--line 122 of file references.bib
+You've used 13 entries,
+            2773 wiz_defined-function locations,
+            674 strings with 8482 characters,
+and the built_in function-call counts, 8593 in all, are:
+= -- 658
+> -- 912
+< -- 2
++ -- 305
+- -- 291
+* -- 830
+:= -- 1401
+add.period$ -- 45
+call.type$ -- 13
+change.case$ -- 136
+chr.to.int$ -- 12
+cite$ -- 26
+duplicate$ -- 216
+empty$ -- 450
+format.name$ -- 308
+if$ -- 1705
+int.to.chr$ -- 2
+int.to.str$ -- 1
+missing$ -- 2
+newline$ -- 79
+num.names$ -- 52
+pop$ -- 295
+preamble$ -- 1
+purify$ -- 123
+quote$ -- 0
+skip$ -- 265
+stack$ -- 0
+substring$ -- 86
+swap$ -- 16
+text.length$ -- 0
+text.prefix$ -- 0
+top$ -- 0
+type$ -- 143
+warning$ -- 0
+while$ -- 41
+width$ -- 0
+write$ -- 177
+(There was 1 warning)

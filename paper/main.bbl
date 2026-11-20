@@ -1,0 +1,106 @@
+\begin{thebibliography}{13}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Behrouz et~al.(2025)Behrouz, Zhong, and Mirrokni]{behrouz2024titans}
+Ali Behrouz, Peilin Zhong, and Vahab Mirrokni.
+\newblock Titans: Learning to memorize at test time, 2025.
+\newblock URL \url{https://arxiv.org/abs/2501.00663}.
+
+\bibitem[Benna and Fusi(2016)]{benna2016synaptic}
+Marcus~K Benna and Stefano Fusi.
+\newblock Computational principles of synaptic memory consolidation.
+\newblock \emph{Nature Neuroscience}, 19\penalty0 (12):\penalty0 1697–1706,
+  October 2016.
+\newblock ISSN 1546-1726.
+\newblock \doi{10.1038/nn.4401}.
+\newblock URL \url{http://dx.doi.org/10.1038/nn.4401}.
+
+\bibitem[Das et~al.(2024)Das, Chaudhury, Nelson, Melnyk, Swaminathan, Dai,
+  Lozano, Kollias, Chenthamarakshan, {Jiří}, {Navrátil}, Dan, and
+  Chen]{das2024larimar}
+Payel Das, Subhajit Chaudhury, Elliot Nelson, Igor Melnyk, Sarath Swaminathan,
+  Sihui Dai, Aurélie Lozano, Georgios Kollias, Vijil Chenthamarakshan,
+  {Jiří}, {Navrátil}, Soham Dan, and Pin-Yu Chen.
+\newblock Larimar: Large language models with episodic memory control, 2024.
+\newblock URL \url{https://arxiv.org/abs/2403.11901}.
+
+\bibitem[Li et~al.(2026{\natexlab{a}})Li, Du, and Guo]{sea2026dualmemory}
+Bingxuan Li, Simo Du, and Yue Guo.
+\newblock Joint optimization of reasoning and dual-memory for self-learning
+  diagnostic agent, 2026{\natexlab{a}}.
+\newblock URL \url{https://arxiv.org/abs/2604.07269}.
+
+\bibitem[Li et~al.(2026{\natexlab{b}})Li, Chen, Jia, Liu, Lu, Deng, Shi, Meng,
+  Zhang, Huang, Li, Wang, Wen, Sun, Tian, Zhang, Wang, Li, Yao, Song, Wang,
+  Wei, Xu, Liu, Li, Hu, Ji, and Zhang]{agentcl2026survey}
+Dongfang Li, Zhuoen Chen, Bonian Jia, Zixuan Liu, Zhengxuan Lu, Can Deng, Yukun
+  Shi, Yuhang Meng, Xin Zhang, Jiahe Huang, Fuhao Li, Junmai Wang, Shunyao Wen,
+  Jingjun Sun, Jiaxu Tian, Jiangling Zhang, Zihan Wang, Liangyou Li, Yitong
+  Yao, Shuangyong Song, Beilun Wang, Pengxu Wei, Hanlin Xu, Chang Liu,
+  Yongxiang Li, Baotian Hu, Xiangyang Ji, and Min Zhang.
+\newblock Memory-centric continual learning for ai agents, 2026{\natexlab{b}}.
+\newblock URL \url{https://arxiv.org/abs/2610.29357}.
+
+\bibitem[Lin et~al.(2025)Lin, Zettlemoyer, Ghosh, Yih, Markosyan, Berges, and
+  Oğuz]{lin2025sparse}
+Jessy Lin, Luke Zettlemoyer, Gargi Ghosh, Wen-Tau Yih, Aram Markosyan,
+  Vincent-Pierre Berges, and Barlas Oğuz.
+\newblock Continual learning via sparse memory finetuning, 2025.
+\newblock URL \url{https://arxiv.org/abs/2510.15103}.
+
+\bibitem[Liu et~al.(2026)Liu, Wan, Xu, Zhang, Xie, and
+  Xiong]{attribution2026cl}
+Yazheng Liu, Yuxuan Wan, Rui Xu, Xi~Zhang, Sihong Xie, and Hui Xiong.
+\newblock Attribution-guided continual learning for large language models,
+  2026.
+\newblock URL \url{https://arxiv.org/abs/2605.05285}.
+
+\bibitem[McClelland et~al.(1995)McClelland, McNaughton, and
+  O’Reilly]{mcclelland1995cls}
+James~L. McClelland, Bruce~L. McNaughton, and Randall~C. O’Reilly.
+\newblock Why there are complementary learning systems in the hippocampus and
+  neocortex: Insights from the successes and failures of connectionist models
+  of learning and memory.
+\newblock \emph{Psychological Review}, 102\penalty0 (3):\penalty0 419–457,
+  1995.
+\newblock ISSN 0033-295X.
+\newblock \doi{10.1037/0033-295x.102.3.419}.
+\newblock URL \url{http://dx.doi.org/10.1037/0033-295X.102.3.419}.
+
+\bibitem[Pattichis and Dovrolis(2026)]{pattichis2026memini}
+Andreas Pattichis and Constantine Dovrolis.
+\newblock Continual knowledge updating in llm systems: Learning through
+  multi-timescale memory dynamics, 2026.
+\newblock URL \url{https://arxiv.org/abs/2605.05097}.
+
+\bibitem[Ren et~al.(2024)Ren, Li, Wang, Zhao, and Qin]{ren2024ilora}
+Weijieying Ren, Xinlong Li, Lei Wang, Tianxiang Zhao, and Wei Qin.
+\newblock Analyzing and reducing catastrophic forgetting in parameter efficient
+  tuning, 2024.
+\newblock URL \url{https://arxiv.org/abs/2402.18865}.
+
+\bibitem[Wang et~al.(2024)Wang, Gao, Chen, Jiang, Li, Yang, Yin, Li, Li, Yin,
+  Shang, and McAuley]{wang2024memoryllm}
+Yu~Wang, Yifan Gao, Xiusi Chen, Haoming Jiang, Shiyang Li, Jingfeng Yang,
+  Qingyu Yin, Zheng Li, Xian Li, Bing Yin, Jingbo Shang, and Julian McAuley.
+\newblock Memoryllm: Towards self-updatable large language models, 2024.
+\newblock URL \url{https://arxiv.org/abs/2402.04624}.
+
+\bibitem[Wang et~al.(2025)Wang, Krotov, Hu, Gao, Zhou, McAuley, Gutfreund,
+  Feris, and He]{wang2025mplus}
+Yu~Wang, Dmitry Krotov, Yuanzhe Hu, Yifan Gao, Wangchunshu Zhou, Julian
+  McAuley, Dan Gutfreund, Rogerio Feris, and Zexue He.
+\newblock M+: Extending memoryllm with scalable long-term memory, 2025.
+\newblock URL \url{https://arxiv.org/abs/2502.00592}.
+
+\bibitem[Zhoubian et~al.(2026)Zhoubian, Zhang, Kharlamov, and
+  Tang]{memory2026survey}
+Sining Zhoubian, Dan Zhang, Evgeny Kharlamov, and Jie Tang.
+\newblock Memory for large language models, 2026.
+\newblock URL \url{https://arxiv.org/abs/2607.25380}.
+
+\end{thebibliography}

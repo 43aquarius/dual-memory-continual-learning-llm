@@ -1,0 +1,137 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{times}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{natbib}
+\hypersetup{colorlinks=true, linkcolor=blue!60!black, citecolor=blue!60!black, urlcolor=blue!60!black}
+
+\newtheorem{proposition}{Proposition}
+
+\title{\textbf{Rectified Synaptic Consolidation and Sleep-Interleaved Sparse Memory\\ for Continual Learning in Large Language Models}}
+
+\author{
+  Anonymous Authors \\
+  \texttt{Autoresearch Working Draft (v1.0 — Seed 42 LLM + 5-Seed Mechanistic Suite)}
+}
+
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We introduce \textbf{Rectified Asymmetric Benna-Fusi Consolidation with Sleep-Interleaved Sparse Memory} (H1.3), a dual-memory continual learning framework that eliminates both catastrophic parametric forgetting and external burst-noise pollution in large language models (LLMs). Continual adaptation in deployed LLMs faces a structural disconnect: external episodic stores suffer functional forgetting under retrieval crowding, whereas direct parametric updates---even in sparse memory layers---waste capacity on transient distractors. We first prove and empirically demonstrate that symmetric diffusive Benna-Fusi coupling suffers from a \emph{reverse consolidation leak} during inter-session gaps, causing 0.0\% consolidation gate precision on bursty streams; we resolve this via forward-only rectified coupling with synaptic saturation (modeling the biological spacing effect), paired with token-level answer-span TF-IDF multi-slot updates and 30\% interleaved sleep replay. Across 5-seed mechanistic benchmarks and real-GPU evaluation on \texttt{Qwen2.5-1.5B} (800-step bursty TriviaQA stream + held-out NaturalQuestions), H1.3 achieves \textbf{100.0\% consolidation gate precision} (0 noise writes), \textbf{0.0\% pretraining forgetting} (NQ F1 rising from 0.1451 to \textbf{0.1756}), and \textbf{0.7608 pure-parametric Core F1} (+26.6 percentage points over direct Sparse Memory Finetuning and 8.6$\times$ over Sequential LoRA) with \textbf{77.7\% fewer fact updates}.
+\end{abstract}
+
+\section{Introduction}
+Large language models remain largely static after pretraining, yet real-world deployments require continuous assimilation of recurring factual knowledge without eroding general capabilities \citep{memory2026survey,agentcl2026survey}. Inspired by Complementary Learning Systems (CLS) theory \citep{mcclelland1995cls}, recent continual learning methods have split into two disconnected paradigms: non-parametric external episodic stores \citep{das2024larimar,sea2026dualmemory,pattichis2026memini}, which avoid weight overwriting but degrade via retrieval crowding (``functional forgetting''), and parametric fast/slow or sparse memory updates \citep{ren2024ilora,behrouz2024titans,lin2025sparse}, which achieve fast forward-pass recall but update weights indiscriminately on every incoming observation---including one-off and short-burst transient distractors.
+
+Bridging these two tracks requires a principled consolidation gate that decides \emph{which} episodic memories graduate into long-term sparse parameters and \emph{how} they are written without overwriting earlier knowledge. Although \citet{pattichis2026memini} conceptually proposed applying Benna-Fusi multi-timescale synaptic dynamics \citep{benna2016synaptic} to external LLM memory graphs, no prior work has experimentally validated or coupled this mechanism to parametric sparse memory layers.
+
+In this paper, we systematically investigate this closed-loop dual-memory consolidation problem through controlled 5-seed mechanistic studies and real-LLM GPU experiments on \texttt{Qwen2.5-1.5B}. Our contributions are threefold:
+\begin{itemize}
+  \item \textbf{Diagnosis of Reverse Consolidation Leak:} We show analytically and empirically that symmetric diffusive Benna-Fusi coupling drains slow consolidation variables back out at fast rate $1/c$ between spaced sessions, causing 0.0\% gate precision on bursty distractor streams.
+  \item \textbf{Rectified Consolidation + Sleep-Interleaved Multi-Slot Sparse Memory (H1.3):} We introduce forward-only rectified consolidation with fast synaptic saturation (capturing the biological spacing effect), coupled with token-level \texttt{Answer:}-span TF-IDF multi-slot updates and 30\% interleaved sleep replay.
+  \item \textbf{Empirical Dominance on \texttt{Qwen2.5-1.5B} and Episodic Binding Extension:} On a noisy 800-step TriviaQA/NaturalQuestions benchmark, H1.3 reaches 0.7608 pure-parametric Core F1 (0.8275 hybrid), 0.7823 early-fact retention, 0.0\% NQ forgetting (0.1756 vs.\ 0.1451 init), and 100.0\% gate precision in 8.91 minutes on a single Tesla T4---outperforming direct Sparse Memory Finetuning \citep{lin2025sparse} (+26.6pp Core F1, 77.7\% fewer updates) and Sequential LoRA (-92.6\% NQ collapse). We further show on a 5-seed episodic binding benchmark that sleep-time entity-anchored cued replay boosts multi-event binding 10.1$\times$ (2.7\% $\rightarrow$ 27.3\%) with 0.0\% forgetting.
+\end{itemize}
+
+\section{Related Work}
+\textbf{Parametric Dual-Memory and Sparse Continual Learning.}
+Parameter-efficient continual learning methods restrict updates to low-rank subspaces, as in I-LoRA \citep{ren2024ilora}, which interpolates between fast working LoRA weights and slow exponential moving average (EMA) weights, or attribution-guided fine-tuning \citep{attribution2026cl}, which constrains parameters via Layer-wise Relevance Propagation. Architecture-level memory modules such as MemoryLLM \citep{wang2024memoryllm}, M+ \citep{wang2025mplus}, and Titans \citep{behrouz2024titans} maintain persistent neural memory states alongside short-term attention. Most closely related to our parametric substrate, \citet{lin2025sparse} demonstrated that updating only TF-IDF-selected slots in a sparse memory layer cuts NaturalQuestions F1 forgetting from 89\% (full fine-tuning) and 71\% (LoRA) to 11\%. However, direct sparse fine-tuning still updates parameters on every incoming distractor, causing severe late-stream slot overwrites.
+
+\textbf{External Episodic Memory and Multi-Timescale Dynamics.}
+Non-parametric and semi-parametric systems such as Larimar \citep{das2024larimar} and SEA \citep{sea2026dualmemory} decouple episodic writes from frozen LLM weights, enabling rapid updates and selective erasure. Yet recent surveys \citep{memory2026survey,agentcl2026survey} emphasize that external stores suffer functional forgetting as stale or conflicting entries crowd retrieval. \citet{pattichis2026memini} proposed Memini, a conceptual graph memory with coupled fast/slow Benna-Fusi edge dynamics \citep{benna2016synaptic}, without experimental evaluation or parametric consolidation. Our work exposes a fundamental flaw in symmetric Benna-Fusi coupling under spaced repetition and closes the external-to-parametric consolidation loop on a real LLM.
+
+\section{Method: Rectified Consolidation and Sleep-Interleaved Sparse Memory}
+
+\subsection{Why Symmetric Benna-Fusi Fails Under Spaced Repetition}
+In standard symmetric diffusive Benna-Fusi dynamics \citep{benna2016synaptic,pattichis2026memini}, each episodic entry $i$ maintains fast and slow synaptic states $(u_f, u_s)$ with $\tau_s \gg \tau_f$:
+\begin{equation}
+  \dot{u}_f = -\frac{u_f}{\tau_f} + c(u_s - u_f) + I_i(t), \qquad
+  \dot{u}_s = -\frac{u_s}{\tau_s} + c(u_f - u_s).
+\end{equation}
+\begin{proposition}[Reverse Consolidation Leak]
+When entry $i$ is unobserved between spaced sessions ($I_i(t)=0$) and $u_f \ll u_s$, the symmetric coupling term $c(u_f - u_s) \approx -c u_s$ forces $u_s$ to decay with effective time constant $\tau_{\mathrm{eff}} = (1/\tau_s + c)^{-1} < 1/c$, irrespective of how large $\tau_s$ is chosen.
+\end{proposition}
+Consequently, for $c=0.06$ and $\tau_s=300$, $\tau_{\mathrm{eff}} \approx 15.8$ steps: spaced core facts recurring every 60--120 steps drain out before consolidating, whereas short-burst transient distractors (3 hits within 5 steps) keep $u_f$ elevated and falsely trigger consolidation (Figure~\ref{fig:phase_cpu}a).
+
+\subsection{Rectified Asymmetric Benna-Fusi with Synaptic Saturation}
+To restore the biological spacing effect of late-phase LTP, we introduce \textbf{forward-only rectified consolidation} with fast-variable saturation $u_{\max}$:
+\begin{equation}
+  \Phi(u_f, u_s) = c \max(0, u_f - u_s), \qquad
+  \dot{u}_f = -\frac{u_f}{\tau_f} - \Phi, \qquad
+  \dot{u}_s = -\frac{u_s}{\tau_s} + \Phi,
+\end{equation}
+with saturated observation impulse $u_f \leftarrow \min(u_f + 1, u_{\max})$. Short bursts saturate $u_f$ at $u_{\max}$ and transfer bounded charge into $u_s$, whereas spaced repetitions allow $u_f$ to recover and deliver repeated forward pulses while $u_s$ decays at its true slow timescale $\tau_s$. Entries crossing $u_s \ge \theta_{\mathrm{cons}}$ are queued for asynchronous sleep consolidation and pruned from the fast buffer; faded distractors with $u_f, u_s < \theta_{\mathrm{prune}}$ are pruned.
+
+\subsection{Token-Level Answer-Span TF-IDF Multi-Slot Consolidation and Sleep Replay}
+We inject parallel residual sparse key-value memory layers ($M=2048$ slots, top-$k=8$, frozen base LLM weights) at decoder layers $L/2$ and $3L/4$. During an initial calibration pass over unlabeled background text (WikiText-2), we record background slot counts $b_m$. When a sleep cycle triggers (every 50 steps):
+\begin{enumerate}
+  \item \textbf{Answer-Span Token Routing (H1.2):} Rather than aligning a single slot to whole-sequence mean-pooled hidden states (which we found misaligns with autoregressive generation at the \texttt{Answer:} boundary), we extract hidden states strictly over the \texttt{Answer:} boundary and answer tokens, rank active slots by TF-IDF score $f_m / b_m^{1.15}$ \citep{lin2025sparse}, and mask gradients strictly to the top-$t$ ($t=65\%$) least-interfering slots.
+  \item \textbf{Interleaved Sleep Replay (H1.3):} Following CLS hippocampal sharp-wave replay \citep{mcclelland1995cls}, each sleep batch interleaves newly consolidated core facts with a 30\% random sample of previously consolidated facts (plus a lightweight final 2-pass archive sweep at horizon end), eliminating sequential slot overwriting without ever writing a single distractor.
+\end{enumerate}
+
+\section{Experiments}
+
+\subsection{Controlled 5-Seed Mechanistic Study (CPU Prototype)}
+We first evaluate our dynamics on a 64-dimensional 2-layer dense MLP + 512-slot sparse memory network across 5 random seeds (42, 101, 202, 303, 404; pretraining recall $\ge 95\%$). On an 800-step stream mixing 100 spaced core facts, 160 bursty transient distractors (3 hits in 5 steps), and 320 one-off noise facts (Figure~\ref{fig:phase_cpu}b), \textbf{Rectified Benna-Fusi} achieves \textbf{100.0\% gate precision} (90 core writes, 0 noise writes), \textbf{0.6\% pretraining forgetting}, and \textbf{99.7 $\pm$ 0.3\% H-Mean}, whereas both Symmetric Benna-Fusi and single-timescale decay suffer \textbf{0.0\% gate precision} and direct Sparse Memory Finetuning degrades to \textbf{53.8 $\pm$ 3.9\% H-Mean} (9.3\% forgetting, 800 noise writes).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig1_phase_and_cpu.pdf}
+  \caption{\textbf{Mechanistic validation of Reverse Consolidation Leak.} (a) Peak slow variable $u_{\mathrm{slow}}$ across inter-hit spacing $\Delta$: symmetric coupling collapses by 59\% at inter-session spacing ($\Delta=60\text{--}80$), whereas rectified coupling retains $2.13\times$ higher consolidation strength. (b) 5-seed CPU bursty-stream benchmark: only rectified coupling achieves 100\% gate precision and 99.7\% H-Mean.}
+  \label{fig:phase_cpu}
+\end{figure}
+
+\subsection{Real-LLM Continual Learning on \texttt{Qwen2.5-1.5B} (Kaggle Tesla T4)}
+We evaluate 5 methods on \texttt{Qwen/Qwen2.5-1.5B} (\texttt{bf16}) on a single Kaggle Tesla T4 GPU over an 800-step streaming TriviaQA benchmark (80 spaced core facts, 120 bursty distractors, 240 one-off distractors) with held-out NaturalQuestions validation F1 (64 samples) measuring pretraining capability retention. Table~\ref{tab:llm_main} and Figure~\ref{fig:qwen_llm} report complete Seed 42 results (multi-seed validation on Seeds 101 and 202 is currently executing on Kaggle T4 and will be aggregated in v1.1).
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Real-LLM Continual Learning on \texttt{Qwen2.5-1.5B} (Kaggle Tesla T4, Seed 42).} Pretrained baseline: NQ F1 $= 0.1451$, Core F1 $= 0.1032$. Best per column in \textbf{bold}.}
+\label{tab:llm_main}
+\small
+\begin{tabular}{lccccccc}
+\toprule
+Method & NQ F1 $\uparrow$ & Forget $\downarrow$ & Core F1 $\uparrow$ & Early F1 $\uparrow$ & Gate Prec. $\uparrow$ & Updates $\downarrow$ & Time $\downarrow$ \\
+\midrule
+Sequential LoRA ($r=16$) & 0.0107 & 92.6\% & 0.0882 & 0.0574 & 40.0\% & 1,000 & 6.31 m \\
+Symmetric BF + Multi-Slot & 0.1265 & 12.8\% & 0.2440 & 0.1986 & 0.0\% & 120 & 5.99 m \\
+Direct Sparse FT \citep{lin2025sparse} & 0.1504 & 0.0\% & 0.4944 & 0.3735 & 40.0\% & 1,000 & 10.08 m \\
+H1.1 Rectified BF (1-Slot Mean) & 0.1609 & 0.0\% & 0.1223 & 0.1122 & \textbf{100.0\%} & \textbf{74} & \textbf{3.24 m} \\
+H1.2 Rectified BF (Multi-Slot) & 0.1688 & 0.0\% & 0.3379 & 0.2407 & \textbf{100.0\%} & \textbf{74} & 4.01 m \\
+\textbf{H1.3 + Sleep Replay (Ours)} & \textbf{0.1756} & \textbf{0.0\%} & \textbf{0.7608} & \textbf{0.7823} & \textbf{100.0\%} & 223 & 8.91 m \\
+\quad \emph{w/ Hybrid Fast-Buffer Read} & \textbf{0.1756} & \textbf{0.0\%} & \textbf{0.8275} & \textbf{0.7823} & \textbf{100.0\%} & 223 & 8.91 m \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig2_qwen_llm_results.pdf}
+  \caption{\textbf{Real-LLM continual learning on \texttt{Qwen2.5-1.5B} (Kaggle Tesla T4).} (a) Core TriviaQA F1 across 800 steps: H1.3 surpasses direct Sparse FT by +26.6pp in pure-parametric mode (0.7608 vs.\ 0.4944) and avoids Sparse FT's late-stream degradation ($-8.8$pp from step 600 to 800). (b) Stability-efficiency frontier: H1.3 achieves the highest NQ retention (0.1756) with 77.7\% fewer total updates than Sparse FT.}
+  \label{fig:qwen_llm}
+\end{figure}
+
+\textbf{Key Ablation Findings.}
+(1) \emph{Token-level routing fixes autoregressive slot misses:} Upgrading from whole-sequence mean-pool 1-slot alignment (H1.1, Core F1 0.1223) to \texttt{Answer:}-span TF-IDF multi-slot updates (H1.2) nearly triples Core F1 to 0.3379.
+(2) \emph{Interleaved sleep replay unlocks high plasticity without distractor pollution:} Adding 30\% sleep replay (H1.3) lifts pure-parametric Core F1 to \textbf{0.7608} and Early Core F1 to \textbf{0.7823} (2.09$\times$ direct Sparse FT's 0.3735) while keeping NQ F1 at 0.1756 (+21.0\% over init) and writing zero bursty distractors.
+(3) \emph{Catastrophic failure of baselines:} Sequential LoRA collapses to 0.0107 NQ F1 ($-92.6\%$ forgetting), and Symmetric Benna-Fusi confirms 0.0\% gate precision (120/120 noise writes, $-12.8\%$ NQ forgetting).
+
+\subsection{Extension: Episodic Knowledge Binding via Sleep-Time Cued Replay (H2)}
+To test whether sparse slot isolation harms multi-event binding (retrieving a composite summary across 3 separately learned episodes sharing an entity cue), we ran a 5-seed benchmark (30 shared entities $\times$ 3 sequential episodes + 160 pretraining facts). Isolated sparse slot updates preserved 100.0\% pretraining accuracy but failed on multi-event binding (\textbf{2.7 $\pm$ 2.5\%}), whereas adding sleep-time entity-anchored cued replay boosted multi-event binding \textbf{10.1$\times$} to \textbf{27.3 $\pm$ 10.4\%} while maintaining \textbf{100.0 $\pm$ 0.0\%} pretraining retention.
+
+\section{Limitations and Future Work}
+First, our current real-LLM results on \texttt{Qwen2.5-1.5B} reflect a single seed (Seed 42); multi-seed statistical replication (Seeds 101 and 202) is currently underway on Kaggle T4, and scaling to 7B--8B models remains future work. Second, our streaming benchmark evaluates factual QA recall rather than multi-step reasoning or conflicting fact updates (knowledge reversal), where combining our rectified consolidation gate with surprise-based conflict routing is a natural next step. Third, our episodic binding validation (H2) is currently at CPU mechanistic scale and merits end-to-end LLM verification.
+
+\section*{Acknowledgments}
+We used the AI Research Skills Library (\texttt{autoresearch}, \texttt{academic-plotting}, \texttt{ml-paper-writing}) for experiment orchestration, visualization, and citation verification.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

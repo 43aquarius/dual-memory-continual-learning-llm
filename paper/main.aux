@@ -1,0 +1,70 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyperFirstAtBeginDocument{\AtBeginDocument}
+\HyperFirstAtBeginDocument{\ifx\hyper@anchor\@undefined
+\global\let\oldnewlabel\newlabel
+\gdef\newlabel#1#2{\newlabelxx{#1}#2}
+\gdef\newlabelxx#1#2#3#4#5#6{\oldnewlabel{#1}{{#2}{#3}}}
+\AtEndDocument{\ifx\hyper@anchor\@undefined
+\let\newlabel\oldnewlabel
+\fi}
+\fi}
+\global\let\hyper@last\relax 
+\gdef\HyperFirstAtBeginDocument#1{#1}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\citation{memory2026survey,agentcl2026survey}
+\citation{mcclelland1995cls}
+\citation{das2024larimar,sea2026dualmemory,pattichis2026memini}
+\citation{ren2024ilora,behrouz2024titans,lin2025sparse}
+\citation{pattichis2026memini}
+\citation{benna2016synaptic}
+\@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{1}{section.1}\protected@file@percent }
+\citation{lin2025sparse}
+\citation{ren2024ilora}
+\citation{attribution2026cl}
+\citation{wang2024memoryllm}
+\citation{wang2025mplus}
+\citation{behrouz2024titans}
+\citation{lin2025sparse}
+\citation{das2024larimar}
+\citation{sea2026dualmemory}
+\citation{memory2026survey,agentcl2026survey}
+\citation{pattichis2026memini}
+\citation{benna2016synaptic}
+\citation{benna2016synaptic,pattichis2026memini}
+\@writefile{toc}{\contentsline {section}{\numberline {2}Related Work}{2}{section.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3}Method: Rectified Consolidation and Sleep-Interleaved Sparse Memory}{2}{section.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Why Symmetric Benna-Fusi Fails Under Spaced Repetition}{2}{subsection.3.1}\protected@file@percent }
+\citation{lin2025sparse}
+\citation{mcclelland1995cls}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Rectified Asymmetric Benna-Fusi with Synaptic Saturation}{3}{subsection.3.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Token-Level Answer-Span TF-IDF Multi-Slot Consolidation and Sleep Replay}{3}{subsection.3.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4}Experiments}{3}{section.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Controlled 5-Seed Mechanistic Study (CPU Prototype)}{3}{subsection.4.1}\protected@file@percent }
+\citation{lin2025sparse}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces \textbf  {Mechanistic validation of Reverse Consolidation Leak.} (a) Peak slow variable $u_{\mathrm  {slow}}$ across inter-hit spacing $\Delta $: symmetric coupling collapses by 59\% at inter-session spacing ($\Delta =60\text  {--}80$), whereas rectified coupling retains $2.13\times $ higher consolidation strength. (b) 5-seed CPU bursty-stream benchmark: only rectified coupling achieves 100\% gate precision and 99.7\% H-Mean.}}{4}{figure.1}\protected@file@percent }
+\newlabel{fig:phase_cpu}{{1}{4}{\textbf {Mechanistic validation of Reverse Consolidation Leak.} (a) Peak slow variable $u_{\mathrm {slow}}$ across inter-hit spacing $\Delta $: symmetric coupling collapses by 59\% at inter-session spacing ($\Delta =60\text {--}80$), whereas rectified coupling retains $2.13\times $ higher consolidation strength. (b) 5-seed CPU bursty-stream benchmark: only rectified coupling achieves 100\% gate precision and 99.7\% H-Mean}{figure.1}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces \textbf  {Real-LLM Continual Learning on \texttt  {Qwen2.5-1.5B} (Kaggle Tesla T4, Seed 42).} Pretrained baseline: NQ F1 $= 0.1451$, Core F1 $= 0.1032$. Best per column in \textbf  {bold}.}}{4}{table.1}\protected@file@percent }
+\newlabel{tab:llm_main}{{1}{4}{\textbf {Real-LLM Continual Learning on \texttt {Qwen2.5-1.5B} (Kaggle Tesla T4, Seed 42).} Pretrained baseline: NQ F1 $= 0.1451$, Core F1 $= 0.1032$. Best per column in \textbf {bold}}{table.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Real-LLM Continual Learning on \texttt  {Qwen2.5-1.5B} (Kaggle Tesla T4)}{4}{subsection.4.2}\protected@file@percent }
+\bibstyle{plainnat}
+\bibdata{references}
+\bibcite{behrouz2024titans}{{1}{2025}{{Behrouz et~al.}}{{Behrouz, Zhong, and Mirrokni}}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces \textbf  {Real-LLM continual learning on \texttt  {Qwen2.5-1.5B} (Kaggle Tesla T4).} (a) Core TriviaQA F1 across 800 steps: H1.3 surpasses direct Sparse FT by +26.6pp in pure-parametric mode (0.7608 vs.\ 0.4944) and avoids Sparse FT's late-stream degradation ($-8.8$pp from step 600 to 800). (b) Stability-efficiency frontier: H1.3 achieves the highest NQ retention (0.1756) with 77.7\% fewer total updates than Sparse FT.}}{5}{figure.2}\protected@file@percent }
+\newlabel{fig:qwen_llm}{{2}{5}{\textbf {Real-LLM continual learning on \texttt {Qwen2.5-1.5B} (Kaggle Tesla T4).} (a) Core TriviaQA F1 across 800 steps: H1.3 surpasses direct Sparse FT by +26.6pp in pure-parametric mode (0.7608 vs.\ 0.4944) and avoids Sparse FT's late-stream degradation ($-8.8$pp from step 600 to 800). (b) Stability-efficiency frontier: H1.3 achieves the highest NQ retention (0.1756) with 77.7\% fewer total updates than Sparse FT}{figure.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Extension: Episodic Knowledge Binding via Sleep-Time Cued Replay (H2)}{5}{subsection.4.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5}Limitations and Future Work}{5}{section.5}\protected@file@percent }
+\bibcite{benna2016synaptic}{{2}{2016}{{Benna and Fusi}}{{}}}
+\bibcite{das2024larimar}{{3}{2024}{{Das et~al.}}{{Das, Chaudhury, Nelson, Melnyk, Swaminathan, Dai, Lozano, Kollias, Chenthamarakshan, {Jiří}, {Navrátil}, Dan, and Chen}}}
+\bibcite{sea2026dualmemory}{{4}{2026{a}}{{Li et~al.}}{{Li, Du, and Guo}}}
+\bibcite{agentcl2026survey}{{5}{2026{b}}{{Li et~al.}}{{Li, Chen, Jia, Liu, Lu, Deng, Shi, Meng, Zhang, Huang, Li, Wang, Wen, Sun, Tian, Zhang, Wang, Li, Yao, Song, Wang, Wei, Xu, Liu, Li, Hu, Ji, and Zhang}}}
+\bibcite{lin2025sparse}{{6}{2025}{{Lin et~al.}}{{Lin, Zettlemoyer, Ghosh, Yih, Markosyan, Berges, and Oğuz}}}
+\bibcite{attribution2026cl}{{7}{2026}{{Liu et~al.}}{{Liu, Wan, Xu, Zhang, Xie, and Xiong}}}
+\bibcite{mcclelland1995cls}{{8}{1995}{{McClelland et~al.}}{{McClelland, McNaughton, and O’Reilly}}}
+\bibcite{pattichis2026memini}{{9}{2026}{{Pattichis and Dovrolis}}{{}}}
+\bibcite{ren2024ilora}{{10}{2024}{{Ren et~al.}}{{Ren, Li, Wang, Zhao, and Qin}}}
+\bibcite{wang2024memoryllm}{{11}{2024}{{Wang et~al.}}{{Wang, Gao, Chen, Jiang, Li, Yang, Yin, Li, Li, Yin, Shang, and McAuley}}}
+\bibcite{wang2025mplus}{{12}{2025}{{Wang et~al.}}{{Wang, Krotov, Hu, Gao, Zhou, McAuley, Gutfreund, Feris, and He}}}
+\bibcite{memory2026survey}{{13}{2026}{{Zhoubian et~al.}}{{Zhoubian, Zhang, Kharlamov, and Tang}}}
+\gdef \@abspage@last{6}

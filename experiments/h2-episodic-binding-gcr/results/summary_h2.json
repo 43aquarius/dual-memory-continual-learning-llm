@@ -1,0 +1,56 @@
+{
+  "isolated_sparse": {
+    "old_acc": {
+      "mean": 1.0,
+      "std": 0.0
+    },
+    "forget_pct": {
+      "mean": 0.0,
+      "std": 0.0
+    },
+    "single_ep_acc": {
+      "mean": 0.26,
+      "std": 0.0431
+    },
+    "binding_acc": {
+      "mean": 0.0267,
+      "std": 0.0249
+    }
+  },
+  "sleep_gcr_sparse": {
+    "old_acc": {
+      "mean": 1.0,
+      "std": 0.0
+    },
+    "forget_pct": {
+      "mean": 0.0,
+      "std": 0.0
+    },
+    "single_ep_acc": {
+      "mean": 0.2311,
+      "std": 0.0573
+    },
+    "binding_acc": {
+      "mean": 0.2733,
+      "std": 0.1041
+    }
+  },
+  "seq_lora": {
+    "old_acc": {
+      "mean": 1.0,
+      "std": 0.0
+    },
+    "forget_pct": {
+      "mean": 0.0,
+      "std": 0.0
+    },
+    "single_ep_acc": {
+      "mean": 0.0,
+      "std": 0.0
+    },
+    "binding_acc": {
+      "mean": 0.0,
+      "std": 0.0
+    }
+  }
+}
