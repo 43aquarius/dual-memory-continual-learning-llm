@@ -15,74 +15,61 @@
 \providecommand\HyField@AuxAddToCoFields[2]{}
 \citation{memory2026survey,agentcl2026survey}
 \citation{mcclelland1995cls}
-\citation{das2024larimar,sea2026dualmemory,pattichis2026memini}
+\citation{das2024larimar,sea2026dualmemory}
 \citation{kirkpatrick2017ewc}
 \citation{rolnick2019clear}
 \citation{hu2022lora,ren2024ilora}
+\citation{wang2024memoryllm,wang2025mplus,behrouz2024titans}
 \citation{lin2025sparse}
-\citation{pattichis2026memini}
-\citation{benna2016synaptic}
 \@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{1}{section.1}\protected@file@percent }
-\citation{lin2025sparse}
+\citation{benna2016synaptic,pattichis2026memini}
 \citation{kirkpatrick2017ewc}
 \citation{rolnick2019clear}
 \citation{hu2022lora}
-\citation{lin2025sparse}
 \citation{ren2024ilora}
 \citation{attribution2026cl}
 \citation{wang2024memoryllm}
 \citation{wang2025mplus}
 \citation{behrouz2024titans}
 \citation{lin2025sparse}
-\citation{das2024larimar}
-\citation{sea2026dualmemory}
+\citation{lin2025sparse}
+\citation{das2024larimar,sea2026dualmemory}
 \citation{memory2026survey,agentcl2026survey}
 \citation{pattichis2026memini}
 \citation{benna2016synaptic}
 \citation{benna2016synaptic,pattichis2026memini}
 \@writefile{toc}{\contentsline {section}{\numberline {2}Related Work}{2}{section.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {3}Theoretical Analysis and Method}{3}{section.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Reverse Consolidation Leak in Symmetric Benna-Fusi Dynamics}{3}{subsection.3.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Rectified Asymmetric Consolidation with Synaptic Saturation}{3}{subsection.3.2}\protected@file@percent }
-\citation{lin2025sparse}
-\citation{lin2025sparse}
-\newlabel{alg:h13}{{3.3}{4}{Complete Algorithm: H1.3 Dual-Memory Consolidation Loop}{subsection.3.3}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Complete Algorithm: H1.3 Dual-Memory Consolidation Loop}{4}{subsection.3.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {4}Experiments}{4}{section.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Controlled 5-Seed Mechanistic Study (CPU Prototype)}{4}{subsection.4.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}3-Seed Real-LLM Continual Learning on \texttt  {Qwen2.5-1.5B} (Kaggle Tesla T4)}{4}{subsection.4.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Expanded Benchmark (NQ-256, ARC-Easy-128), Fair Replay/RAG Baselines, Ablations, and \texttt  {Qwen2.5-3B} Scale-Up}{4}{subsection.4.3}\protected@file@percent }
-\newlabel{sec:expanded}{{4.3}{4}{Expanded Benchmark (NQ-256, ARC-Easy-128), Fair Replay/RAG Baselines, Ablations, and \texttt {Qwen2.5-3B} Scale-Up}{subsection.4.3}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces \textbf  {Mechanistic validation of Proposition\nobreakspace  {}1 and 2.} (a) Symmetric coupling drops 59\% at inter-session spacing ($\Delta =60\text  {--}80$) due to reverse leak, whereas rectified coupling retains $2.13\times $ higher $u_{\mathrm  {slow}}$. (b) 5-seed CPU bursty-stream benchmark.}}{5}{figure.1}\protected@file@percent }
-\newlabel{fig:phase_cpu}{{1}{5}{\textbf {Mechanistic validation of Proposition~1 and 2.} (a) Symmetric coupling drops 59\% at inter-session spacing ($\Delta =60\text {--}80$) due to reverse leak, whereas rectified coupling retains $2.13\times $ higher $u_{\mathrm {slow}}$. (b) 5-seed CPU bursty-stream benchmark}{figure.1}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces \textbf  {3-Seed Real-LLM Benchmark on \texttt  {Qwen2.5-1.5B} (Kaggle T4, Seeds 42/101/202, mean $\pm $ std).} Pretrained init: NQ F1 $=0.1451$, Core F1 $=0.0970 \pm 0.0080$.}}{5}{table.1}\protected@file@percent }
-\newlabel{tab:llm_3seed}{{1}{5}{\textbf {3-Seed Real-LLM Benchmark on \texttt {Qwen2.5-1.5B} (Kaggle T4, Seeds 42/101/202, mean $\pm $ std).} Pretrained init: NQ F1 $=0.1451$, Core F1 $=0.0970 \pm 0.0080$}{table.1}{}}
+\citation{pattichis2026memini}
+\@writefile{toc}{\contentsline {section}{\numberline {3}Theoretical Analysis: Diffusive Ceiling vs.\ Band-Pass Spacing Selectivity}{3}{section.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Exact Slow-Mode Ceiling of Symmetric Diffusive Threshold Gating}{3}{subsection.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Refractory-Saturated Consolidation (RSC): True Band-Pass Spacing Selectivity}{3}{subsection.3.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces \textbf  {Theoretical and 5-Seed Empirical Validation of Band-Pass Spacing Selectivity (Equal Hit Count $k=5$).} (a) Closed-form peak consolidation state $u_s(5;\Delta )$ across spacing $\Delta $: whereas Symmetric BF collapses in the inter-session zone ($\Delta \in [45,110]$) due to Theorem\nobreakspace  {}1 ($\tau _{\mathrm  {eff}}=20.20$), our RSC gate ($\tau _f=12, \tau _s=450, \eta =0.22$) is strictly unimodal (Theorem\nobreakspace  {}2), rejecting $k=5$ rapid bursts ($\Delta \le 4$) while peaking across spaced sessions. (b) Threshold sensitivity across $\theta _{\mathrm  {cons}} \in [0.30, 0.60]$: RSC maintains $100\%$ Gate Precision, $100\%$ Gate Recall, and $100\%$ Gate F1 across the wide plateau $\theta _{\mathrm  {cons}} \in [0.40, 0.50]$ (separation margin $0.1551$).}}{4}{figure.1}\protected@file@percent }
+\newlabel{fig:v3_theory}{{1}{4}{\textbf {Theoretical and 5-Seed Empirical Validation of Band-Pass Spacing Selectivity (Equal Hit Count $k=5$).} (a) Closed-form peak consolidation state $u_s(5;\Delta )$ across spacing $\Delta $: whereas Symmetric BF collapses in the inter-session zone ($\Delta \in [45,110]$) due to Theorem~1 ($\tau _{\mathrm {eff}}=20.20$), our RSC gate ($\tau _f=12, \tau _s=450, \eta =0.22$) is strictly unimodal (Theorem~2), rejecting $k=5$ rapid bursts ($\Delta \le 4$) while peaking across spaced sessions. (b) Threshold sensitivity across $\theta _{\mathrm {cons}} \in [0.30, 0.60]$: RSC maintains $100\%$ Gate Precision, $100\%$ Gate Recall, and $100\%$ Gate F1 across the wide plateau $\theta _{\mathrm {cons}} \in [0.40, 0.50]$ (separation margin $0.1551$)}{figure.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4}Controlled Equal-Hit-Count Gate \& LLM Experiments}{5}{section.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}5-Seed Equal-Hit-Count Gate Evaluation and Paraphrase Deduplication}{5}{subsection.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Identical-Pipeline LLM Evaluation on \texttt  {Qwen2.5-1.5B} and \texttt  {Qwen2.5-3B}}{5}{subsection.4.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5}Discussion, Limitations, and Scope}{5}{section.5}\protected@file@percent }
 \bibstyle{plainnat}
 \bibdata{references}
 \bibcite{behrouz2024titans}{{1}{2025}{{Behrouz et~al.}}{{Behrouz, Zhong, and Mirrokni}}}
-\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces \textbf  {3-Seed \texttt  {Qwen2.5-1.5B} comparison (Seeds 42, 101, 202).} (a) All-Core and Early-Core TriviaQA F1 with error bars. (b) Stability vs.\ total parametric update budget.}}{6}{figure.2}\protected@file@percent }
-\newlabel{fig:qwen_3seed}{{2}{6}{\textbf {3-Seed \texttt {Qwen2.5-1.5B} comparison (Seeds 42, 101, 202).} (a) All-Core and Early-Core TriviaQA F1 with error bars. (b) Stability vs.\ total parametric update budget}{figure.2}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.4}Extension: Episodic Knowledge Binding via Sleep-Time Cued Replay (H2)}{6}{subsection.4.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {5}Limitations and Future Work}{6}{section.5}\protected@file@percent }
 \bibcite{benna2016synaptic}{{2}{2016}{{Benna and Fusi}}{{}}}
 \bibcite{das2024larimar}{{3}{2024}{{Das et~al.}}{{Das, Chaudhury, Nelson, Melnyk, Swaminathan, Dai, Lozano, Kollias, Chenthamarakshan, {Jiří}, {Navrátil}, Dan, and Chen}}}
 \bibcite{hu2022lora}{{4}{2021}{{Hu et~al.}}{{Hu, Shen, Wallis, Allen-Zhu, Li, Wang, Wang, and Chen}}}
 \bibcite{kirkpatrick2017ewc}{{5}{2017}{{Kirkpatrick et~al.}}{{Kirkpatrick, Pascanu, Rabinowitz, Veness, Desjardins, Rusu, Milan, Quan, Ramalho, Grabska-Barwinska, Hassabis, Clopath, Kumaran, and Hadsell}}}
 \bibcite{sea2026dualmemory}{{6}{2026{a}}{{Li et~al.}}{{Li, Du, and Guo}}}
 \bibcite{agentcl2026survey}{{7}{2026{b}}{{Li et~al.}}{{Li, Chen, Jia, Liu, Lu, Deng, Shi, Meng, Zhang, Huang, Li, Wang, Wen, Sun, Tian, Zhang, Wang, Li, Yao, Song, Wang, Wei, Xu, Liu, Li, Hu, Ji, and Zhang}}}
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces \textbf  {v3.0 Controlled Equal-Hit-Count Evaluation ($k=5$ Spaced Core vs.\ $k=5$ Bursty Noise) in an Identical Sleep-Interleaved Sparse Memory Pipeline (Kaggle Tesla T4, Seed 42).} Pretrained init: \texttt  {1.5B} NQ-256 $=0.1256$, ARC-LL-128 $=0.7266$, Core-100 $=0.1190$; \texttt  {3B} NQ-256 $=0.1777$, ARC-LL-128 $=0.7734$, Core-100 $=0.1575$. \texttt  {Grad} denotes exact AdamW optimizer steps.}}{6}{table.1}\protected@file@percent }
+\newlabel{tab:v3_main}{{1}{6}{\textbf {v3.0 Controlled Equal-Hit-Count Evaluation ($k=5$ Spaced Core vs.\ $k=5$ Bursty Noise) in an Identical Sleep-Interleaved Sparse Memory Pipeline (Kaggle Tesla T4, Seed 42).} Pretrained init: \texttt {1.5B} NQ-256 $=0.1256$, ARC-LL-128 $=0.7266$, Core-100 $=0.1190$; \texttt {3B} NQ-256 $=0.1777$, ARC-LL-128 $=0.7734$, Core-100 $=0.1575$. \texttt {Grad} denotes exact AdamW optimizer steps}{table.1}{}}
 \bibcite{lin2025sparse}{{8}{2025}{{Lin et~al.}}{{Lin, Zettlemoyer, Ghosh, Yih, Markosyan, Berges, and Oğuz}}}
 \bibcite{attribution2026cl}{{9}{2026}{{Liu et~al.}}{{Liu, Wan, Xu, Zhang, Xie, and Xiong}}}
-\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces \textbf  {v2.0 Expanded Benchmark (NQ-256, ARC-Easy-128, 120 Core Facts + 540 Distractors, Kaggle T4).} Pretrained init: \texttt  {1.5B} NQ$=0.1256$, ARC$=0.8906$, Core$=0.1239$; \texttt  {3B} NQ$=0.1777$, ARC$=0.3594$, Core$=0.1584$.}}{7}{table.2}\protected@file@percent }
-\newlabel{tab:v2_expanded}{{2}{7}{\textbf {v2.0 Expanded Benchmark (NQ-256, ARC-Easy-128, 120 Core Facts + 540 Distractors, Kaggle T4).} Pretrained init: \texttt {1.5B} NQ$=0.1256$, ARC$=0.8906$, Core$=0.1239$; \texttt {3B} NQ$=0.1777$, ARC$=0.3594$, Core$=0.1584$}{table.2}{}}
 \bibcite{mcclelland1995cls}{{10}{1995}{{McClelland et~al.}}{{McClelland, McNaughton, and O’Reilly}}}
 \bibcite{pattichis2026memini}{{11}{2026}{{Pattichis and Dovrolis}}{{}}}
 \bibcite{ren2024ilora}{{12}{2024}{{Ren et~al.}}{{Ren, Li, Wang, Zhao, and Qin}}}
 \bibcite{rolnick2019clear}{{13}{2018}{{Rolnick et~al.}}{{Rolnick, Ahuja, Schwarz, Lillicrap, and Wayne}}}
 \bibcite{wang2024memoryllm}{{14}{2024}{{Wang et~al.}}{{Wang, Gao, Chen, Jiang, Li, Yang, Yin, Li, Li, Yin, Shang, and McAuley}}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces \textbf  {Controlled Identical-Pipeline LLM Results under Equal Hit Counts ($k=5$).} (a) Core-100 and Early-40 TriviaQA F1 across gate variants on \texttt  {Qwen2.5-1.5B}. (b) Core-100 F1 vs.\ exact AdamW optimizer gradient steps (\texttt  {grad\_steps}) and wall-clock runtime across \texttt  {Qwen2.5-1.5B} and \texttt  {Qwen2.5-3B}.}}{7}{figure.2}\protected@file@percent }
+\newlabel{fig:v3_llm}{{2}{7}{\textbf {Controlled Identical-Pipeline LLM Results under Equal Hit Counts ($k=5$).} (a) Core-100 and Early-40 TriviaQA F1 across gate variants on \texttt {Qwen2.5-1.5B}. (b) Core-100 F1 vs.\ exact AdamW optimizer gradient steps (\texttt {grad\_steps}) and wall-clock runtime across \texttt {Qwen2.5-1.5B} and \texttt {Qwen2.5-3B}}{figure.2}{}}
 \bibcite{wang2025mplus}{{15}{2025}{{Wang et~al.}}{{Wang, Krotov, Hu, Gao, Zhou, McAuley, Gutfreund, Feris, and He}}}
 \bibcite{memory2026survey}{{16}{2026}{{Zhoubian et~al.}}{{Zhoubian, Zhang, Kharlamov, and Tang}}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces \textbf  {v2.0 Fair-Replay Baselines, Component Ablations, and 3B Cross-Scale Validation.} (a) On \texttt  {Qwen2.5-1.5B}, H1.3 outperforms \texttt  {Sparse FT + 30\% ER} by $+14.3$pp Core F1, while removing synaptic saturation collapses gate precision to $37.9\%$ and Core F1 by $-11.0$pp. (b) On \texttt  {Qwen2.5-3B}, H1.3 matches \texttt  {Sparse FT + ER} within $2.2$pp while using $6.1\times $ fewer updates and zero noise writes.}}{8}{figure.3}\protected@file@percent }
-\newlabel{fig:v2_exp}{{3}{8}{\textbf {v2.0 Fair-Replay Baselines, Component Ablations, and 3B Cross-Scale Validation.} (a) On \texttt {Qwen2.5-1.5B}, H1.3 outperforms \texttt {Sparse FT + 30\% ER} by $+14.3$pp Core F1, while removing synaptic saturation collapses gate precision to $37.9\%$ and Core F1 by $-11.0$pp. (b) On \texttt {Qwen2.5-3B}, H1.3 matches \texttt {Sparse FT + ER} within $2.2$pp while using $6.1\times $ fewer updates and zero noise writes}{figure.3}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {A}Complete Hyperparameters and Reproducibility Details}{9}{appendix.A}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Full hyperparameter specification for H1.3 and baselines across all GPU experiments.}}{9}{table.3}\protected@file@percent }
-\gdef \@abspage@last{9}
+\@writefile{toc}{\contentsline {section}{\numberline {A}Algorithm Pseudocode and Complete Hyperparameter Table}{8}{appendix.A}\protected@file@percent }
+\gdef \@abspage@last{8}

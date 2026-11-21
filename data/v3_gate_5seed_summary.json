@@ -1,0 +1,132 @@
+{
+  "clean_5seed": {
+    "count_gate": {
+      "prec": {
+        "mean": 0.4,
+        "std": 0.0
+      },
+      "rec": {
+        "mean": 1.0,
+        "std": 0.0
+      },
+      "f1": {
+        "mean": 0.5714,
+        "std": 0.0
+      }
+    },
+    "ref_count_w15": {
+      "prec": {
+        "mean": 1.0,
+        "std": 0.0
+      },
+      "rec": {
+        "mean": 1.0,
+        "std": 0.0
+      },
+      "f1": {
+        "mean": 1.0,
+        "std": 0.0
+      }
+    },
+    "sym_bf_gate": {
+      "prec": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "rec": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "f1": {
+        "mean": 0.0,
+        "std": 0.0
+      }
+    },
+    "rsc_gate": {
+      "prec": {
+        "mean": 1.0,
+        "std": 0.0
+      },
+      "rec": {
+        "mean": 1.0,
+        "std": 0.0
+      },
+      "f1": {
+        "mean": 1.0,
+        "std": 0.0
+      }
+    }
+  },
+  "jitter_5seed": {
+    "count_gate": {
+      "prec": {
+        "mean": 0.4,
+        "std": 0.0
+      },
+      "rec": {
+        "mean": 1.0,
+        "std": 0.0
+      },
+      "f1": {
+        "mean": 0.5714,
+        "std": 0.0
+      }
+    },
+    "ref_count_w15": {
+      "prec": {
+        "mean": 0.6897,
+        "std": 0.0
+      },
+      "rec": {
+        "mean": 1.0,
+        "std": 0.0
+      },
+      "f1": {
+        "mean": 0.8163,
+        "std": 0.0
+      }
+    },
+    "sym_bf_gate": {
+      "prec": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "rec": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "f1": {
+        "mean": 0.0,
+        "std": 0.0
+      }
+    },
+    "rsc_gate": {
+      "prec": {
+        "mean": 0.6897,
+        "std": 0.0
+      },
+      "rec": {
+        "mean": 1.0,
+        "std": 0.0
+      },
+      "f1": {
+        "mean": 0.8163,
+        "std": 0.0
+      }
+    }
+  },
+  "cosine_dedup_rsc_5seed": {
+    "prec": {
+      "mean": 1.0,
+      "std": 0.0
+    },
+    "rec": {
+      "mean": 0.416,
+      "std": 0.0314
+    },
+    "f1": {
+      "mean": 0.5869,
+      "std": 0.0313
+    }
+  }
+}

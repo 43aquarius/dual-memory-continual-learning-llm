@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.24 (TeX Live 2022/Debian) (preloaded format=pdflatex 2026.11.18)  21 NOV 2026 02:22
+This is pdfTeX, Version 3.141592653-2.6-1.40.24 (TeX Live 2022/Debian) (preloaded format=pdflatex 2026.11.18)  21 NOV 2026 16:29
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -377,40 +377,39 @@ LaTeX Info: Redefining \cite on input line 694.
 \c@NAT@ctr=\count292
 )
 Package hyperref Info: Option `colorlinks' set `true' on input line 11.
-\c@proposition=\count293
-\c@assumption=\count294
+\c@theorem=\count293
 LaTeX Font Info:    Trying to load font information for OT1+ptm on input line 2
-5.
+4.
 
 (/usr/share/texlive/texmf-dist/tex/latex/psnfss/ot1ptm.fd
 File: ot1ptm.fd 2001/06/04 font definitions for OT1/ptm.
 )
 (/usr/share/texlive/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def
 File: l3backend-pdftex.def 2023-01-16 L3 backend support: PDF output (pdfTeX)
-\l__color_backend_stack_int=\count295
+\l__color_backend_stack_int=\count294
 \l__pdf_internal_box=\box54
 )
 (./main.aux)
 \openout1 = `main.aux'.
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 25.
-LaTeX Font Info:    ... okay on input line 25.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 25.
-LaTeX Font Info:    ... okay on input line 25.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 25.
-LaTeX Font Info:    ... okay on input line 25.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 25.
-LaTeX Font Info:    ... okay on input line 25.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 25.
-LaTeX Font Info:    ... okay on input line 25.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 25.
-LaTeX Font Info:    ... okay on input line 25.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 25.
-LaTeX Font Info:    ... okay on input line 25.
-LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 25.
-LaTeX Font Info:    ... okay on input line 25.
-LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 25.
-LaTeX Font Info:    ... okay on input line 25.
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 24.
+LaTeX Font Info:    ... okay on input line 24.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 24.
+LaTeX Font Info:    ... okay on input line 24.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 24.
+LaTeX Font Info:    ... okay on input line 24.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 24.
+LaTeX Font Info:    ... okay on input line 24.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 24.
+LaTeX Font Info:    ... okay on input line 24.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 24.
+LaTeX Font Info:    ... okay on input line 24.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 24.
+LaTeX Font Info:    ... okay on input line 24.
+LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 24.
+LaTeX Font Info:    ... okay on input line 24.
+LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 24.
+LaTeX Font Info:    ... okay on input line 24.
 
 *geometry* driver: auto-detecting
 *geometry* detected driver: pdftex
@@ -448,16 +447,16 @@ LaTeX Font Info:    ... okay on input line 25.
 
 (/usr/share/texlive/texmf-dist/tex/context/base/mkii/supp-pdf.mkii
 [Loading MPS to PDF converter (version 2006.09.02).]
-\scratchcounter=\count296
+\scratchcounter=\count295
 \scratchdimen=\dimen178
 \scratchbox=\box55
-\nofMPsegments=\count297
-\nofMParguments=\count298
+\nofMPsegments=\count296
+\nofMParguments=\count297
 \everyMPshowfont=\toks30
-\MPscratchCnt=\count299
+\MPscratchCnt=\count298
 \MPscratchDim=\dimen179
-\MPnumerator=\count300
-\makeMPintoPDFobject=\count301
+\MPnumerator=\count299
+\makeMPintoPDFobject=\count300
 \everyMPtoPDFconversion=\toks31
 ) (/usr/share/texlive/texmf-dist/tex/latex/epstopdf-pkg/epstopdf-base.sty
 Package: epstopdf-base 2020-01-24 v2.11 Base part for package epstopdf
@@ -468,24 +467,24 @@ Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 4
 File: epstopdf-sys.cfg 2010/07/13 v1.3 Configuration of (r)epstopdf for TeX Liv
 e
 ))
-Package hyperref Info: Link coloring ON on input line 25.
+Package hyperref Info: Link coloring ON on input line 24.
 
 (./main.out) (./main.out)
 \@outlinefile=\write3
 \openout3 = `main.out'.
 
-LaTeX Info: Redefining \microtypecontext on input line 25.
-Package microtype Info: Applying patch `item' on input line 25.
-Package microtype Info: Applying patch `toc' on input line 25.
-Package microtype Info: Applying patch `eqnum' on input line 25.
-Package microtype Info: Applying patch `footnote' on input line 25.
+LaTeX Info: Redefining \microtypecontext on input line 24.
+Package microtype Info: Applying patch `item' on input line 24.
+Package microtype Info: Applying patch `toc' on input line 24.
+Package microtype Info: Applying patch `eqnum' on input line 24.
+Package microtype Info: Applying patch `footnote' on input line 24.
 Package microtype Info: Generating PDF output.
 Package microtype Info: Character protrusion enabled (level 2).
 Package microtype Info: Using default protrusion set `alltext'.
 Package microtype Info: Automatic font expansion enabled (level 2),
 (microtype)             stretch: 20, shrink: 20, step: 1, non-selected.
 Package microtype Info: Using default expansion set `alltext-nott'.
-LaTeX Info: Redefining \showhyphens on input line 25.
+LaTeX Info: Redefining \showhyphens on input line 24.
 Package microtype Info: No adjustment of tracking.
 Package microtype Info: No adjustment of interword spacing.
 Package microtype Info: No adjustment of character kerning.
@@ -497,7 +496,7 @@ File: mt-ptm.cfg 2006/04/20 v1.7 microtype config. file: Times (RS)
 File: mt-cmr.cfg 2013/05/19 v2.2 microtype config. file: Computer Modern Roman 
 (RS)
 )
-LaTeX Font Info:    Trying to load font information for U+msa on input line 27.
+LaTeX Font Info:    Trying to load font information for U+msa on input line 26.
 
 
 (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsa.fd
@@ -506,7 +505,7 @@ File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 (/usr/share/texlive/texmf-dist/tex/latex/microtype/mt-msa.cfg
 File: mt-msa.cfg 2006/02/04 v1.1 microtype config. file: AMS symbols (a) (RS)
 )
-LaTeX Font Info:    Trying to load font information for U+msb on input line 27.
+LaTeX Font Info:    Trying to load font information for U+msb on input line 26.
 
 
 (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsb.fd
@@ -516,7 +515,7 @@ File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 File: mt-msb.cfg 2005/06/01 v1.0 microtype config. file: AMS symbols (b) (RS)
 )
 LaTeX Font Info:    Trying to load font information for OT1+pcr on input line 2
-7.
+6.
 
 (/usr/share/texlive/texmf-dist/tex/latex/psnfss/ot1pcr.fd
 File: ot1pcr.fd 2001/06/04 font definitions for OT1/pcr.
@@ -526,7 +525,7 @@ Package microtype Info: Loading generic protrusion settings for font family
 (microtype)             For optimal results, create family-specific settings.
 (microtype)             See the microtype manual for details.
 
-Overfull \hbox (53.44478pt too wide) in paragraph at lines 27--27
+Overfull \hbox (89.44476pt too wide) in paragraph at lines 26--26
  [][] 
  []
 
@@ -534,98 +533,83 @@ Overfull \hbox (53.44478pt too wide) in paragraph at lines 27--27
 
 {/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}]
 LaTeX Font Info:    Trying to load font information for TS1+ptm on input line 3
-9.
+8.
 
 (/usr/share/texlive/texmf-dist/tex/latex/psnfss/ts1ptm.fd
 File: ts1ptm.fd 2001/06/04 font definitions for TS1/ptm.
-) [2] [3]
-<figures/fig1_phase_and_cpu.pdf, id=172, 504.08984pt x 232.67377pt>
-File: figures/fig1_phase_and_cpu.pdf Graphic file (type pdf)
-<use figures/fig1_phase_and_cpu.pdf>
-Package pdftex.def Info: figures/fig1_phase_and_cpu.pdf  used on input line 126
-.
-(pdftex.def)             Requested size: 469.75502pt x 216.83524pt.
+) [2]
+Overfull \hbox (67.08714pt too wide) detected at line 87
+[][][]\OML/cmm/m/it/10.95 u[]\OT1/cmr/m/n/10.95 (\OML/cmm/m/it/10.95 t[]\OT1/cm
+r/m/n/10.95 ) = \OML/cmm/m/it/10.95 u[]\OT1/cmr/m/n/10.95 (\OML/cmm/m/it/10.95 
+t[]\OT1/cmr/m/n/10.95 )\OML/cmm/m/it/10.95 e[];  u[]\OT1/cmr/m/n/10.95 (\OML/cm
+m/m/it/10.95 t[]\OT1/cmr/m/n/10.95 ) = \OML/cmm/m/it/10.95 u[]\OT1/cmr/m/n/10.9
+5 (\OML/cmm/m/it/10.95 t[]\OT1/cmr/m/n/10.95 )\OML/cmm/m/it/10.95 e[];  u[]\OT1
+/cmr/m/n/10.95 (\OML/cmm/m/it/10.95 t[]\OT1/cmr/m/n/10.95 ) = \OML/cmm/m/it/10.
+95 u[]\OT1/cmr/m/n/10.95 (\OML/cmm/m/it/10.95 t[]\OT1/cmr/m/n/10.95 ) + \OML/cm
+m/m/it/10.95 ^^Q[]\OT1/cmr/m/n/10.95 1 \OMS/cmsy/m/n/10.95 ^^@ \OML/cmm/m/it/10
+.95 u[]\OT1/cmr/m/n/10.95 (\OML/cmm/m/it/10.95 t[]\OT1/cmr/m/n/10.95 )[][]1 \OM
+S/cmsy/m/n/10.95 ^^@ \OML/cmm/m/it/10.95 u[]\OT1/cmr/m/n/10.95 (\OML/cmm/m/it/1
+0.95 t[]\OT1/cmr/m/n/10.95 )[]\OML/cmm/m/it/10.95 ;  u[]\OT1/cmr/m/n/10.95 (\OM
+L/cmm/m/it/10.95 t[]\OT1/cmr/m/n/10.95 ) = 1\OML/cmm/m/it/10.95 :
+ []
 
-Overfull \hbox (107.44495pt too wide) in paragraph at lines 139--152
+[3]
+<figures/fig1_v3_theory_and_gates.pdf, id=164, 490.7448pt x 238.92863pt>
+File: figures/fig1_v3_theory_and_gates.pdf Graphic file (type pdf)
+<use figures/fig1_v3_theory_and_gates.pdf>
+Package pdftex.def Info: figures/fig1_v3_theory_and_gates.pdf  used on input li
+ne 107.
+(pdftex.def)             Requested size: 469.75502pt x 228.71992pt.
+ [4 <./figures/fig1_v3_theory_and_gates.pdf>]
+Overfull \hbox (118.55908pt too wide) in paragraph at lines 132--147
  [][] 
  []
 
-<figures/fig2_qwen_llm_results.pdf, id=179, 494.89311pt x 242.47025pt>
-File: figures/fig2_qwen_llm_results.pdf Graphic file (type pdf)
-<use figures/fig2_qwen_llm_results.pdf>
-Package pdftex.def Info: figures/fig2_qwen_llm_results.pdf  used on input line 
-156.
-(pdftex.def)             Requested size: 469.75502pt x 230.16042pt.
-
-Overfull \hbox (65.67102pt too wide) in paragraph at lines 170--187
- [][] 
- []
-
-<figures/fig3_v2_ablations_and_3b.pdf, id=182, 528.32434pt x 236.88374pt>
-File: figures/fig3_v2_ablations_and_3b.pdf Graphic file (type pdf)
-<use figures/fig3_v2_ablations_and_3b.pdf>
-Package pdftex.def Info: figures/fig3_v2_ablations_and_3b.pdf  used on input li
-ne 191.
-(pdftex.def)             Requested size: 469.75502pt x 210.62704pt.
-[4]
-Overfull \hbox (7.53677pt too wide) in paragraph at lines 200--201
-[]\OT1/ptm/b/n/10.95 (-20) Honest TF-IDF stability-plasticity trade-off & RAG c
-om-par-i-son: \OT1/ptm/m/n/10.95 (-20) Re-mov-ing TF-IDF (\OT1/pcr/m/n/10.95 w/
-o TF-IDF\OT1/ptm/m/n/10.95 (-20) )
- []
-
-[5 <./figures/fig1_phase_and_cpu.pdf>]
-Overfull \hbox (11.2868pt too wide) in paragraph at lines 208--209
-\OT1/ptm/m/n/10.95 (-20) First, our single-GPU 16GB T4 bud-get lim-ited cross-s
-cale ex-per-i-ments to \OT1/pcr/m/n/10.95 Qwen2.5-1.5B \OT1/ptm/m/n/10.95 (-20)
- and \OT1/pcr/m/n/10.95 Qwen2.5-3B\OT1/ptm/m/n/10.95 (-20) ;
- []
-
-
-Overfull \hbox (8.70801pt too wide) in paragraph at lines 211--212
-\OT1/ptm/m/n/10.95 (-20) We used the AI Re-search Skills Li-brary (\OT1/pcr/m/n
-/10.95 autoresearch\OT1/ptm/m/n/10.95 (-20) , \OT1/pcr/m/n/10.95 academic-plott
-ing\OT1/ptm/m/n/10.95 (-20) , \OT1/pcr/m/n/10.95 ml-paper-writing\OT1/ptm/m/n/1
-0.95 (-20) ,
- []
-
-(./main.bbl [6 <./figures/fig2_qwen_llm_results.pdf>] [7])
-Overfull \hbox (50.32585pt too wide) in paragraph at lines 222--234
- [][] 
- []
-
-[8 <./figures/fig3_v2_ablations_and_3b.pdf>] [9] (./main.aux)
+<figures/fig2_v3_equal_hit_llm.pdf, id=295, 514.25928pt x 242.75255pt>
+File: figures/fig2_v3_equal_hit_llm.pdf Graphic file (type pdf)
+<use figures/fig2_v3_equal_hit_llm.pdf>
+Package pdftex.def Info: figures/fig2_v3_equal_hit_llm.pdf  used on input line 
+151.
+(pdftex.def)             Requested size: 469.75502pt x 221.74597pt.
+[5] (./main.bbl [6] [7 <./figures/fig2_v3_equal_hit_llm.pdf>]) [8] (./main.aux)
 Package rerunfilecheck Info: File `main.out' has not changed.
-(rerunfilecheck)             Checksum: B8F9038C169638D5524DC93EA98A305C;3910.
+(rerunfilecheck)             Checksum: D3BAC8A0CE4B6988A7304BABF60C8D09;3155.
  ) 
 Here is how much of TeX's memory you used:
- 13604 strings out of 478051
- 210727 string characters out of 5840942
- 1878330 words of memory out of 5000000
- 33163 multiletter control sequences out of 15000+600000
- 558435 words of font info for 298 fonts, out of 8000000 for 9000
+ 13594 strings out of 478051
+ 210435 string characters out of 5840942
+ 1872330 words of memory out of 5000000
+ 33154 multiletter control sequences out of 15000+600000
+ 562639 words of font info for 305 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
- 75i,18n,76p,2032b,590s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 75i,18n,76p,2096b,600s stack positions out of 10000i,1000n,20000p,200000b,200000s
 {/usr/share/texlive/texmf-dist/fonts/enc/dvips/base/8r.enc}</usr/share/texliv
 e/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb></usr/share/texlive/texm
-f-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/share/texlive/texmf-dist
-/fonts/type1/public/amsfonts/cm/cmmi6.pfb></usr/share/texlive/texmf-dist/fonts/
-type1/public/amsfonts/cm/cmmi7.pfb></usr/share/texlive/texmf-dist/fonts/type1/p
-ublic/amsfonts/cm/cmmi8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/a
-msfonts/cm/cmr10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts
-/cm/cmr7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8
-.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb><
-/usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb></usr/sh
-are/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb></usr/share/tex
-live/texmf-dist/fonts/type1/urw/courier/ucrb8a.pfb></usr/share/texlive/texmf-di
-st/fonts/type1/urw/courier/ucrr8a.pfb></usr/share/texlive/texmf-dist/fonts/type
-1/urw/times/utmb8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utm
-bi8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmr8a.pfb></usr/
-share/texlive/texmf-dist/fonts/type1/urw/times/utmri8a.pfb>
-Output written on main.pdf (9 pages, 351502 bytes).
+f-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></usr/share/texlive/texmf-dist
+/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/share/texlive/texmf-dist/fonts
+/type1/public/amsfonts/cm/cmmi5.pfb></usr/share/texlive/texmf-dist/fonts/type1/
+public/amsfonts/cm/cmmi6.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/
+amsfonts/cm/cmmi7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfont
+s/cm/cmmi8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cm
+mi9.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb
+></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb></usr/s
+hare/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb></usr/share/tex
+live/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/share/texlive/tex
+mf-dist/fonts/type1/public/amsfonts/cm/cmr9.pfb></usr/share/texlive/texmf-dist/
+fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/share/texlive/texmf-dist/fonts/
+type1/public/amsfonts/cm/cmsy6.pfb></usr/share/texlive/texmf-dist/fonts/type1/p
+ublic/amsfonts/cm/cmsy7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/a
+msfonts/cm/cmsy8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts
+/cm/cmsy9.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/courier/ucrb8a.pfb
+></usr/share/texlive/texmf-dist/fonts/type1/urw/courier/ucrr8a.pfb></usr/share/
+texlive/texmf-dist/fonts/type1/urw/times/utmb8a.pfb></usr/share/texlive/texmf-d
+ist/fonts/type1/urw/times/utmbi8a.pfb></usr/share/texlive/texmf-dist/fonts/type
+1/urw/times/utmr8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utm
+ri8a.pfb>
+Output written on main.pdf (8 pages, 375501 bytes).
 PDF statistics:
- 655 PDF objects out of 1000 (max. 8388607)
- 315 compressed objects within 4 object streams
- 56 named destinations out of 1000 (max. 500000)
- 68728 words of extra memory for PDF output out of 74296 (max. 10000000)
+ 562 PDF objects out of 1000 (max. 8388607)
+ 301 compressed objects within 4 object streams
+ 46 named destinations out of 1000 (max. 500000)
+ 79451 words of extra memory for PDF output out of 89155 (max. 10000000)
 
