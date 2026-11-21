@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.24 (TeX Live 2022/Debian) (preloaded format=pdflatex 2026.11.18)  21 NOV 2026 16:29
+This is pdfTeX, Version 3.141592653-2.6-1.40.24 (TeX Live 2022/Debian) (preloaded format=pdflatex 2026.11.18)  21 NOV 2026 16:31
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -515,7 +515,7 @@ File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 File: mt-msb.cfg 2005/06/01 v1.0 microtype config. file: AMS symbols (b) (RS)
 )
 LaTeX Font Info:    Trying to load font information for OT1+pcr on input line 2
-6.
+8.
 
 (/usr/share/texlive/texmf-dist/tex/latex/psnfss/ot1pcr.fd
 File: ot1pcr.fd 2001/06/04 font definitions for OT1/pcr.
@@ -524,12 +524,7 @@ Package microtype Info: Loading generic protrusion settings for font family
 (microtype)             `pcr' (encoding: OT1).
 (microtype)             For optimal results, create family-specific settings.
 (microtype)             See the microtype manual for details.
-
-Overfull \hbox (89.44476pt too wide) in paragraph at lines 26--26
- [][] 
- []
-
-[1
+ [1
 
 {/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}]
 LaTeX Font Info:    Trying to load font information for TS1+ptm on input line 3
@@ -561,28 +556,29 @@ Package pdftex.def Info: figures/fig1_v3_theory_and_gates.pdf  used on input li
 ne 107.
 (pdftex.def)             Requested size: 469.75502pt x 228.71992pt.
  [4 <./figures/fig1_v3_theory_and_gates.pdf>]
-Overfull \hbox (118.55908pt too wide) in paragraph at lines 132--147
- [][] 
- []
-
-<figures/fig2_v3_equal_hit_llm.pdf, id=295, 514.25928pt x 242.75255pt>
+<figures/fig2_v3_equal_hit_llm.pdf, id=295, 573.18555pt x 265.01172pt>
 File: figures/fig2_v3_equal_hit_llm.pdf Graphic file (type pdf)
 <use figures/fig2_v3_equal_hit_llm.pdf>
 Package pdftex.def Info: figures/fig2_v3_equal_hit_llm.pdf  used on input line 
-151.
-(pdftex.def)             Requested size: 469.75502pt x 221.74597pt.
-[5] (./main.bbl [6] [7 <./figures/fig2_v3_equal_hit_llm.pdf>]) [8] (./main.aux)
+152.
+(pdftex.def)             Requested size: 469.75502pt x 217.19778pt.
+ [5] (./main.bbl [6 <./figures/fig2_v3_equal_hit_llm.pdf>] [7])
+Overfull \hbox (7.13515pt too wide) in paragraph at lines 196--210
+ [][] 
+ []
+
+[8] (./main.aux)
 Package rerunfilecheck Info: File `main.out' has not changed.
 (rerunfilecheck)             Checksum: D3BAC8A0CE4B6988A7304BABF60C8D09;3155.
  ) 
 Here is how much of TeX's memory you used:
- 13594 strings out of 478051
- 210435 string characters out of 5840942
+ 13563 strings out of 478051
+ 210027 string characters out of 5840942
  1872330 words of memory out of 5000000
- 33154 multiletter control sequences out of 15000+600000
- 562639 words of font info for 305 fonts, out of 8000000 for 9000
+ 33136 multiletter control sequences out of 15000+600000
+ 557422 words of font info for 291 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
- 75i,18n,76p,2096b,600s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 75i,18n,76p,2150b,598s stack positions out of 10000i,1000n,20000p,200000b,200000s
 {/usr/share/texlive/texmf-dist/fonts/enc/dvips/base/8r.enc}</usr/share/texliv
 e/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb></usr/share/texlive/texm
 f-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></usr/share/texlive/texmf-dist
@@ -591,25 +587,21 @@ f-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></usr/share/texlive/texmf-dist
 public/amsfonts/cm/cmmi6.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/
 amsfonts/cm/cmmi7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfont
 s/cm/cmmi8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cm
-mi9.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb
-></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb></usr/s
-hare/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb></usr/share/tex
-live/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/share/texlive/tex
-mf-dist/fonts/type1/public/amsfonts/cm/cmr9.pfb></usr/share/texlive/texmf-dist/
-fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/share/texlive/texmf-dist/fonts/
-type1/public/amsfonts/cm/cmsy6.pfb></usr/share/texlive/texmf-dist/fonts/type1/p
-ublic/amsfonts/cm/cmsy7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/a
-msfonts/cm/cmsy8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts
-/cm/cmsy9.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/courier/ucrb8a.pfb
-></usr/share/texlive/texmf-dist/fonts/type1/urw/courier/ucrr8a.pfb></usr/share/
-texlive/texmf-dist/fonts/type1/urw/times/utmb8a.pfb></usr/share/texlive/texmf-d
-ist/fonts/type1/urw/times/utmbi8a.pfb></usr/share/texlive/texmf-dist/fonts/type
-1/urw/times/utmr8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utm
-ri8a.pfb>
-Output written on main.pdf (8 pages, 375501 bytes).
+r10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb>
+</usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb></usr/sh
+are/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/share/texl
+ive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/share/texlive/te
+xmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb></usr/share/texlive/texmf-dis
+t/fonts/type1/public/amsfonts/cm/cmsy8.pfb></usr/share/texlive/texmf-dist/fonts
+/type1/urw/courier/ucrb8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/co
+urier/ucrr8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmb8a.pf
+b></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmbi8a.pfb></usr/share/
+texlive/texmf-dist/fonts/type1/urw/times/utmr8a.pfb></usr/share/texlive/texmf-d
+ist/fonts/type1/urw/times/utmri8a.pfb>
+Output written on main.pdf (8 pages, 340845 bytes).
 PDF statistics:
- 562 PDF objects out of 1000 (max. 8388607)
- 301 compressed objects within 4 object streams
- 46 named destinations out of 1000 (max. 500000)
- 79451 words of extra memory for PDF output out of 89155 (max. 10000000)
+ 542 PDF objects out of 1000 (max. 8388607)
+ 290 compressed objects within 3 object streams
+ 47 named destinations out of 1000 (max. 500000)
+ 70235 words of extra memory for PDF output out of 74296 (max. 10000000)
 
