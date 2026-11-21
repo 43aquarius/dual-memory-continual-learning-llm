@@ -1,4 +1,4 @@
-\begin{thebibliography}{13}
+\begin{thebibliography}{16}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -27,6 +27,27 @@ Payel Das, Subhajit Chaudhury, Elliot Nelson, Igor Melnyk, Sarath Swaminathan,
   {Jiří}, {Navrátil}, Soham Dan, and Pin-Yu Chen.
 \newblock Larimar: Large language models with episodic memory control, 2024.
 \newblock URL \url{https://arxiv.org/abs/2403.11901}.
+
+\bibitem[Hu et~al.(2021)Hu, Shen, Wallis, Allen-Zhu, Li, Wang, Wang, and
+  Chen]{hu2022lora}
+Edward~J. Hu, Yelong Shen, Phillip Wallis, Zeyuan Allen-Zhu, Yuanzhi Li, Shean
+  Wang, Lu~Wang, and Weizhu Chen.
+\newblock Lora: Low-rank adaptation of large language models, 2021.
+\newblock URL \url{https://arxiv.org/abs/2106.09685}.
+
+\bibitem[Kirkpatrick et~al.(2017)Kirkpatrick, Pascanu, Rabinowitz, Veness,
+  Desjardins, Rusu, Milan, Quan, Ramalho, Grabska-Barwinska, Hassabis, Clopath,
+  Kumaran, and Hadsell]{kirkpatrick2017ewc}
+James Kirkpatrick, Razvan Pascanu, Neil Rabinowitz, Joel Veness, Guillaume
+  Desjardins, Andrei~A. Rusu, Kieran Milan, John Quan, Tiago Ramalho, Agnieszka
+  Grabska-Barwinska, Demis Hassabis, Claudia Clopath, Dharshan Kumaran, and
+  Raia Hadsell.
+\newblock Overcoming catastrophic forgetting in neural networks.
+\newblock \emph{Proceedings of the National Academy of Sciences}, 114\penalty0
+  (13):\penalty0 3521–3526, March 2017.
+\newblock ISSN 1091-6490.
+\newblock \doi{10.1073/pnas.1611835114}.
+\newblock URL \url{http://dx.doi.org/10.1073/pnas.1611835114}.
 
 \bibitem[Li et~al.(2026{\natexlab{a}})Li, Du, and Guo]{sea2026dualmemory}
 Bingxuan Li, Simo Du, and Yue Guo.
@@ -82,6 +103,13 @@ Weijieying Ren, Xinlong Li, Lei Wang, Tianxiang Zhao, and Wei Qin.
 \newblock Analyzing and reducing catastrophic forgetting in parameter efficient
   tuning, 2024.
 \newblock URL \url{https://arxiv.org/abs/2402.18865}.
+
+\bibitem[Rolnick et~al.(2018)Rolnick, Ahuja, Schwarz, Lillicrap, and
+  Wayne]{rolnick2019clear}
+David Rolnick, Arun Ahuja, Jonathan Schwarz, Timothy~P. Lillicrap, and Greg
+  Wayne.
+\newblock Experience replay for continual learning, 2018.
+\newblock URL \url{https://arxiv.org/abs/1811.11682}.
 
 \bibitem[Wang et~al.(2024)Wang, Gao, Chen, Jiang, Li, Yang, Yin, Li, Li, Yin,
   Shang, and McAuley]{wang2024memoryllm}
