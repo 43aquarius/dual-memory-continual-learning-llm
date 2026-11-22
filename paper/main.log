@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.24 (TeX Live 2022/Debian) (preloaded format=pdflatex 2026.10.30)  22 NOV 2026 10:15
+This is pdfTeX, Version 3.141592653-2.6-1.40.24 (TeX Live 2022/Debian) (preloaded format=pdflatex 2026.10.30)  22 NOV 2026 10:37
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -532,7 +532,7 @@ File: ts1ptm.fd 2001/06/04 font definitions for TS1/ptm.
 ) [1
 
 {/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}]
-Overfull \hbox (67.08714pt too wide) detected at line 75
+Overfull \hbox (67.08714pt too wide) detected at line 83
 [][][]\OML/cmm/m/it/10.95 u[]\OT1/cmr/m/n/10.95 (\OML/cmm/m/it/10.95 t[]\OT1/cm
 r/m/n/10.95 ) = \OML/cmm/m/it/10.95 u[]\OT1/cmr/m/n/10.95 (\OML/cmm/m/it/10.95 
 t[]\OT1/cmr/m/n/10.95 )\OML/cmm/m/it/10.95 e[];  u[]\OT1/cmr/m/n/10.95 (\OML/cm
@@ -548,62 +548,72 @@ L/cmm/m/it/10.95 t[]\OT1/cmr/m/n/10.95 ) = 1\OML/cmm/m/it/10.95 :
  []
 
 [2]
-<figures/fig1_v4_theory_and_stress.pdf, id=114, 565.19972pt x 263.56242pt>
-File: figures/fig1_v4_theory_and_stress.pdf Graphic file (type pdf)
-<use figures/fig1_v4_theory_and_stress.pdf>
-Package pdftex.def Info: figures/fig1_v4_theory_and_stress.pdf  used on input l
-ine 103.
-(pdftex.def)             Requested size: 469.75502pt x 219.05836pt.
-
-Overfull \hbox (17.35495pt too wide) in paragraph at lines 111--112
-\OT1/ptm/m/n/10.95 (-20) ($[]\OML/cmm/m/it/10.95 ; []$\OT1/ptm/m/n/10.95 (-20) 
-) on in-ac-tive slots, and re-store in-ac-tive rows ver-ba-tim af-ter each $[]$
-.
+<figures/fig1_v4_1_theory_and_stress.pdf, id=120, 587.60342pt x 266.34482pt>
+File: figures/fig1_v4_1_theory_and_stress.pdf Graphic file (type pdf)
+<use figures/fig1_v4_1_theory_and_stress.pdf>
+Package pdftex.def Info: figures/fig1_v4_1_theory_and_stress.pdf  used on input
+ line 111.
+(pdftex.def)             Requested size: 469.75502pt x 212.92982pt.
+ [3]
+Overfull \hbox (44.66066pt too wide) in paragraph at lines 154--164
+ [][] 
  []
 
-[3]
-<figures/fig2_v4_multiseed_llm.pdf, id=127, 583.38773pt x 265.01172pt>
-File: figures/fig2_v4_multiseed_llm.pdf Graphic file (type pdf)
-<use figures/fig2_v4_multiseed_llm.pdf>
-Package pdftex.def Info: figures/fig2_v4_multiseed_llm.pdf  used on input line 
-143.
-(pdftex.def)             Requested size: 469.75502pt x 213.39261pt.
- [4 <./figures/fig1_v4_theory_and_stress.pdf>] (./main.bbl [5] [6 <./figures/fi
-g2_v4_multiseed_llm.pdf>]) [7] (./main.aux)
+
+LaTeX Warning: `h' float specifier changed to `ht'.
+
+<figures/fig2_v4_1_multiseed_llm.pdf, id=135, 592.1113pt x 265.01172pt>
+File: figures/fig2_v4_1_multiseed_llm.pdf Graphic file (type pdf)
+<use figures/fig2_v4_1_multiseed_llm.pdf>
+Package pdftex.def Info: figures/fig2_v4_1_multiseed_llm.pdf  used on input lin
+e 168.
+(pdftex.def)             Requested size: 469.75502pt x 210.25063pt.
+
+Overfull \hbox (8.77412pt too wide) in paragraph at lines 174--175
+\OT1/ptm/m/n/10.95 (-20) Replacing or-a-cle \OT1/pcr/m/n/10.95 key[]id \OT1/ptm
+/m/n/10.95 (-20) match-ing with on-line co-sine clus-ter-ing over mean-pooled l
+ast-layer \OT1/pcr/m/n/10.95 Qwen2.5-1.5B
+ []
+
+[4 <./figures/fig1_v4_1_theory_and_stress.pdf>] (./main.bbl [5] [6 <./figures/f
+ig2_v4_1_multiseed_llm.pdf>]) [7] (./main.aux)
 Package rerunfilecheck Info: File `main.out' has not changed.
-(rerunfilecheck)             Checksum: 3329FE98B5C418324C3EBADABC3E3F6D;3215.
+(rerunfilecheck)             Checksum: A5C5D60A9CEDFFB6CD32D782B7EE5D52;3166.
  ) 
 Here is how much of TeX's memory you used:
- 13534 strings out of 478051
- 209793 string characters out of 5840942
- 1874330 words of memory out of 5000000
+ 13537 strings out of 478051
+ 209846 string characters out of 5840942
+ 1876330 words of memory out of 5000000
  33143 multiletter control sequences out of 15000+600000
- 556862 words of font info for 273 fonts, out of 8000000 for 9000
+ 556321 words of font info for 273 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
- 75i,11n,76p,2114b,586s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 75i,18n,76p,2193b,590s stack positions out of 10000i,1000n,20000p,200000b,200000s
 {/usr/share/texlive/texmf-dist/fonts/enc/dvips/base/8r.enc}</usr/share/texliv
 e/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb></usr/share/texlive/texm
 f-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></usr/share/texlive/texmf-dist
-/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/share/texlive/texmf-dist/fonts
-/type1/public/amsfonts/cm/cmmi6.pfb></usr/share/texlive/texmf-dist/fonts/type1/
-public/amsfonts/cm/cmmi7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/
-amsfonts/cm/cmmi8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfont
-s/cm/cmr10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cm
-r6.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb><
-/usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/sha
-re/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/share/tex
-live/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy6.pfb></usr/share/texlive/te
-xmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb></usr/share/texlive/texmf-dis
-t/fonts/type1/public/amsfonts/cm/cmsy8.pfb></usr/share/texlive/texmf-dist/fonts
-/type1/urw/courier/ucrb8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/co
-urier/ucrr8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmb8a.pf
-b></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmbi8a.pfb></usr/share/
-texlive/texmf-dist/fonts/type1/urw/times/utmr8a.pfb></usr/share/texlive/texmf-d
-ist/fonts/type1/urw/times/utmri8a.pfb>
-Output written on main.pdf (7 pages, 334712 bytes).
+/fonts/type1/public/amsfonts/cmextra/cmex8.pfb></usr/share/texlive/texmf-dist/f
+onts/type1/public/amsfonts/cm/cmmi10.pfb></usr/share/texlive/texmf-dist/fonts/t
+ype1/public/amsfonts/cm/cmmi5.pfb></usr/share/texlive/texmf-dist/fonts/type1/pu
+blic/amsfonts/cm/cmmi6.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/am
+sfonts/cm/cmmi7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/
+cm/cmmi8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr1
+0.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr5.pfb></
+usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb></usr/shar
+e/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb></usr/share/texliv
+e/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/share/texlive/texmf-
+dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/share/texlive/texmf-dist/f
+onts/type1/public/amsfonts/cm/cmsy6.pfb></usr/share/texlive/texmf-dist/fonts/ty
+pe1/public/amsfonts/cm/cmsy7.pfb></usr/share/texlive/texmf-dist/fonts/type1/pub
+lic/amsfonts/cm/cmsy8.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/courie
+r/ucrb8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/courier/ucrr8a.pfb>
+</usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmb8a.pfb></usr/share/tex
+live/texmf-dist/fonts/type1/urw/times/utmbi8a.pfb></usr/share/texlive/texmf-dis
+t/fonts/type1/urw/times/utmr8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/u
+rw/times/utmri8a.pfb>
+Output written on main.pdf (7 pages, 369824 bytes).
 PDF statistics:
- 499 PDF objects out of 1000 (max. 8388607)
- 243 compressed objects within 3 object streams
- 44 named destinations out of 1000 (max. 500000)
- 72787 words of extra memory for PDF output out of 74296 (max. 10000000)
+ 521 PDF objects out of 1000 (max. 8388607)
+ 260 compressed objects within 3 object streams
+ 49 named destinations out of 1000 (max. 500000)
+ 69715 words of extra memory for PDF output out of 74296 (max. 10000000)
 
