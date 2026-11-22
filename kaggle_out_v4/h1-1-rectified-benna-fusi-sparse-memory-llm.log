@@ -1,0 +1,552 @@
+[{"stream_name":"stdout","time":55.995387875,"data":"[UNIT TEST PASS] strict_sparse_adam_step: p1=0.0, p2_momentum=0.0, p2_never=0.0\n"}
+,{"stream_name":"stdout","time":55.995803992,"data":"METADATA: {\"python\": \"3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]\", \"platform\": \"Linux-6.18.55+-x86_64-with-glibc2.39\", \"torch\": \"2.11.0+cu130\", \"cuda\": \"13.0\", \"transformers\": \"5.20.2\", \"datasets\": \"4.8.5\", \"numpy\": \"2.1.3\", \"gpu\": \"Tesla T4\", \"unit_test_strict_sparse\": {\"phase1_inactive_max_diff\": 0.0, \"phase2_momentum_inactive_max_diff\": 0.0}}\n"}
+,{"stream_name":"stderr","time":56.193236035,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":60.970944241,"data":"\rGenerating train split:   0%|          | 0/138384 [00:00\u003c?, ? examples/s]\rGenerating train split:   1%|          | 1000/138384 [00:00\u003c00:24, 5532.24 examples/s]\rGenerating train split:  23%|██▎       | 32000/138384 [00:00\u003c00:00, 136595.06 examples/s]\rGenerating train split:  43%|████▎     | 59000/138384 [00:00\u003c00:00, 185953.03 examples/s]\rGenerating train split:  61%|██████▏   | 85000/138384 [00:00\u003c00:00, 207330.14 examples/s]\rGenerating train split:  86%|████████▌ | 119000/138384 [00:00\u003c00:00, 209519.03 examples/s]\rGenerating train split: 100%|██████████| 138384/138384 [00:00\u003c00:00, 188163.81 examples/s]\n"}
+,{"stream_name":"stderr","time":61.047250808,"data":"\rGenerating validation split:   0%|          | 0/17944 [00:00\u003c?, ? examples/s]\rGenerating validation split: 100%|██████████| 17944/17944 [00:00\u003c00:00, 236659.19 examples/s]\n"}
+,{"stream_name":"stderr","time":61.0746512,"data":"\rGenerating test split:   0%|          | 0/17210 [00:00\u003c?, ? examples/s]\rGenerating test split: 100%|██████████| 17210/17210 [00:00\u003c00:00, 640780.93 examples/s]\n"}
+,{"stream_name":"stderr","time":62.919015686,"data":"\rGenerating train split:   0%|          | 0/87925 [00:00\u003c?, ? examples/s]\rGenerating train split: 100%|██████████| 87925/87925 [00:00\u003c00:00, 1828062.45 examples/s]\n"}
+,{"stream_name":"stderr","time":62.923413451,"data":"\rGenerating validation split:   0%|          | 0/3610 [00:00\u003c?, ? examples/s]\rGenerating validation split: 100%|██████████| 3610/3610 [00:00\u003c00:00, 922976.99 examples/s]\n"}
+,{"stream_name":"stderr","time":64.584775072,"data":"\rGenerating train split:   0%|          | 0/2251 [00:00\u003c?, ? examples/s]\rGenerating train split: 100%|██████████| 2251/2251 [00:00\u003c00:00, 343235.48 examples/s]\n"}
+,{"stream_name":"stderr","time":64.591236867,"data":"\rGenerating test split:   0%|          | 0/2376 [00:00\u003c?, ? examples/s]\rGenerating test split: 100%|██████████| 2376/2376 [00:00\u003c00:00, 397450.20 examples/s]\n"}
+,{"stream_name":"stderr","time":64.59467517,"data":"\rGenerating validation split:   0%|          | 0/570 [00:00\u003c?, ? examples/s]\rGenerating validation split: 100%|██████████| 570/570 [00:00\u003c00:00, 190225.44 examples/s]\n"}
+,{"stream_name":"stderr","time":66.450086792,"data":"\rGenerating test split:   0%|          | 0/4358 [00:00\u003c?, ? examples/s]\rGenerating test split: 100%|██████████| 4358/4358 [00:00\u003c00:00, 554726.01 examples/s]\n"}
+,{"stream_name":"stderr","time":66.494411948,"data":"\rGenerating train split:   0%|          | 0/36718 [00:00\u003c?, ? examples/s]\rGenerating train split: 100%|██████████| 36718/36718 [00:00\u003c00:00, 838929.34 examples/s]\n"}
+,{"stream_name":"stderr","time":66.500501219,"data":"\rGenerating validation split:   0%|          | 0/3760 [00:00\u003c?, ? examples/s]\rGenerating validation split: 100%|██████████| 3760/3760 [00:00\u003c00:00, 666775.88 examples/s]\n"}
+,{"stream_name":"stdout","time":66.509541909,"data":"\n"}
+,{"stream_name":"stdout","time":66.509558899,"data":"=== MODEL: Qwen/Qwen2.5-1.5B | ARM: sleep_rsc_gate | SEED: 42 ===\n"}
+,{"stream_name":"stderr","time":68.100873586,"data":"[transformers] `torch_dtype` is deprecated! Use `dtype` instead!\n"}
+,{"stream_name":"stderr","time":90.374030909,"data":"\rLoading weights:   0%|          | 0/338 [00:00\u003c?, ?it/s]\rLoading weights:  76%|███████▌  | 257/338 [00:00\u003c00:00, 2567.88it/s]\rLoading weights: 100%|██████████| 338/338 [00:00\u003c00:00, 2607.88it/s]\n"}
+,{"stream_name":"stdout","time":112.867286738,"data":"[REAL LLM DEDUP DONE] {\"0.75\": {\"prec_mean\": 100.0, \"prec_std\": 0.0, \"rec_mean\": 1.67, \"rec_std\": 0.0, \"f1_mean\": 3.28, \"f1_std\": 0.0, \"cross_fact_merges_mean\": 119.0}, \"0.8\": {\"prec_mean\": 100.0, \"prec_std\": 0.0, \"rec_mean\": 1.67, \"rec_std\": 0.0, \"f1_mean\": 3.28, \"f1_std\": 0.0, \"cross_fact_merges_mean\": 119.0}, \"0.85\": {\"prec_mean\": 100.0, \"prec_std\": 0.0, \"rec_mean\": 1.67, \"rec_std\": 0.0, \"f1_mean\": 3.28, \"f1_std\": 0.0, \"cross_fact_merges_mean\": 119.0}, \"0.9\": {\"prec_mean\": 100.0, \"prec_std\": 0.0, \"rec_mean\": 1.67, \"rec_std\": 0.0, \"f1_mean\": 3.28, \"f1_std\": 0.0, \"cross_fact_merges_mean\": 119.0}}\n"}
+,{"stream_name":"stdout","time":236.574421775,"data":"[Init 1.5B s=42] NQ-512=0.1709 | ARC-SeqLL-256=0.6875 | SeenCore-80=0.1083\n"}
+,{"stream_name":"stdout","time":1038.197312773,"data":"[DONE 1.5B | sleep_rsc_gate | s=42] {'model': 'Qwen/Qwen2.5-1.5B', 'model_tag': '1.5B', 'arm': 'sleep_rsc_gate', 'seed': 42, 'nq_init': 0.1709, 'nq_final': 0.1809, 'arc_init': 0.6875, 'arc_final': 0.6953, 'seen_core_init': 0.1083, 'seen_core_final': 0.9696, 'seen_early_final': 0.9552, 'tp_core': 80, 'fp_noise': 0, 'gate_precision': 1.0, 'gate_recall': 1.0, 'gate_f1': 1.0, 'grad_steps': 906, 'new_writes': 80, 'replay_writes': 505, 'wall_min': 16.19}\n"}
+,{"stream_name":"stdout","time":1038.376868697,"data":"\n"}
+,{"stream_name":"stdout","time":1038.376898982,"data":"=== MODEL: Qwen/Qwen2.5-1.5B | ARM: sleep_rsc_no_replay | SEED: 42 ===\n"}
+,{"stream_name":"stderr","time":1039.210869408,"data":"\rLoading weights:   0%|          | 0/338 [00:00\u003c?, ?it/s]\rLoading weights:  76%|███████▌  | 257/338 [00:00\u003c00:00, 2561.94it/s]\rLoading weights: 100%|██████████| 338/338 [00:00\u003c00:00, 2604.75it/s]\n"}
+,{"stream_name":"stdout","time":1304.705935591,"data":"[DONE 1.5B | sleep_rsc_no_replay | s=42] {'model': 'Qwen/Qwen2.5-1.5B', 'model_tag': '1.5B', 'arm': 'sleep_rsc_no_replay', 'seed': 42, 'nq_init': 0.1709, 'nq_final': 0.2043, 'arc_init': 0.6875, 'arc_final': 0.6914, 'seen_core_init': 0.1083, 'seen_core_final': 0.5479, 'seen_early_final': 0.3229, 'tp_core': 80, 'fp_noise': 0, 'gate_precision': 1.0, 'gate_recall': 1.0, 'gate_f1': 1.0, 'grad_steps': 504, 'new_writes': 80, 'replay_writes': 0, 'wall_min': 4.44}\n"}
+,{"stream_name":"stdout","time":1304.889469965,"data":"\n"}
+,{"stream_name":"stdout","time":1304.889494378,"data":"=== MODEL: Qwen/Qwen2.5-1.5B | ARM: sleep_hard_ref_count | SEED: 42 ===\n"}
+,{"stream_name":"stderr","time":1305.729470482,"data":"\rLoading weights:   0%|          | 0/338 [00:00\u003c?, ?it/s]\rLoading weights:  77%|███████▋  | 260/338 [00:00\u003c00:00, 2584.83it/s]\rLoading weights: 100%|██████████| 338/338 [00:00\u003c00:00, 2611.96it/s]\n"}
+,{"stream_name":"stdout","time":2551.025625166,"data":"[DONE 1.5B | sleep_hard_ref_count | s=42] {'model': 'Qwen/Qwen2.5-1.5B', 'model_tag': '1.5B', 'arm': 'sleep_hard_ref_count', 'seed': 42, 'nq_init': 0.1709, 'nq_final': 0.1601, 'arc_init': 0.6875, 'arc_final': 0.6797, 'seen_core_init': 0.1083, 'seen_core_final': 0.848, 'seen_early_final': 0.8266, 'tp_core': 80, 'fp_noise': 80, 'gate_precision': 0.5, 'gate_recall': 1.0, 'gate_f1': 0.6667, 'grad_steps': 1344, 'new_writes': 160, 'replay_writes': 790, 'wall_min': 20.77}\n"}
+,{"stream_name":"stdout","time":2551.23818343,"data":"\n"}
+,{"stream_name":"stdout","time":2551.238208599,"data":"=== MODEL: Qwen/Qwen2.5-1.5B | ARM: sleep_bandpass_hard | SEED: 42 ===\n"}
+,{"stream_name":"stderr","time":2552.061703827,"data":"\rLoading weights:   0%|          | 0/338 [00:00\u003c?, ?it/s]\rLoading weights:  73%|███████▎  | 248/338 [00:00\u003c00:00, 2465.44it/s]\rLoading weights: 100%|██████████| 338/338 [00:00\u003c00:00, 2574.72it/s]\n"}
+,{"stream_name":"stdout","time":3349.265955786,"data":"[DONE 1.5B | sleep_bandpass_hard | s=42] {'model': 'Qwen/Qwen2.5-1.5B', 'model_tag': '1.5B', 'arm': 'sleep_bandpass_hard', 'seed': 42, 'nq_init': 0.1709, 'nq_final': 0.1782, 'arc_init': 0.6875, 'arc_final': 0.7109, 'seen_core_init': 0.1083, 'seen_core_final': 0.9503, 'seen_early_final': 0.9361, 'tp_core': 80, 'fp_noise': 0, 'gate_precision': 1.0, 'gate_recall': 1.0, 'gate_f1': 1.0, 'grad_steps': 960, 'new_writes': 80, 'replay_writes': 531, 'wall_min': 13.3}\n"}
+,{"stream_name":"stdout","time":3349.478730769,"data":"\n"}
+,{"stream_name":"stdout","time":3349.478757848,"data":"=== MODEL: Qwen/Qwen2.5-1.5B | ARM: sleep_random_gate | SEED: 42 ===\n"}
+,{"stream_name":"stderr","time":3350.381210727,"data":"\rLoading weights:   0%|          | 0/338 [00:00\u003c?, ?it/s]\rLoading weights:  76%|███████▌  | 257/338 [00:00\u003c00:00, 2569.55it/s]\rLoading weights: 100%|██████████| 338/338 [00:00\u003c00:00, 2624.78it/s]\n"}
+,{"stream_name":"stdout","time":4372.939400826,"data":"[DONE 1.5B | sleep_random_gate | s=42] {'model': 'Qwen/Qwen2.5-1.5B', 'model_tag': '1.5B', 'arm': 'sleep_random_gate', 'seed': 42, 'nq_init': 0.1709, 'nq_final': 0.1815, 'arc_init': 0.6875, 'arc_final': 0.6914, 'seen_core_init': 0.1083, 'seen_core_final': 0.2802, 'seen_early_final': 0.2879, 'tp_core': 13, 'fp_noise': 67, 'gate_precision': 0.1625, 'gate_recall': 0.1625, 'gate_f1': 0.1625, 'grad_steps': 942, 'new_writes': 80, 'replay_writes': 522, 'wall_min': 17.06}\n"}
+,{"stream_name":"stdout","time":4373.148164692,"data":"\n"}
+,{"stream_name":"stdout","time":4373.148192475,"data":"=== MODEL: Qwen/Qwen2.5-1.5B | ARM: sleep_rsc_gate | SEED: 101 ===\n"}
+,{"stream_name":"stderr","time":4373.991119538,"data":"\rLoading weights:   0%|          | 0/338 [00:00\u003c?, ?it/s]\rLoading weights:  76%|███████▋  | 258/338 [00:00\u003c00:00, 2570.08it/s]\rLoading weights: 100%|██████████| 338/338 [00:00\u003c00:00, 2591.44it/s]\n"}
+,{"stream_name":"stdout","time":4498.843891225,"data":"[Init 1.5B s=101] NQ-512=0.1709 | ARC-SeqLL-256=0.6875 | SeenCore-80=0.1083\n"}
+,{"stream_name":"stdout","time":5309.122755054,"data":"[DONE 1.5B | sleep_rsc_gate | s=101] {'model': 'Qwen/Qwen2.5-1.5B', 'model_tag': '1.5B', 'arm': 'sleep_rsc_gate', 'seed': 101, 'nq_init': 0.1709, 'nq_final': 0.1677, 'arc_init': 0.6875, 'arc_final': 0.6914, 'seen_core_init': 0.1083, 'seen_core_final': 0.8671, 'seen_early_final': 0.9073, 'tp_core': 80, 'fp_noise': 0, 'gate_precision': 1.0, 'gate_recall': 1.0, 'gate_f1': 1.0, 'grad_steps': 888, 'new_writes': 80, 'replay_writes': 506, 'wall_min': 15.6}\n"}
+,{"stream_name":"stdout","time":5309.338586072,"data":"\n"}
+,{"stream_name":"stdout","time":5309.338612114,"data":"=== MODEL: Qwen/Qwen2.5-1.5B | ARM: sleep_rsc_no_replay | SEED: 101 ===\n"}
+,{"stream_name":"stderr","time":5310.198500899,"data":"\rLoading weights:   0%|          | 0/338 [00:00\u003c?, ?it/s]\rLoading weights:  75%|███████▌  | 254/338 [00:00\u003c00:00, 2523.41it/s]\rLoading weights: 100%|██████████| 338/338 [00:00\u003c00:00, 2564.80it/s]\n"}
+,{"stream_name":"stdout","time":5574.720982249,"data":"[DONE 1.5B | sleep_rsc_no_replay | s=101] {'model': 'Qwen/Qwen2.5-1.5B', 'model_tag': '1.5B', 'arm': 'sleep_rsc_no_replay', 'seed': 101, 'nq_init': 0.1709, 'nq_final': 0.2018, 'arc_init': 0.6875, 'arc_final': 0.7266, 'seen_core_init': 0.1083, 'seen_core_final': 0.5696, 'seen_early_final': 0.3302, 'tp_core': 80, 'fp_noise': 0, 'gate_precision': 1.0, 'gate_recall': 1.0, 'gate_f1': 1.0, 'grad_steps': 504, 'new_writes': 80, 'replay_writes': 0, 'wall_min': 4.42}\n"}
+,{"stream_name":"stdout","time":5574.907073516,"data":"\n"}
+,{"stream_name":"stdout","time":5574.907102731,"data":"=== MODEL: Qwen/Qwen2.5-1.5B | ARM: sleep_hard_ref_count | SEED: 101 ===\n"}
+,{"stream_name":"stderr","time":5575.747429432,"data":"\rLoading weights:   0%|          | 0/338 [00:00\u003c?, ?it/s]\rLoading weights:  75%|███████▌  | 255/338 [00:00\u003c00:00, 2546.86it/s]\rLoading weights: 100%|██████████| 338/338 [00:00\u003c00:00, 2602.76it/s]\n"}
+,{"stream_name":"stdout","time":6762.083552321,"data":"[DONE 1.5B | sleep_hard_ref_count | s=101] {'model': 'Qwen/Qwen2.5-1.5B', 'model_tag': '1.5B', 'arm': 'sleep_hard_ref_count', 'seed': 101, 'nq_init': 0.1709, 'nq_final': 0.1708, 'arc_init': 0.6875, 'arc_final': 0.6719, 'seen_core_init': 0.1083, 'seen_core_final': 0.7398, 'seen_early_final': 0.7665, 'tp_core': 80, 'fp_noise': 80, 'gate_precision': 0.5, 'gate_recall': 1.0, 'gate_f1': 0.6667, 'grad_steps': 1254, 'new_writes': 160, 'replay_writes': 733, 'wall_min': 19.79}\n"}
+,{"stream_name":"stdout","time":6762.292628789,"data":"\n"}
+,{"stream_name":"stdout","time":6762.292670382,"data":"=== MODEL: Qwen/Qwen2.5-1.5B | ARM: sleep_bandpass_hard | SEED: 101 ===\n"}
+,{"stream_name":"stderr","time":6763.341453517,"data":"\rLoading weights:   0%|          | 0/338 [00:00\u003c?, ?it/s]\rLoading weights:  72%|███████▏  | 245/338 [00:00\u003c00:00, 2437.74it/s]\rLoading weights: 100%|██████████| 338/338 [00:00\u003c00:00, 2515.52it/s]\n"}
+,{"stream_name":"stdout","time":7552.382489227,"data":"[DONE 1.5B | sleep_bandpass_hard | s=101] {'model': 'Qwen/Qwen2.5-1.5B', 'model_tag': '1.5B', 'arm': 'sleep_bandpass_hard', 'seed': 101, 'nq_init': 0.1709, 'nq_final': 0.1919, 'arc_init': 0.6875, 'arc_final': 0.6836, 'seen_core_init': 0.1083, 'seen_core_final': 0.8918, 'seen_early_final': 0.9396, 'tp_core': 80, 'fp_noise': 0, 'gate_precision': 1.0, 'gate_recall': 1.0, 'gate_f1': 1.0, 'grad_steps': 888, 'new_writes': 80, 'replay_writes': 499, 'wall_min': 13.17}\n"}
+,{"stream_name":"stdout","time":7552.593280752,"data":"\n"}
+,{"stream_name":"stdout","time":7552.593309695,"data":"=== MODEL: Qwen/Qwen2.5-1.5B | ARM: sleep_random_gate | SEED: 101 ===\n"}
+,{"stream_name":"stderr","time":7553.421189456,"data":"\rLoading weights:   0%|          | 0/338 [00:00\u003c?, ?it/s]\rLoading weights:  73%|███████▎  | 248/338 [00:00\u003c00:00, 2468.22it/s]\rLoading weights: 100%|██████████| 338/338 [00:00\u003c00:00, 2507.96it/s]\n"}
+,{"stream_name":"stdout","time":8582.441091116,"data":"[DONE 1.5B | sleep_random_gate | s=101] {'model': 'Qwen/Qwen2.5-1.5B', 'model_tag': '1.5B', 'arm': 'sleep_random_gate', 'seed': 101, 'nq_init': 0.1709, 'nq_final': 0.1681, 'arc_init': 0.6875, 'arc_final': 0.6875, 'seen_core_init': 0.1083, 'seen_core_final': 0.2147, 'seen_early_final': 0.1905, 'tp_core': 15, 'fp_noise': 65, 'gate_precision': 0.1875, 'gate_recall': 0.1875, 'gate_f1': 0.1875, 'grad_steps': 996, 'new_writes': 80, 'replay_writes': 559, 'wall_min': 17.16}\n"}
+,{"stream_name":"stdout","time":8582.657977887,"data":"\n"}
+,{"stream_name":"stdout","time":8582.658010767,"data":"=== MODEL: Qwen/Qwen2.5-1.5B | ARM: sleep_rsc_gate | SEED: 202 ===\n"}
+,{"stream_name":"stderr","time":8583.495028826,"data":"\rLoading weights:   0%|          | 0/338 [00:00\u003c?, ?it/s]\rLoading weights:  73%|███████▎  | 246/338 [00:00\u003c00:00, 2457.82it/s]\rLoading weights: 100%|██████████| 338/338 [00:00\u003c00:00, 2515.36it/s]\n"}
+,{"stream_name":"stdout","time":8708.439898263,"data":"[Init 1.5B s=202] NQ-512=0.1709 | ARC-SeqLL-256=0.6875 | SeenCore-80=0.1083\n"}
+,{"stream_name":"stdout","time":9522.763757061,"data":"[DONE 1.5B | sleep_rsc_gate | s=202] {'model': 'Qwen/Qwen2.5-1.5B', 'model_tag': '1.5B', 'arm': 'sleep_rsc_gate', 'seed': 202, 'nq_init': 0.1709, 'nq_final': 0.19, 'arc_init': 0.6875, 'arc_final': 0.6758, 'seen_core_init': 0.1083, 'seen_core_final': 0.965, 'seen_early_final': 0.9646, 'tp_core': 80, 'fp_noise': 0, 'gate_precision': 1.0, 'gate_recall': 1.0, 'gate_f1': 1.0, 'grad_steps': 924, 'new_writes': 80, 'replay_writes': 520, 'wall_min': 15.67}\n"}
+,{"stream_name":"stdout","time":9522.98301683,"data":"\n"}
+,{"stream_name":"stdout","time":9522.983045586,"data":"=== MODEL: Qwen/Qwen2.5-1.5B | ARM: sleep_rsc_no_replay | SEED: 202 ===\n"}
+,{"stream_name":"stderr","time":9523.78692384,"data":"\rLoading weights:   0%|          | 0/338 [00:00\u003c?, ?it/s]\rLoading weights:  75%|███████▍  | 253/338 [00:00\u003c00:00, 2529.21it/s]\rLoading weights: 100%|██████████| 338/338 [00:00\u003c00:00, 2625.76it/s]\n"}
+,{"stream_name":"stdout","time":9788.199534813,"data":"[DONE 1.5B | sleep_rsc_no_replay | s=202] {'model': 'Qwen/Qwen2.5-1.5B', 'model_tag': '1.5B', 'arm': 'sleep_rsc_no_replay', 'seed': 202, 'nq_init': 0.1709, 'nq_final': 0.2088, 'arc_init': 0.6875, 'arc_final': 0.6758, 'seen_core_init': 0.1083, 'seen_core_final': 0.4394, 'seen_early_final': 0.2417, 'tp_core': 80, 'fp_noise': 0, 'gate_precision': 1.0, 'gate_recall': 1.0, 'gate_f1': 1.0, 'grad_steps': 504, 'new_writes': 80, 'replay_writes': 0, 'wall_min': 4.42}\n"}
+,{"stream_name":"stdout","time":9788.383249698,"data":"\n"}
+,{"stream_name":"stdout","time":9788.383273512,"data":"=== MODEL: Qwen/Qwen2.5-1.5B | ARM: sleep_hard_ref_count | SEED: 202 ===\n"}
+,{"stream_name":"stderr","time":9789.180099085,"data":"\rLoading weights:   0%|          | 0/338 [00:00\u003c?, ?it/s]\rLoading weights:  77%|███████▋  | 259/338 [00:00\u003c00:00, 2578.23it/s]\rLoading weights: 100%|██████████| 338/338 [00:00\u003c00:00, 2647.51it/s]\n"}
+,{"stream_name":"stdout","time":10981.173227558,"data":"[DONE 1.5B | sleep_hard_ref_count | s=202] {'model': 'Qwen/Qwen2.5-1.5B', 'model_tag': '1.5B', 'arm': 'sleep_hard_ref_count', 'seed': 202, 'nq_init': 0.1709, 'nq_final': 0.1525, 'arc_init': 0.6875, 'arc_final': 0.6602, 'seen_core_init': 0.1083, 'seen_core_final': 0.7751, 'seen_early_final': 0.7721, 'tp_core': 80, 'fp_noise': 80, 'gate_precision': 0.5, 'gate_recall': 1.0, 'gate_f1': 0.6667, 'grad_steps': 1272, 'new_writes': 160, 'replay_writes': 761, 'wall_min': 19.88}\n"}
+,{"stream_name":"stdout","time":10981.386400245,"data":"\n"}
+,{"stream_name":"stdout","time":10981.386429356,"data":"=== MODEL: Qwen/Qwen2.5-1.5B | ARM: sleep_bandpass_hard | SEED: 202 ===\n"}
+,{"stream_name":"stderr","time":10982.188525216,"data":"\rLoading weights:   0%|          | 0/338 [00:00\u003c?, ?it/s]\rLoading weights:  78%|███████▊  | 264/338 [00:00\u003c00:00, 2607.21it/s]\rLoading weights: 100%|██████████| 338/338 [00:00\u003c00:00, 2661.47it/s]\n"}
+,{"stream_name":"stdout","time":11754.45936741,"data":"[DONE 1.5B | sleep_bandpass_hard | s=202] {'model': 'Qwen/Qwen2.5-1.5B', 'model_tag': '1.5B', 'arm': 'sleep_bandpass_hard', 'seed': 202, 'nq_init': 0.1709, 'nq_final': 0.1757, 'arc_init': 0.6875, 'arc_final': 0.6914, 'seen_core_init': 0.1083, 'seen_core_final': 0.9375, 'seen_early_final': 0.9453, 'tp_core': 80, 'fp_noise': 0, 'gate_precision': 1.0, 'gate_recall': 1.0, 'gate_f1': 1.0, 'grad_steps': 870, 'new_writes': 80, 'replay_writes': 502, 'wall_min': 12.88}\n"}
+,{"stream_name":"stdout","time":11754.66508533,"data":"\n"}
+,{"stream_name":"stdout","time":11754.665125448,"data":"=== MODEL: Qwen/Qwen2.5-1.5B | ARM: sleep_random_gate | SEED: 202 ===\n"}
+,{"stream_name":"stderr","time":11755.502295761,"data":"\rLoading weights:   0%|          | 0/338 [00:00\u003c?, ?it/s]\rLoading weights:  78%|███████▊  | 264/338 [00:00\u003c00:00, 2636.28it/s]\rLoading weights: 100%|██████████| 338/338 [00:00\u003c00:00, 2685.57it/s]\n"}
+,{"stream_name":"stdout","time":12670.746291216,"data":"[DONE 1.5B | sleep_random_gate | s=202] {'model': 'Qwen/Qwen2.5-1.5B', 'model_tag': '1.5B', 'arm': 'sleep_random_gate', 'seed': 202, 'nq_init': 0.1709, 'nq_final': 0.1711, 'arc_init': 0.6875, 'arc_final': 0.6328, 'seen_core_init': 0.1083, 'seen_core_final': 0.3133, 'seen_early_final': 0.3472, 'tp_core': 16, 'fp_noise': 64, 'gate_precision': 0.2, 'gate_recall': 0.2, 'gate_f1': 0.2, 'grad_steps': 960, 'new_writes': 80, 'replay_writes': 561, 'wall_min': 15.27}\n"}
+,{"stream_name":"stdout","time":12670.948947777,"data":"\n"}
+,{"stream_name":"stdout","time":12670.948972818,"data":"=== MODEL: Qwen/Qwen2.5-1.5B | ARM: sleep_simple_count | SEED: 42 ===\n"}
+,{"stream_name":"stderr","time":12671.767130264,"data":"\rLoading weights:   0%|          | 0/338 [00:00\u003c?, ?it/s]\rLoading weights:  76%|███████▌  | 256/338 [00:00\u003c00:00, 2558.10it/s]\rLoading weights: 100%|██████████| 338/338 [00:00\u003c00:00, 2622.16it/s]\n"}
+,{"stream_name":"stdout","time":15932.7189856,"data":"[DONE 1.5B | sleep_simple_count | s=42] {'model': 'Qwen/Qwen2.5-1.5B', 'model_tag': '1.5B', 'arm': 'sleep_simple_count', 'seed': 42, 'nq_init': 0.1709, 'nq_final': 0.1583, 'arc_init': 0.6875, 'arc_final': 0.6484, 'seen_core_init': 0.1083, 'seen_core_final': 0.5031, 'seen_early_final': 0.4446, 'tp_core': 80, 'fp_noise': 160, 'gate_precision': 0.3333, 'gate_recall': 1.0, 'gate_f1': 0.5, 'grad_steps': 2556, 'new_writes': 240, 'replay_writes': 1751, 'wall_min': 54.36}\n"}
+,{"stream_name":"stdout","time":15932.968137721,"data":"\n"}
+,{"stream_name":"stdout","time":15932.968169104,"data":"=== MODEL: Qwen/Qwen2.5-1.5B | ARM: lora_er_tuned | SEED: 42 ===\n"}
+,{"stream_name":"stderr","time":15933.781882486,"data":"\rLoading weights:   0%|          | 0/338 [00:00\u003c?, ?it/s]\rLoading weights:  75%|███████▌  | 255/338 [00:00\u003c00:00, 2542.15it/s]\rLoading weights: 100%|██████████| 338/338 [00:00\u003c00:00, 2615.94it/s]\n"}
+,{"stream_name":"stdout","time":16350.657314268,"data":"[DONE 1.5B | lora_er_tuned | s=42] {'model': 'Qwen/Qwen2.5-1.5B', 'model_tag': '1.5B', 'arm': 'lora_er_tuned', 'seed': 42, 'nq_init': 0.1709, 'nq_final': 0.1107, 'arc_init': 0.6875, 'arc_final': 0.6914, 'seen_core_init': 0.1083, 'seen_core_final': 0.5594, 'seen_early_final': 0.4865, 'tp_core': 0, 'fp_noise': 0, 'gate_precision': 0.0, 'gate_recall': 0.0, 'gate_f1': 0.0, 'grad_steps': 1020, 'new_writes': 1360, 'replay_writes': 1020, 'wall_min': 6.96}\n"}
+,{"stream_name":"stdout","time":16350.883304989,"data":"\n"}
+,{"stream_name":"stdout","time":16350.883350217,"data":"=== MODEL: Qwen/Qwen2.5-3B | ARM: sleep_rsc_gate | SEED: 42 ===\n"}
+,{"stream_name":"stderr","time":16384.667222325,"data":"\rFetching 2 files:   0%|          | 0/2 [00:00\u003c?, ?it/s]\rFetching 2 files:  50%|█████     | 1/2 [00:32\u003c00:32, 32.27s/it]\rFetching 2 files: 100%|██████████| 2/2 [00:32\u003c00:00, 16.14s/it]\n"}
+,{"stream_name":"stderr","time":16384.937192273,"data":"\rLoading weights:   0%|          | 0/434 [00:00\u003c?, ?it/s]\rLoading weights:  55%|█████▍    | 238/434 [00:00\u003c00:00, 2355.62it/s]\rLoading weights: 100%|██████████| 434/434 [00:00\u003c00:00, 2379.67it/s]\n"}
+,{"stream_name":"stdout","time":16622.919302922,"data":"[Init 3B s=42] NQ-512=0.2162 | ARC-SeqLL-256=0.6992 | SeenCore-80=0.1660\n"}
+,{"stream_name":"stdout","time":18162.041552445,"data":"[DONE 3B | sleep_rsc_gate | s=42] {'model': 'Qwen/Qwen2.5-3B', 'model_tag': '3B', 'arm': 'sleep_rsc_gate', 'seed': 42, 'nq_init': 0.2162, 'nq_final': 0.2417, 'arc_init': 0.6992, 'arc_final': 0.6758, 'seen_core_init': 0.166, 'seen_core_final': 0.9733, 'seen_early_final': 0.9812, 'tp_core': 80, 'fp_noise': 0, 'gate_precision': 1.0, 'gate_recall': 1.0, 'gate_f1': 1.0, 'grad_steps': 906, 'new_writes': 80, 'replay_writes': 505, 'wall_min': 30.19}\n"}
+,{"stream_name":"stdout","time":18162.366172288,"data":"\n"}
+,{"stream_name":"stdout","time":18162.366197814,"data":"=== MODEL: Qwen/Qwen2.5-3B | ARM: sleep_hard_ref_count | SEED: 42 ===\n"}
+,{"stream_name":"stderr","time":18163.276524064,"data":"\rLoading weights:   0%|          | 0/434 [00:00\u003c?, ?it/s]\rLoading weights:  57%|█████▋    | 249/434 [00:00\u003c00:00, 2446.86it/s]\rLoading weights: 100%|██████████| 434/434 [00:00\u003c00:00, 2607.18it/s]\n"}
+,{"stream_name":"stdout","time":20567.761312803,"data":"[DONE 3B | sleep_hard_ref_count | s=42] {'model': 'Qwen/Qwen2.5-3B', 'model_tag': '3B', 'arm': 'sleep_hard_ref_count', 'seed': 42, 'nq_init': 0.2162, 'nq_final': 0.2166, 'arc_init': 0.6992, 'arc_final': 0.6562, 'seen_core_init': 0.166, 'seen_core_final': 0.9336, 'seen_early_final': 0.9286, 'tp_core': 80, 'fp_noise': 80, 'gate_precision': 0.5, 'gate_recall': 1.0, 'gate_f1': 0.6667, 'grad_steps': 1344, 'new_writes': 160, 'replay_writes': 790, 'wall_min': 40.09}\n"}
+,{"stream_name":"stdout","time":20568.1038321,"data":"\n"}
+,{"stream_name":"stdout","time":20568.103859465,"data":"=== MODEL: Qwen/Qwen2.5-3B | ARM: sleep_bandpass_hard | SEED: 42 ===\n"}
+,{"stream_name":"stderr","time":20569.000357329,"data":"\rLoading weights:   0%|          | 0/434 [00:00\u003c?, ?it/s]\rLoading weights:  58%|█████▊    | 251/434 [00:00\u003c00:00, 2506.73it/s]\rLoading weights: 100%|██████████| 434/434 [00:00\u003c00:00, 2575.79it/s]\n"}
+,{"stream_name":"stdout","time":22099.665255386,"data":"[DONE 3B | sleep_bandpass_hard | s=42] {'model': 'Qwen/Qwen2.5-3B', 'model_tag': '3B', 'arm': 'sleep_bandpass_hard', 'seed': 42, 'nq_init': 0.2162, 'nq_final': 0.2128, 'arc_init': 0.6992, 'arc_final': 0.6602, 'seen_core_init': 0.166, 'seen_core_final': 0.9642, 'seen_early_final': 0.9708, 'tp_core': 80, 'fp_noise': 0, 'gate_precision': 1.0, 'gate_recall': 1.0, 'gate_f1': 1.0, 'grad_steps': 960, 'new_writes': 80, 'replay_writes': 531, 'wall_min': 25.53}\n"}
+,{"stream_name":"stdout","time":22100.008808304,"data":"\n"}
+,{"stream_name":"stdout","time":22100.008844611,"data":"=== V4.0 MULTI-SEED BENCHMARK COMPLETE ===\n"}
+,{"stream_name":"stdout","time":22100.009081144,"data":"[\n"}
+,{"stream_name":"stdout","time":22100.009103113,"data":"  {\n"}
+,{"stream_name":"stdout","time":22100.009107975,"data":"    \"model\": \"Qwen/Qwen2.5-1.5B\",\n"}
+,{"stream_name":"stdout","time":22100.009112539,"data":"    \"model_tag\": \"1.5B\",\n"}
+,{"stream_name":"stdout","time":22100.009116893,"data":"    \"arm\": \"sleep_rsc_gate\",\n"}
+,{"stream_name":"stdout","time":22100.009121191,"data":"    \"seed\": 42,\n"}
+,{"stream_name":"stdout","time":22100.009125254,"data":"    \"nq_init\": 0.1709,\n"}
+,{"stream_name":"stdout","time":22100.009129447,"data":"    \"nq_final\": 0.1809,\n"}
+,{"stream_name":"stdout","time":22100.009133599,"data":"    \"arc_init\": 0.6875,\n"}
+,{"stream_name":"stdout","time":22100.009139417,"data":"    \"arc_final\": 0.6953,\n"}
+,{"stream_name":"stdout","time":22100.009147305,"data":"    \"seen_core_init\": 0.1083,\n"}
+,{"stream_name":"stdout","time":22100.009150346,"data":"    \"seen_core_final\": 0.9696,\n"}
+,{"stream_name":"stdout","time":22100.009153148,"data":"    \"seen_early_final\": 0.9552,\n"}
+,{"stream_name":"stdout","time":22100.009163414,"data":"    \"tp_core\": 80,\n"}
+,{"stream_name":"stdout","time":22100.009165792,"data":"    \"fp_noise\": 0,\n"}
+,{"stream_name":"stdout","time":22100.009168082,"data":"    \"gate_precision\": 1.0,\n"}
+,{"stream_name":"stdout","time":22100.009170317,"data":"    \"gate_recall\": 1.0,\n"}
+,{"stream_name":"stdout","time":22100.009172531,"data":"    \"gate_f1\": 1.0,\n"}
+,{"stream_name":"stdout","time":22100.009174732,"data":"    \"grad_steps\": 906,\n"}
+,{"stream_name":"stdout","time":22100.009176999,"data":"    \"new_writes\": 80,\n"}
+,{"stream_name":"stdout","time":22100.009179191,"data":"    \"replay_writes\": 505,\n"}
+,{"stream_name":"stdout","time":22100.009181404,"data":"    \"wall_min\": 16.19\n"}
+,{"stream_name":"stdout","time":22100.009183604,"data":"  },\n"}
+,{"stream_name":"stdout","time":22100.009185827,"data":"  {\n"}
+,{"stream_name":"stdout","time":22100.009187979,"data":"    \"model\": \"Qwen/Qwen2.5-1.5B\",\n"}
+,{"stream_name":"stdout","time":22100.009190306,"data":"    \"model_tag\": \"1.5B\",\n"}
+,{"stream_name":"stdout","time":22100.009192592,"data":"    \"arm\": \"sleep_rsc_no_replay\",\n"}
+,{"stream_name":"stdout","time":22100.009195006,"data":"    \"seed\": 42,\n"}
+,{"stream_name":"stdout","time":22100.009197208,"data":"    \"nq_init\": 0.1709,\n"}
+,{"stream_name":"stdout","time":22100.009199463,"data":"    \"nq_final\": 0.2043,\n"}
+,{"stream_name":"stdout","time":22100.009201671,"data":"    \"arc_init\": 0.6875,\n"}
+,{"stream_name":"stdout","time":22100.009204102,"data":"    \"arc_final\": 0.6914,\n"}
+,{"stream_name":"stdout","time":22100.009206302,"data":"    \"seen_core_init\": 0.1083,\n"}
+,{"stream_name":"stdout","time":22100.009208514,"data":"    \"seen_core_final\": 0.5479,\n"}
+,{"stream_name":"stdout","time":22100.009210723,"data":"    \"seen_early_final\": 0.3229,\n"}
+,{"stream_name":"stdout","time":22100.009212936,"data":"    \"tp_core\": 80,\n"}
+,{"stream_name":"stdout","time":22100.00921513,"data":"    \"fp_noise\": 0,\n"}
+,{"stream_name":"stdout","time":22100.009217329,"data":"    \"gate_precision\": 1.0,\n"}
+,{"stream_name":"stdout","time":22100.009219551,"data":"    \"gate_recall\": 1.0,\n"}
+,{"stream_name":"stdout","time":22100.00922176,"data":"    \"gate_f1\": 1.0,\n"}
+,{"stream_name":"stdout","time":22100.009223954,"data":"    \"grad_steps\": 504,\n"}
+,{"stream_name":"stdout","time":22100.009226147,"data":"    \"new_writes\": 80,\n"}
+,{"stream_name":"stdout","time":22100.009228345,"data":"    \"replay_writes\": 0,\n"}
+,{"stream_name":"stdout","time":22100.009230576,"data":"    \"wall_min\": 4.44\n"}
+,{"stream_name":"stdout","time":22100.009232791,"data":"  },\n"}
+,{"stream_name":"stdout","time":22100.009235093,"data":"  {\n"}
+,{"stream_name":"stdout","time":22100.009237239,"data":"    \"model\": \"Qwen/Qwen2.5-1.5B\",\n"}
+,{"stream_name":"stdout","time":22100.009239498,"data":"    \"model_tag\": \"1.5B\",\n"}
+,{"stream_name":"stdout","time":22100.009241761,"data":"    \"arm\": \"sleep_hard_ref_count\",\n"}
+,{"stream_name":"stdout","time":22100.009244046,"data":"    \"seed\": 42,\n"}
+,{"stream_name":"stdout","time":22100.009246217,"data":"    \"nq_init\": 0.1709,\n"}
+,{"stream_name":"stdout","time":22100.009248424,"data":"    \"nq_final\": 0.1601,\n"}
+,{"stream_name":"stdout","time":22100.009250619,"data":"    \"arc_init\": 0.6875,\n"}
+,{"stream_name":"stdout","time":22100.009252817,"data":"    \"arc_final\": 0.6797,\n"}
+,{"stream_name":"stdout","time":22100.00925502,"data":"    \"seen_core_init\": 0.1083,\n"}
+,{"stream_name":"stdout","time":22100.009257257,"data":"    \"seen_core_final\": 0.848,\n"}
+,{"stream_name":"stdout","time":22100.009259503,"data":"    \"seen_early_final\": 0.8266,\n"}
+,{"stream_name":"stdout","time":22100.009263871,"data":"    \"tp_core\": 80,\n"}
+,{"stream_name":"stdout","time":22100.009266147,"data":"    \"fp_noise\": 80,\n"}
+,{"stream_name":"stdout","time":22100.009268341,"data":"    \"gate_precision\": 0.5,\n"}
+,{"stream_name":"stdout","time":22100.009270557,"data":"    \"gate_recall\": 1.0,\n"}
+,{"stream_name":"stdout","time":22100.009272752,"data":"    \"gate_f1\": 0.6667,\n"}
+,{"stream_name":"stdout","time":22100.009274944,"data":"    \"grad_steps\": 1344,\n"}
+,{"stream_name":"stdout","time":22100.00927715,"data":"    \"new_writes\": 160,\n"}
+,{"stream_name":"stdout","time":22100.009279355,"data":"    \"replay_writes\": 790,\n"}
+,{"stream_name":"stdout","time":22100.009281562,"data":"    \"wall_min\": 20.77\n"}
+,{"stream_name":"stdout","time":22100.00928378,"data":"  },\n"}
+,{"stream_name":"stdout","time":22100.009285895,"data":"  {\n"}
+,{"stream_name":"stdout","time":22100.009288038,"data":"    \"model\": \"Qwen/Qwen2.5-1.5B\",\n"}
+,{"stream_name":"stdout","time":22100.009290348,"data":"    \"model_tag\": \"1.5B\",\n"}
+,{"stream_name":"stdout","time":22100.009292754,"data":"    \"arm\": \"sleep_bandpass_hard\",\n"}
+,{"stream_name":"stdout","time":22100.009295021,"data":"    \"seed\": 42,\n"}
+,{"stream_name":"stdout","time":22100.009297304,"data":"    \"nq_init\": 0.1709,\n"}
+,{"stream_name":"stdout","time":22100.009299489,"data":"    \"nq_final\": 0.1782,\n"}
+,{"stream_name":"stdout","time":22100.009301791,"data":"    \"arc_init\": 0.6875,\n"}
+,{"stream_name":"stdout","time":22100.009303983,"data":"    \"arc_final\": 0.7109,\n"}
+,{"stream_name":"stdout","time":22100.009306189,"data":"    \"seen_core_init\": 0.1083,\n"}
+,{"stream_name":"stdout","time":22100.009308409,"data":"    \"seen_core_final\": 0.9503,\n"}
+,{"stream_name":"stdout","time":22100.009310726,"data":"    \"seen_early_final\": 0.9361,\n"}
+,{"stream_name":"stdout","time":22100.009312945,"data":"    \"tp_core\": 80,\n"}
+,{"stream_name":"stdout","time":22100.009315133,"data":"    \"fp_noise\": 0,\n"}
+,{"stream_name":"stdout","time":22100.009317329,"data":"    \"gate_precision\": 1.0,\n"}
+,{"stream_name":"stdout","time":22100.009351228,"data":"    \"gate_recall\": 1.0,\n"}
+,{"stream_name":"stdout","time":22100.009358271,"data":"    \"gate_f1\": 1.0,\n"}
+,{"stream_name":"stdout","time":22100.009361779,"data":"    \"grad_steps\": 960,\n"}
+,{"stream_name":"stdout","time":22100.009364979,"data":"    \"new_writes\": 80,\n"}
+,{"stream_name":"stdout","time":22100.009368311,"data":"    \"replay_writes\": 531,\n"}
+,{"stream_name":"stdout","time":22100.009371579,"data":"    \"wall_min\": 13.3\n"}
+,{"stream_name":"stdout","time":22100.009374829,"data":"  },\n"}
+,{"stream_name":"stdout","time":22100.0093779,"data":"  {\n"}
+,{"stream_name":"stdout","time":22100.009381858,"data":"    \"model\": \"Qwen/Qwen2.5-1.5B\",\n"}
+,{"stream_name":"stdout","time":22100.009391338,"data":"    \"model_tag\": \"1.5B\",\n"}
+,{"stream_name":"stdout","time":22100.009394266,"data":"    \"arm\": \"sleep_random_gate\",\n"}
+,{"stream_name":"stdout","time":22100.009396537,"data":"    \"seed\": 42,\n"}
+,{"stream_name":"stdout","time":22100.009398706,"data":"    \"nq_init\": 0.1709,\n"}
+,{"stream_name":"stdout","time":22100.009400894,"data":"    \"nq_final\": 0.1815,\n"}
+,{"stream_name":"stdout","time":22100.009403176,"data":"    \"arc_init\": 0.6875,\n"}
+,{"stream_name":"stdout","time":22100.009405356,"data":"    \"arc_final\": 0.6914,\n"}
+,{"stream_name":"stdout","time":22100.009407553,"data":"    \"seen_core_init\": 0.1083,\n"}
+,{"stream_name":"stdout","time":22100.009409762,"data":"    \"seen_core_final\": 0.2802,\n"}
+,{"stream_name":"stdout","time":22100.009415477,"data":"    \"seen_early_final\": 0.2879,\n"}
+,{"stream_name":"stdout","time":22100.009417812,"data":"    \"tp_core\": 13,\n"}
+,{"stream_name":"stdout","time":22100.009419996,"data":"    \"fp_noise\": 67,\n"}
+,{"stream_name":"stdout","time":22100.00942218,"data":"    \"gate_precision\": 0.1625,\n"}
+,{"stream_name":"stdout","time":22100.009424462,"data":"    \"gate_recall\": 0.1625,\n"}
+,{"stream_name":"stdout","time":22100.009426662,"data":"    \"gate_f1\": 0.1625,\n"}
+,{"stream_name":"stdout","time":22100.009428836,"data":"    \"grad_steps\": 942,\n"}
+,{"stream_name":"stdout","time":22100.009431223,"data":"    \"new_writes\": 80,\n"}
+,{"stream_name":"stdout","time":22100.009433494,"data":"    \"replay_writes\": 522,\n"}
+,{"stream_name":"stdout","time":22100.009435699,"data":"    \"wall_min\": 17.06\n"}
+,{"stream_name":"stdout","time":22100.009437907,"data":"  },\n"}
+,{"stream_name":"stdout","time":22100.009440041,"data":"  {\n"}
+,{"stream_name":"stdout","time":22100.009442158,"data":"    \"model\": \"Qwen/Qwen2.5-1.5B\",\n"}
+,{"stream_name":"stdout","time":22100.009444391,"data":"    \"model_tag\": \"1.5B\",\n"}
+,{"stream_name":"stdout","time":22100.009446614,"data":"    \"arm\": \"sleep_rsc_gate\",\n"}
+,{"stream_name":"stdout","time":22100.009448856,"data":"    \"seed\": 101,\n"}
+,{"stream_name":"stdout","time":22100.009451039,"data":"    \"nq_init\": 0.1709,\n"}
+,{"stream_name":"stdout","time":22100.00945322,"data":"    \"nq_final\": 0.1677,\n"}
+,{"stream_name":"stdout","time":22100.009455404,"data":"    \"arc_init\": 0.6875,\n"}
+,{"stream_name":"stdout","time":22100.009457586,"data":"    \"arc_final\": 0.6914,\n"}
+,{"stream_name":"stdout","time":22100.009459775,"data":"    \"seen_core_init\": 0.1083,\n"}
+,{"stream_name":"stdout","time":22100.009461988,"data":"    \"seen_core_final\": 0.8671,\n"}
+,{"stream_name":"stdout","time":22100.009464214,"data":"    \"seen_early_final\": 0.9073,\n"}
+,{"stream_name":"stdout","time":22100.009466438,"data":"    \"tp_core\": 80,\n"}
+,{"stream_name":"stdout","time":22100.009468633,"data":"    \"fp_noise\": 0,\n"}
+,{"stream_name":"stdout","time":22100.009470819,"data":"    \"gate_precision\": 1.0,\n"}
+,{"stream_name":"stdout","time":22100.009473015,"data":"    \"gate_recall\": 1.0,\n"}
+,{"stream_name":"stdout","time":22100.009475211,"data":"    \"gate_f1\": 1.0,\n"}
+,{"stream_name":"stdout","time":22100.009477397,"data":"    \"grad_steps\": 888,\n"}
+,{"stream_name":"stdout","time":22100.009479604,"data":"    \"new_writes\": 80,\n"}
+,{"stream_name":"stdout","time":22100.009481793,"data":"    \"replay_writes\": 506,\n"}
+,{"stream_name":"stdout","time":22100.009483984,"data":"    \"wall_min\": 15.6\n"}
+,{"stream_name":"stdout","time":22100.009486177,"data":"  },\n"}
+,{"stream_name":"stdout","time":22100.009488427,"data":"  {\n"}
+,{"stream_name":"stdout","time":22100.009490575,"data":"    \"model\": \"Qwen/Qwen2.5-1.5B\",\n"}
+,{"stream_name":"stdout","time":22100.009492812,"data":"    \"model_tag\": \"1.5B\",\n"}
+,{"stream_name":"stdout","time":22100.009495059,"data":"    \"arm\": \"sleep_rsc_no_replay\",\n"}
+,{"stream_name":"stdout","time":22100.009497321,"data":"    \"seed\": 101,\n"}
+,{"stream_name":"stdout","time":22100.009499499,"data":"    \"nq_init\": 0.1709,\n"}
+,{"stream_name":"stdout","time":22100.009501694,"data":"    \"nq_final\": 0.2018,\n"}
+,{"stream_name":"stdout","time":22100.009503875,"data":"    \"arc_init\": 0.6875,\n"}
+,{"stream_name":"stdout","time":22100.009506064,"data":"    \"arc_final\": 0.7266,\n"}
+,{"stream_name":"stdout","time":22100.009508262,"data":"    \"seen_core_init\": 0.1083,\n"}
+,{"stream_name":"stdout","time":22100.009512447,"data":"    \"seen_core_final\": 0.5696,\n"}
+,{"stream_name":"stdout","time":22100.009514754,"data":"    \"seen_early_final\": 0.3302,\n"}
+,{"stream_name":"stdout","time":22100.009516971,"data":"    \"tp_core\": 80,\n"}
+,{"stream_name":"stdout","time":22100.009519181,"data":"    \"fp_noise\": 0,\n"}
+,{"stream_name":"stdout","time":22100.009521359,"data":"    \"gate_precision\": 1.0,\n"}
+,{"stream_name":"stdout","time":22100.009523562,"data":"    \"gate_recall\": 1.0,\n"}
+,{"stream_name":"stdout","time":22100.009525942,"data":"    \"gate_f1\": 1.0,\n"}
+,{"stream_name":"stdout","time":22100.009528121,"data":"    \"grad_steps\": 504,\n"}
+,{"stream_name":"stdout","time":22100.009530312,"data":"    \"new_writes\": 80,\n"}
+,{"stream_name":"stdout","time":22100.009532499,"data":"    \"replay_writes\": 0,\n"}
+,{"stream_name":"stdout","time":22100.00953472,"data":"    \"wall_min\": 4.42\n"}
+,{"stream_name":"stdout","time":22100.009536908,"data":"  },\n"}
+,{"stream_name":"stdout","time":22100.009539055,"data":"  {\n"}
+,{"stream_name":"stdout","time":22100.009541176,"data":"    \"model\": \"Qwen/Qwen2.5-1.5B\",\n"}
+,{"stream_name":"stdout","time":22100.009543434,"data":"    \"model_tag\": \"1.5B\",\n"}
+,{"stream_name":"stdout","time":22100.009545682,"data":"    \"arm\": \"sleep_hard_ref_count\",\n"}
+,{"stream_name":"stdout","time":22100.009547916,"data":"    \"seed\": 101,\n"}
+,{"stream_name":"stdout","time":22100.009550082,"data":"    \"nq_init\": 0.1709,\n"}
+,{"stream_name":"stdout","time":22100.009552275,"data":"    \"nq_final\": 0.1708,\n"}
+,{"stream_name":"stdout","time":22100.009554475,"data":"    \"arc_init\": 0.6875,\n"}
+,{"stream_name":"stdout","time":22100.009556662,"data":"    \"arc_final\": 0.6719,\n"}
+,{"stream_name":"stdout","time":22100.009558869,"data":"    \"seen_core_init\": 0.1083,\n"}
+,{"stream_name":"stdout","time":22100.00956108,"data":"    \"seen_core_final\": 0.7398,\n"}
+,{"stream_name":"stdout","time":22100.0095633,"data":"    \"seen_early_final\": 0.7665,\n"}
+,{"stream_name":"stdout","time":22100.009565534,"data":"    \"tp_core\": 80,\n"}
+,{"stream_name":"stdout","time":22100.009567707,"data":"    \"fp_noise\": 80,\n"}
+,{"stream_name":"stdout","time":22100.009569909,"data":"    \"gate_precision\": 0.5,\n"}
+,{"stream_name":"stdout","time":22100.009572109,"data":"    \"gate_recall\": 1.0,\n"}
+,{"stream_name":"stdout","time":22100.009574299,"data":"    \"gate_f1\": 0.6667,\n"}
+,{"stream_name":"stdout","time":22100.009576497,"data":"    \"grad_steps\": 1254,\n"}
+,{"stream_name":"stdout","time":22100.009578708,"data":"    \"new_writes\": 160,\n"}
+,{"stream_name":"stdout","time":22100.0095809,"data":"    \"replay_writes\": 733,\n"}
+,{"stream_name":"stdout","time":22100.009583107,"data":"    \"wall_min\": 19.79\n"}
+,{"stream_name":"stdout","time":22100.009585299,"data":"  },\n"}
+,{"stream_name":"stdout","time":22100.009587439,"data":"  {\n"}
+,{"stream_name":"stdout","time":22100.009589788,"data":"    \"model\": \"Qwen/Qwen2.5-1.5B\",\n"}
+,{"stream_name":"stdout","time":22100.009592046,"data":"    \"model_tag\": \"1.5B\",\n"}
+,{"stream_name":"stdout","time":22100.009594311,"data":"    \"arm\": \"sleep_bandpass_hard\",\n"}
+,{"stream_name":"stdout","time":22100.009596537,"data":"    \"seed\": 101,\n"}
+,{"stream_name":"stdout","time":22100.009598696,"data":"    \"nq_init\": 0.1709,\n"}
+,{"stream_name":"stdout","time":22100.009600884,"data":"    \"nq_final\": 0.1919,\n"}
+,{"stream_name":"stdout","time":22100.009603064,"data":"    \"arc_init\": 0.6875,\n"}
+,{"stream_name":"stdout","time":22100.009605253,"data":"    \"arc_final\": 0.6836,\n"}
+,{"stream_name":"stdout","time":22100.009609361,"data":"    \"seen_core_init\": 0.1083,\n"}
+,{"stream_name":"stdout","time":22100.009611651,"data":"    \"seen_core_final\": 0.8918,\n"}
+,{"stream_name":"stdout","time":22100.009613857,"data":"    \"seen_early_final\": 0.9396,\n"}
+,{"stream_name":"stdout","time":22100.009616054,"data":"    \"tp_core\": 80,\n"}
+,{"stream_name":"stdout","time":22100.009618226,"data":"    \"fp_noise\": 0,\n"}
+,{"stream_name":"stdout","time":22100.009620392,"data":"    \"gate_precision\": 1.0,\n"}
+,{"stream_name":"stdout","time":22100.009622592,"data":"    \"gate_recall\": 1.0,\n"}
+,{"stream_name":"stdout","time":22100.009624797,"data":"    \"gate_f1\": 1.0,\n"}
+,{"stream_name":"stdout","time":22100.009629291,"data":"    \"grad_steps\": 888,\n"}
+,{"stream_name":"stdout","time":22100.009631555,"data":"    \"new_writes\": 80,\n"}
+,{"stream_name":"stdout","time":22100.009633826,"data":"    \"replay_writes\": 499,\n"}
+,{"stream_name":"stdout","time":22100.009636028,"data":"    \"wall_min\": 13.17\n"}
+,{"stream_name":"stdout","time":22100.009638227,"data":"  },\n"}
+,{"stream_name":"stdout","time":22100.009640344,"data":"  {\n"}
+,{"stream_name":"stdout","time":22100.009642495,"data":"    \"model\": \"Qwen/Qwen2.5-1.5B\",\n"}
+,{"stream_name":"stdout","time":22100.009644713,"data":"    \"model_tag\": \"1.5B\",\n"}
+,{"stream_name":"stdout","time":22100.009646945,"data":"    \"arm\": \"sleep_random_gate\",\n"}
+,{"stream_name":"stdout","time":22100.009649192,"data":"    \"seed\": 101,\n"}
+,{"stream_name":"stdout","time":22100.00965135,"data":"    \"nq_init\": 0.1709,\n"}
+,{"stream_name":"stdout","time":22100.009653539,"data":"    \"nq_final\": 0.1681,\n"}
+,{"stream_name":"stdout","time":22100.009655725,"data":"    \"arc_init\": 0.6875,\n"}
+,{"stream_name":"stdout","time":22100.009657924,"data":"    \"arc_final\": 0.6875,\n"}
+,{"stream_name":"stdout","time":22100.009660116,"data":"    \"seen_core_init\": 0.1083,\n"}
+,{"stream_name":"stdout","time":22100.009662316,"data":"    \"seen_core_final\": 0.2147,\n"}
+,{"stream_name":"stdout","time":22100.009664538,"data":"    \"seen_early_final\": 0.1905,\n"}
+,{"stream_name":"stdout","time":22100.009666749,"data":"    \"tp_core\": 15,\n"}
+,{"stream_name":"stdout","time":22100.009668945,"data":"    \"fp_noise\": 65,\n"}
+,{"stream_name":"stdout","time":22100.009671137,"data":"    \"gate_precision\": 0.1875,\n"}
+,{"stream_name":"stdout","time":22100.009673332,"data":"    \"gate_recall\": 0.1875,\n"}
+,{"stream_name":"stdout","time":22100.009675552,"data":"    \"gate_f1\": 0.1875,\n"}
+,{"stream_name":"stdout","time":22100.009677729,"data":"    \"grad_steps\": 996,\n"}
+,{"stream_name":"stdout","time":22100.009679913,"data":"    \"new_writes\": 80,\n"}
+,{"stream_name":"stdout","time":22100.009682143,"data":"    \"replay_writes\": 559,\n"}
+,{"stream_name":"stdout","time":22100.009684357,"data":"    \"wall_min\": 17.16\n"}
+,{"stream_name":"stdout","time":22100.009686547,"data":"  },\n"}
+,{"stream_name":"stdout","time":22100.00968865,"data":"  {\n"}
+,{"stream_name":"stdout","time":22100.009690778,"data":"    \"model\": \"Qwen/Qwen2.5-1.5B\",\n"}
+,{"stream_name":"stdout","time":22100.009693036,"data":"    \"model_tag\": \"1.5B\",\n"}
+,{"stream_name":"stdout","time":22100.00969526,"data":"    \"arm\": \"sleep_rsc_gate\",\n"}
+,{"stream_name":"stdout","time":22100.009697501,"data":"    \"seed\": 202,\n"}
+,{"stream_name":"stdout","time":22100.009699669,"data":"    \"nq_init\": 0.1709,\n"}
+,{"stream_name":"stdout","time":22100.00970185,"data":"    \"nq_final\": 0.19,\n"}
+,{"stream_name":"stdout","time":22100.009704047,"data":"    \"arc_init\": 0.6875,\n"}
+,{"stream_name":"stdout","time":22100.009708124,"data":"    \"arc_final\": 0.6758,\n"}
+,{"stream_name":"stdout","time":22100.009710436,"data":"    \"seen_core_init\": 0.1083,\n"}
+,{"stream_name":"stdout","time":22100.009712624,"data":"    \"seen_core_final\": 0.965,\n"}
+,{"stream_name":"stdout","time":22100.00971485,"data":"    \"seen_early_final\": 0.9646,\n"}
+,{"stream_name":"stdout","time":22100.009717074,"data":"    \"tp_core\": 80,\n"}
+,{"stream_name":"stdout","time":22100.009719259,"data":"    \"fp_noise\": 0,\n"}
+,{"stream_name":"stdout","time":22100.009721445,"data":"    \"gate_precision\": 1.0,\n"}
+,{"stream_name":"stdout","time":22100.009723652,"data":"    \"gate_recall\": 1.0,\n"}
+,{"stream_name":"stdout","time":22100.009725989,"data":"    \"gate_f1\": 1.0,\n"}
+,{"stream_name":"stdout","time":22100.009728184,"data":"    \"grad_steps\": 924,\n"}
+,{"stream_name":"stdout","time":22100.009730381,"data":"    \"new_writes\": 80,\n"}
+,{"stream_name":"stdout","time":22100.009732577,"data":"    \"replay_writes\": 520,\n"}
+,{"stream_name":"stdout","time":22100.009734767,"data":"    \"wall_min\": 15.67\n"}
+,{"stream_name":"stdout","time":22100.009736954,"data":"  },\n"}
+,{"stream_name":"stdout","time":22100.00973907,"data":"  {\n"}
+,{"stream_name":"stdout","time":22100.009741205,"data":"    \"model\": \"Qwen/Qwen2.5-1.5B\",\n"}
+,{"stream_name":"stdout","time":22100.009743458,"data":"    \"model_tag\": \"1.5B\",\n"}
+,{"stream_name":"stdout","time":22100.009745943,"data":"    \"arm\": \"sleep_rsc_no_replay\",\n"}
+,{"stream_name":"stdout","time":22100.009748222,"data":"    \"seed\": 202,\n"}
+,{"stream_name":"stdout","time":22100.009750391,"data":"    \"nq_init\": 0.1709,\n"}
+,{"stream_name":"stdout","time":22100.009752588,"data":"    \"nq_final\": 0.2088,\n"}
+,{"stream_name":"stdout","time":22100.00975479,"data":"    \"arc_init\": 0.6875,\n"}
+,{"stream_name":"stdout","time":22100.00975699,"data":"    \"arc_final\": 0.6758,\n"}
+,{"stream_name":"stdout","time":22100.009759171,"data":"    \"seen_core_init\": 0.1083,\n"}
+,{"stream_name":"stdout","time":22100.009761376,"data":"    \"seen_core_final\": 0.4394,\n"}
+,{"stream_name":"stdout","time":22100.009763589,"data":"    \"seen_early_final\": 0.2417,\n"}
+,{"stream_name":"stdout","time":22100.009765804,"data":"    \"tp_core\": 80,\n"}
+,{"stream_name":"stdout","time":22100.009767997,"data":"    \"fp_noise\": 0,\n"}
+,{"stream_name":"stdout","time":22100.009770189,"data":"    \"gate_precision\": 1.0,\n"}
+,{"stream_name":"stdout","time":22100.009772392,"data":"    \"gate_recall\": 1.0,\n"}
+,{"stream_name":"stdout","time":22100.009774594,"data":"    \"gate_f1\": 1.0,\n"}
+,{"stream_name":"stdout","time":22100.00977678,"data":"    \"grad_steps\": 504,\n"}
+,{"stream_name":"stdout","time":22100.009778972,"data":"    \"new_writes\": 80,\n"}
+,{"stream_name":"stdout","time":22100.009781172,"data":"    \"replay_writes\": 0,\n"}
+,{"stream_name":"stdout","time":22100.009783396,"data":"    \"wall_min\": 4.42\n"}
+,{"stream_name":"stdout","time":22100.009785596,"data":"  },\n"}
+,{"stream_name":"stdout","time":22100.009787739,"data":"  {\n"}
+,{"stream_name":"stdout","time":22100.009790192,"data":"    \"model\": \"Qwen/Qwen2.5-1.5B\",\n"}
+,{"stream_name":"stdout","time":22100.009792466,"data":"    \"model_tag\": \"1.5B\",\n"}
+,{"stream_name":"stdout","time":22100.009794719,"data":"    \"arm\": \"sleep_hard_ref_count\",\n"}
+,{"stream_name":"stdout","time":22100.009797003,"data":"    \"seed\": 202,\n"}
+,{"stream_name":"stdout","time":22100.009799164,"data":"    \"nq_init\": 0.1709,\n"}
+,{"stream_name":"stdout","time":22100.009801392,"data":"    \"nq_final\": 0.1525,\n"}
+,{"stream_name":"stdout","time":22100.009808609,"data":"    \"arc_init\": 0.6875,\n"}
+,{"stream_name":"stdout","time":22100.009810946,"data":"    \"arc_final\": 0.6602,\n"}
+,{"stream_name":"stdout","time":22100.009813134,"data":"    \"seen_core_init\": 0.1083,\n"}
+,{"stream_name":"stdout","time":22100.009815349,"data":"    \"seen_core_final\": 0.7751,\n"}
+,{"stream_name":"stdout","time":22100.009817563,"data":"    \"seen_early_final\": 0.7721,\n"}
+,{"stream_name":"stdout","time":22100.009820013,"data":"    \"tp_core\": 80,\n"}
+,{"stream_name":"stdout","time":22100.009822206,"data":"    \"fp_noise\": 80,\n"}
+,{"stream_name":"stdout","time":22100.009824391,"data":"    \"gate_precision\": 0.5,\n"}
+,{"stream_name":"stdout","time":22100.009826599,"data":"    \"gate_recall\": 1.0,\n"}
+,{"stream_name":"stdout","time":22100.009828785,"data":"    \"gate_f1\": 0.6667,\n"}
+,{"stream_name":"stdout","time":22100.009830986,"data":"    \"grad_steps\": 1272,\n"}
+,{"stream_name":"stdout","time":22100.009833209,"data":"    \"new_writes\": 160,\n"}
+,{"stream_name":"stdout","time":22100.009835398,"data":"    \"replay_writes\": 761,\n"}
+,{"stream_name":"stdout","time":22100.009837599,"data":"    \"wall_min\": 19.88\n"}
+,{"stream_name":"stdout","time":22100.00983979,"data":"  },\n"}
+,{"stream_name":"stdout","time":22100.009841911,"data":"  {\n"}
+,{"stream_name":"stdout","time":22100.009844046,"data":"    \"model\": \"Qwen/Qwen2.5-1.5B\",\n"}
+,{"stream_name":"stdout","time":22100.009846271,"data":"    \"model_tag\": \"1.5B\",\n"}
+,{"stream_name":"stdout","time":22100.009848503,"data":"    \"arm\": \"sleep_bandpass_hard\",\n"}
+,{"stream_name":"stdout","time":22100.009850746,"data":"    \"seed\": 202,\n"}
+,{"stream_name":"stdout","time":22100.009852905,"data":"    \"nq_init\": 0.1709,\n"}
+,{"stream_name":"stdout","time":22100.009855097,"data":"    \"nq_final\": 0.1757,\n"}
+,{"stream_name":"stdout","time":22100.009857292,"data":"    \"arc_init\": 0.6875,\n"}
+,{"stream_name":"stdout","time":22100.009859495,"data":"    \"arc_final\": 0.6914,\n"}
+,{"stream_name":"stdout","time":22100.009861716,"data":"    \"seen_core_init\": 0.1083,\n"}
+,{"stream_name":"stdout","time":22100.009863933,"data":"    \"seen_core_final\": 0.9375,\n"}
+,{"stream_name":"stdout","time":22100.009866137,"data":"    \"seen_early_final\": 0.9453,\n"}
+,{"stream_name":"stdout","time":22100.009868332,"data":"    \"tp_core\": 80,\n"}
+,{"stream_name":"stdout","time":22100.009871484,"data":"    \"fp_noise\": 0,\n"}
+,{"stream_name":"stdout","time":22100.009874823,"data":"    \"gate_precision\": 1.0,\n"}
+,{"stream_name":"stdout","time":22100.00987707,"data":"    \"gate_recall\": 1.0,\n"}
+,{"stream_name":"stdout","time":22100.009879341,"data":"    \"gate_f1\": 1.0,\n"}
+,{"stream_name":"stdout","time":22100.009881602,"data":"    \"grad_steps\": 870,\n"}
+,{"stream_name":"stdout","time":22100.00988378,"data":"    \"new_writes\": 80,\n"}
+,{"stream_name":"stdout","time":22100.009886058,"data":"    \"replay_writes\": 502,\n"}
+,{"stream_name":"stdout","time":22100.009888249,"data":"    \"wall_min\": 12.88\n"}
+,{"stream_name":"stdout","time":22100.009890429,"data":"  },\n"}
+,{"stream_name":"stdout","time":22100.009892537,"data":"  {\n"}
+,{"stream_name":"stdout","time":22100.009894751,"data":"    \"model\": \"Qwen/Qwen2.5-1.5B\",\n"}
+,{"stream_name":"stdout","time":22100.009897,"data":"    \"model_tag\": \"1.5B\",\n"}
+,{"stream_name":"stdout","time":22100.009899218,"data":"    \"arm\": \"sleep_random_gate\",\n"}
+,{"stream_name":"stdout","time":22100.009901459,"data":"    \"seed\": 202,\n"}
+,{"stream_name":"stdout","time":22100.009903726,"data":"    \"nq_init\": 0.1709,\n"}
+,{"stream_name":"stdout","time":22100.009907747,"data":"    \"nq_final\": 0.1711,\n"}
+,{"stream_name":"stdout","time":22100.009910097,"data":"    \"arc_init\": 0.6875,\n"}
+,{"stream_name":"stdout","time":22100.009912268,"data":"    \"arc_final\": 0.6328,\n"}
+,{"stream_name":"stdout","time":22100.009914716,"data":"    \"seen_core_init\": 0.1083,\n"}
+,{"stream_name":"stdout","time":22100.009916919,"data":"    \"seen_core_final\": 0.3133,\n"}
+,{"stream_name":"stdout","time":22100.009919112,"data":"    \"seen_early_final\": 0.3472,\n"}
+,{"stream_name":"stdout","time":22100.009921324,"data":"    \"tp_core\": 16,\n"}
+,{"stream_name":"stdout","time":22100.009923507,"data":"    \"fp_noise\": 64,\n"}
+,{"stream_name":"stdout","time":22100.00992568,"data":"    \"gate_precision\": 0.2,\n"}
+,{"stream_name":"stdout","time":22100.009927876,"data":"    \"gate_recall\": 0.2,\n"}
+,{"stream_name":"stdout","time":22100.00993007,"data":"    \"gate_f1\": 0.2,\n"}
+,{"stream_name":"stdout","time":22100.009932262,"data":"    \"grad_steps\": 960,\n"}
+,{"stream_name":"stdout","time":22100.009934441,"data":"    \"new_writes\": 80,\n"}
+,{"stream_name":"stdout","time":22100.009936627,"data":"    \"replay_writes\": 561,\n"}
+,{"stream_name":"stdout","time":22100.009938817,"data":"    \"wall_min\": 15.27\n"}
+,{"stream_name":"stdout","time":22100.009941007,"data":"  },\n"}
+,{"stream_name":"stdout","time":22100.009943119,"data":"  {\n"}
+,{"stream_name":"stdout","time":22100.009945234,"data":"    \"model\": \"Qwen/Qwen2.5-1.5B\",\n"}
+,{"stream_name":"stdout","time":22100.009947486,"data":"    \"model_tag\": \"1.5B\",\n"}
+,{"stream_name":"stdout","time":22100.009949729,"data":"    \"arm\": \"sleep_simple_count\",\n"}
+,{"stream_name":"stdout","time":22100.009951964,"data":"    \"seed\": 42,\n"}
+,{"stream_name":"stdout","time":22100.009954129,"data":"    \"nq_init\": 0.1709,\n"}
+,{"stream_name":"stdout","time":22100.009956308,"data":"    \"nq_final\": 0.1583,\n"}
+,{"stream_name":"stdout","time":22100.00995852,"data":"    \"arc_init\": 0.6875,\n"}
+,{"stream_name":"stdout","time":22100.009960708,"data":"    \"arc_final\": 0.6484,\n"}
+,{"stream_name":"stdout","time":22100.009962904,"data":"    \"seen_core_init\": 0.1083,\n"}
+,{"stream_name":"stdout","time":22100.009965117,"data":"    \"seen_core_final\": 0.5031,\n"}
+,{"stream_name":"stdout","time":22100.009967329,"data":"    \"seen_early_final\": 0.4446,\n"}
+,{"stream_name":"stdout","time":22100.009969541,"data":"    \"tp_core\": 80,\n"}
+,{"stream_name":"stdout","time":22100.009971722,"data":"    \"fp_noise\": 160,\n"}
+,{"stream_name":"stdout","time":22100.009973897,"data":"    \"gate_precision\": 0.3333,\n"}
+,{"stream_name":"stdout","time":22100.009976097,"data":"    \"gate_recall\": 1.0,\n"}
+,{"stream_name":"stdout","time":22100.009978279,"data":"    \"gate_f1\": 0.5,\n"}
+,{"stream_name":"stdout","time":22100.009980465,"data":"    \"grad_steps\": 2556,\n"}
+,{"stream_name":"stdout","time":22100.009982669,"data":"    \"new_writes\": 240,\n"}
+,{"stream_name":"stdout","time":22100.009984854,"data":"    \"replay_writes\": 1751,\n"}
+,{"stream_name":"stdout","time":22100.009987089,"data":"    \"wall_min\": 54.36\n"}
+,{"stream_name":"stdout","time":22100.009989303,"data":"  },\n"}
+,{"stream_name":"stdout","time":22100.009991416,"data":"  {\n"}
+,{"stream_name":"stdout","time":22100.009993901,"data":"    \"model\": \"Qwen/Qwen2.5-1.5B\",\n"}
+,{"stream_name":"stdout","time":22100.00999618,"data":"    \"model_tag\": \"1.5B\",\n"}
+,{"stream_name":"stdout","time":22100.00999841,"data":"    \"arm\": \"lora_er_tuned\",\n"}
+,{"stream_name":"stdout","time":22100.010000667,"data":"    \"seed\": 42,\n"}
+,{"stream_name":"stdout","time":22100.010005207,"data":"    \"nq_init\": 0.1709,\n"}
+,{"stream_name":"stdout","time":22100.010007548,"data":"    \"nq_final\": 0.1107,\n"}
+,{"stream_name":"stdout","time":22100.010009742,"data":"    \"arc_init\": 0.6875,\n"}
+,{"stream_name":"stdout","time":22100.010011952,"data":"    \"arc_final\": 0.6914,\n"}
+,{"stream_name":"stdout","time":22100.010014142,"data":"    \"seen_core_init\": 0.1083,\n"}
+,{"stream_name":"stdout","time":22100.010016349,"data":"    \"seen_core_final\": 0.5594,\n"}
+,{"stream_name":"stdout","time":22100.010018565,"data":"    \"seen_early_final\": 0.4865,\n"}
+,{"stream_name":"stdout","time":22100.010020775,"data":"    \"tp_core\": 0,\n"}
+,{"stream_name":"stdout","time":22100.01002295,"data":"    \"fp_noise\": 0,\n"}
+,{"stream_name":"stdout","time":22100.010025123,"data":"    \"gate_precision\": 0.0,\n"}
+,{"stream_name":"stdout","time":22100.010027334,"data":"    \"gate_recall\": 0.0,\n"}
+,{"stream_name":"stdout","time":22100.010029524,"data":"    \"gate_f1\": 0.0,\n"}
+,{"stream_name":"stdout","time":22100.010031712,"data":"    \"grad_steps\": 1020,\n"}
+,{"stream_name":"stdout","time":22100.010033906,"data":"    \"new_writes\": 1360,\n"}
+,{"stream_name":"stdout","time":22100.010036102,"data":"    \"replay_writes\": 1020,\n"}
+,{"stream_name":"stdout","time":22100.010038307,"data":"    \"wall_min\": 6.96\n"}
+,{"stream_name":"stdout","time":22100.010040498,"data":"  },\n"}
+,{"stream_name":"stdout","time":22100.010042624,"data":"  {\n"}
+,{"stream_name":"stdout","time":22100.010044739,"data":"    \"model\": \"Qwen/Qwen2.5-3B\",\n"}
+,{"stream_name":"stdout","time":22100.010047006,"data":"    \"model_tag\": \"3B\",\n"}
+,{"stream_name":"stdout","time":22100.010049267,"data":"    \"arm\": \"sleep_rsc_gate\",\n"}
+,{"stream_name":"stdout","time":22100.010051503,"data":"    \"seed\": 42,\n"}
+,{"stream_name":"stdout","time":22100.010053687,"data":"    \"nq_init\": 0.2162,\n"}
+,{"stream_name":"stdout","time":22100.010055876,"data":"    \"nq_final\": 0.2417,\n"}
+,{"stream_name":"stdout","time":22100.010058076,"data":"    \"arc_init\": 0.6992,\n"}
+,{"stream_name":"stdout","time":22100.010060286,"data":"    \"arc_final\": 0.6758,\n"}
+,{"stream_name":"stdout","time":22100.010062479,"data":"    \"seen_core_init\": 0.166,\n"}
+,{"stream_name":"stdout","time":22100.010064704,"data":"    \"seen_core_final\": 0.9733,\n"}
+,{"stream_name":"stdout","time":22100.010066913,"data":"    \"seen_early_final\": 0.9812,\n"}
+,{"stream_name":"stdout","time":22100.010069124,"data":"    \"tp_core\": 80,\n"}
+,{"stream_name":"stdout","time":22100.010071306,"data":"    \"fp_noise\": 0,\n"}
+,{"stream_name":"stdout","time":22100.010073492,"data":"    \"gate_precision\": 1.0,\n"}
+,{"stream_name":"stdout","time":22100.010075706,"data":"    \"gate_recall\": 1.0,\n"}
+,{"stream_name":"stdout","time":22100.0100779,"data":"    \"gate_f1\": 1.0,\n"}
+,{"stream_name":"stdout","time":22100.010080102,"data":"    \"grad_steps\": 906,\n"}
+,{"stream_name":"stdout","time":22100.010082285,"data":"    \"new_writes\": 80,\n"}
+,{"stream_name":"stdout","time":22100.010084485,"data":"    \"replay_writes\": 505,\n"}
+,{"stream_name":"stdout","time":22100.010086693,"data":"    \"wall_min\": 30.19\n"}
+,{"stream_name":"stdout","time":22100.010093419,"data":"  },\n"}
+,{"stream_name":"stdout","time":22100.010095586,"data":"  {\n"}
+,{"stream_name":"stdout","time":22100.01009771,"data":"    \"model\": \"Qwen/Qwen2.5-3B\",\n"}
+,{"stream_name":"stdout","time":22100.010099942,"data":"    \"model_tag\": \"3B\",\n"}
+,{"stream_name":"stdout","time":22100.010102292,"data":"    \"arm\": \"sleep_hard_ref_count\",\n"}
+,{"stream_name":"stdout","time":22100.010106451,"data":"    \"seed\": 42,\n"}
+,{"stream_name":"stdout","time":22100.010108687,"data":"    \"nq_init\": 0.2162,\n"}
+,{"stream_name":"stdout","time":22100.010110906,"data":"    \"nq_final\": 0.2166,\n"}
+,{"stream_name":"stdout","time":22100.010113222,"data":"    \"arc_init\": 0.6992,\n"}
+,{"stream_name":"stdout","time":22100.010115427,"data":"    \"arc_final\": 0.6562,\n"}
+,{"stream_name":"stdout","time":22100.010117612,"data":"    \"seen_core_init\": 0.166,\n"}
+,{"stream_name":"stdout","time":22100.010119829,"data":"    \"seen_core_final\": 0.9336,\n"}
+,{"stream_name":"stdout","time":22100.010122041,"data":"    \"seen_early_final\": 0.9286,\n"}
+,{"stream_name":"stdout","time":22100.010124254,"data":"    \"tp_core\": 80,\n"}
+,{"stream_name":"stdout","time":22100.010126522,"data":"    \"fp_noise\": 80,\n"}
+,{"stream_name":"stdout","time":22100.010128714,"data":"    \"gate_precision\": 0.5,\n"}
+,{"stream_name":"stdout","time":22100.010130924,"data":"    \"gate_recall\": 1.0,\n"}
+,{"stream_name":"stdout","time":22100.010133112,"data":"    \"gate_f1\": 0.6667,\n"}
+,{"stream_name":"stdout","time":22100.010135372,"data":"    \"grad_steps\": 1344,\n"}
+,{"stream_name":"stdout","time":22100.01013756,"data":"    \"new_writes\": 160,\n"}
+,{"stream_name":"stdout","time":22100.010139764,"data":"    \"replay_writes\": 790,\n"}
+,{"stream_name":"stdout","time":22100.01014197,"data":"    \"wall_min\": 40.09\n"}
+,{"stream_name":"stdout","time":22100.010144161,"data":"  },\n"}
+,{"stream_name":"stdout","time":22100.010146273,"data":"  {\n"}
+,{"stream_name":"stdout","time":22100.010148396,"data":"    \"model\": \"Qwen/Qwen2.5-3B\",\n"}
+,{"stream_name":"stdout","time":22100.010150622,"data":"    \"model_tag\": \"3B\",\n"}
+,{"stream_name":"stdout","time":22100.010152864,"data":"    \"arm\": \"sleep_bandpass_hard\",\n"}
+,{"stream_name":"stdout","time":22100.010155092,"data":"    \"seed\": 42,\n"}
+,{"stream_name":"stdout","time":22100.010157257,"data":"    \"nq_init\": 0.2162,\n"}
+,{"stream_name":"stdout","time":22100.01015944,"data":"    \"nq_final\": 0.2128,\n"}
+,{"stream_name":"stdout","time":22100.01016164,"data":"    \"arc_init\": 0.6992,\n"}
+,{"stream_name":"stdout","time":22100.010163817,"data":"    \"arc_final\": 0.6602,\n"}
+,{"stream_name":"stdout","time":22100.010166001,"data":"    \"seen_core_init\": 0.166,\n"}
+,{"stream_name":"stdout","time":22100.010168207,"data":"    \"seen_core_final\": 0.9642,\n"}
+,{"stream_name":"stdout","time":22100.010170412,"data":"    \"seen_early_final\": 0.9708,\n"}
+,{"stream_name":"stdout","time":22100.010172622,"data":"    \"tp_core\": 80,\n"}
+,{"stream_name":"stdout","time":22100.010174804,"data":"    \"fp_noise\": 0,\n"}
+,{"stream_name":"stdout","time":22100.010176995,"data":"    \"gate_precision\": 1.0,\n"}
+,{"stream_name":"stdout","time":22100.010179209,"data":"    \"gate_recall\": 1.0,\n"}
+,{"stream_name":"stdout","time":22100.010181396,"data":"    \"gate_f1\": 1.0,\n"}
+,{"stream_name":"stdout","time":22100.010183577,"data":"    \"grad_steps\": 960,\n"}
+,{"stream_name":"stdout","time":22100.010185767,"data":"    \"new_writes\": 80,\n"}
+,{"stream_name":"stdout","time":22100.010187966,"data":"    \"replay_writes\": 531,\n"}
+,{"stream_name":"stdout","time":22100.010190214,"data":"    \"wall_min\": 25.53\n"}
+,{"stream_name":"stdout","time":22100.01019244,"data":"  }\n"}
+,{"stream_name":"stdout","time":22100.010194591,"data":"]\n"}
+,{"stream_name":"stderr","time":22109.247876997,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":22109.247920248,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":22109.617391116,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":22109.617412549,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":22110.533279465,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":22112.126036905,"data":"[NbConvertApp] Writing 503155 bytes to __results__.html\n"}
+]

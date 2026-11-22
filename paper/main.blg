@@ -5,45 +5,45 @@ The style file: plainnat.bst
 Database file #1: references.bib
 Warning--string name "july" is undefined
 --line 122 of file references.bib
-You've used 16 entries,
+You've used 15 entries,
             2773 wiz_defined-function locations,
-            698 strings with 9475 characters,
-and the built_in function-call counts, 10889 in all, are:
-= -- 835
-> -- 1164
+            693 strings with 9253 characters,
+and the built_in function-call counts, 10327 in all, are:
+= -- 792
+> -- 1107
 < -- 2
-+ -- 389
-- -- 372
-* -- 1064
-:= -- 1778
-add.period$ -- 57
-call.type$ -- 16
-change.case$ -- 172
-chr.to.int$ -- 15
-cite$ -- 32
-duplicate$ -- 269
-empty$ -- 561
-format.name$ -- 392
-if$ -- 2158
++ -- 370
+- -- 354
+* -- 1012
+:= -- 1688
+add.period$ -- 54
+call.type$ -- 15
+change.case$ -- 163
+chr.to.int$ -- 14
+cite$ -- 30
+duplicate$ -- 253
+empty$ -- 528
+format.name$ -- 373
+if$ -- 2045
 int.to.chr$ -- 2
 int.to.str$ -- 1
 missing$ -- 3
-newline$ -- 97
-num.names$ -- 64
-pop$ -- 368
+newline$ -- 92
+num.names$ -- 60
+pop$ -- 347
 preamble$ -- 1
-purify$ -- 156
+purify$ -- 148
 quote$ -- 0
-skip$ -- 329
+skip$ -- 310
 stack$ -- 0
-substring$ -- 125
-swap$ -- 20
+substring$ -- 123
+swap$ -- 19
 text.length$ -- 0
 text.prefix$ -- 0
 top$ -- 0
-type$ -- 176
+type$ -- 165
 warning$ -- 0
-while$ -- 51
+while$ -- 48
 width$ -- 0
-write$ -- 220
+write$ -- 208
 (There was 1 warning)

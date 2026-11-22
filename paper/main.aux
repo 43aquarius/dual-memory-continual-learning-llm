@@ -23,54 +23,37 @@
 \citation{lin2025sparse}
 \@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{1}{section.1}\protected@file@percent }
 \citation{benna2016synaptic,pattichis2026memini}
-\citation{kirkpatrick2017ewc}
-\citation{rolnick2019clear}
-\citation{hu2022lora}
-\citation{ren2024ilora}
-\citation{attribution2026cl}
-\citation{wang2024memoryllm}
-\citation{wang2025mplus}
-\citation{behrouz2024titans}
-\citation{lin2025sparse}
-\citation{lin2025sparse}
-\citation{das2024larimar,sea2026dualmemory}
-\citation{memory2026survey,agentcl2026survey}
-\citation{pattichis2026memini}
-\citation{benna2016synaptic}
-\citation{benna2016synaptic,pattichis2026memini}
-\@writefile{toc}{\contentsline {section}{\numberline {2}Related Work}{2}{section.2}\protected@file@percent }
-\citation{pattichis2026memini}
-\@writefile{toc}{\contentsline {section}{\numberline {3}Theoretical Analysis: Diffusive Ceiling vs.\ Band-Pass Spacing Selectivity}{3}{section.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Exact Slow-Mode Ceiling of Symmetric Diffusive Threshold Gating}{3}{subsection.3.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Refractory-Saturated Consolidation (RSC): True Band-Pass Spacing Selectivity}{3}{subsection.3.2}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces \textbf  {Theoretical and 5-Seed Empirical Validation of Band-Pass Spacing Selectivity (Equal Hit Count $k=5$).} (a) Closed-form peak consolidation state $u_s(5;\Delta )$ across spacing $\Delta $: whereas Symmetric BF collapses in the inter-session zone ($\Delta \in [45,110]$) due to Theorem\nobreakspace  {}1 ($\tau _{\mathrm  {eff}}=20.20$), our RSC gate ($\tau _f=12, \tau _s=450, \eta =0.22$) is strictly unimodal (Theorem\nobreakspace  {}2), rejecting $k=5$ rapid bursts ($\Delta \le 4$) while peaking across spaced sessions. (b) Threshold sensitivity across $\theta _{\mathrm  {cons}} \in [0.30, 0.60]$: RSC maintains $100\%$ Gate Precision, $100\%$ Gate Recall, and $100\%$ Gate F1 across the wide plateau $\theta _{\mathrm  {cons}} \in [0.40, 0.50]$ (separation margin $0.1551$).}}{4}{figure.1}\protected@file@percent }
-\newlabel{fig:v3_theory}{{1}{4}{\textbf {Theoretical and 5-Seed Empirical Validation of Band-Pass Spacing Selectivity (Equal Hit Count $k=5$).} (a) Closed-form peak consolidation state $u_s(5;\Delta )$ across spacing $\Delta $: whereas Symmetric BF collapses in the inter-session zone ($\Delta \in [45,110]$) due to Theorem~1 ($\tau _{\mathrm {eff}}=20.20$), our RSC gate ($\tau _f=12, \tau _s=450, \eta =0.22$) is strictly unimodal (Theorem~2), rejecting $k=5$ rapid bursts ($\Delta \le 4$) while peaking across spaced sessions. (b) Threshold sensitivity across $\theta _{\mathrm {cons}} \in [0.30, 0.60]$: RSC maintains $100\%$ Gate Precision, $100\%$ Gate Recall, and $100\%$ Gate F1 across the wide plateau $\theta _{\mathrm {cons}} \in [0.40, 0.50]$ (separation margin $0.1551$)}{figure.1}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces \textbf  {v3.0 Controlled Equal-Hit-Count Evaluation ($k=5$ Spaced Core vs.\ $k=5$ Bursty Noise) in an Identical Sleep-Interleaved Sparse Memory Pipeline (Kaggle Tesla T4, Seed 42).} Pretrained init: \texttt  {1.5B} NQ-256 $=0.1256$, ARC-LL-128 $=0.9219$, Core-100 $=0.1093$; \texttt  {3B} NQ-256 $=0.1777$, ARC-LL-128 $=0.9531$, Core-100 $=0.1441$. \texttt  {Grad} denotes exact AdamW optimizer steps.}}{5}{table.1}\protected@file@percent }
-\newlabel{tab:v3_main}{{1}{5}{\textbf {v3.0 Controlled Equal-Hit-Count Evaluation ($k=5$ Spaced Core vs.\ $k=5$ Bursty Noise) in an Identical Sleep-Interleaved Sparse Memory Pipeline (Kaggle Tesla T4, Seed 42).} Pretrained init: \texttt {1.5B} NQ-256 $=0.1256$, ARC-LL-128 $=0.9219$, Core-100 $=0.1093$; \texttt {3B} NQ-256 $=0.1777$, ARC-LL-128 $=0.9531$, Core-100 $=0.1441$. \texttt {Grad} denotes exact AdamW optimizer steps}{table.1}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {4}Controlled Equal-Hit-Count Gate \& LLM Experiments}{5}{section.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}5-Seed Equal-Hit-Count Gate Evaluation and Paraphrase Deduplication}{5}{subsection.4.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Identical-Pipeline LLM Evaluation on \texttt  {Qwen2.5-1.5B} and \texttt  {Qwen2.5-3B}}{5}{subsection.4.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {2}Theoretical Analysis: Diffusive Ceiling \& Necessary/Sufficient Band-Pass Conditions}{2}{section.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}Exact Slow-Mode Analysis of Symmetric Diffusive Threshold Gating}{2}{subsection.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}Refractory-Saturated Consolidation (RSC): Exact Convexity \& Unimodality Theorem}{3}{subsection.2.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces \textbf  {Theorem\nobreakspace  {}2 Band-Pass Trajectories and 5-Seed Adversarial Stress Suite.} (a) Exact closed-form $u_s(k;\Delta )$ for $k \in \{3,5,7\}$ under $\tau _f=12, \tau _s=450, \eta =0.22$, showing simultaneous rejection of rapid bursts ($\Delta \le 4$) and stale over-long noise ($\Delta \in [480,560]$). (b) 5-seed Gate F1 across dynamic stream regimes: one-sided Hard Refractory Counting ($W=15$) collapses on stale noise and variable hit counts, while Smooth RSC and two-sided Band-Pass Hard Windows maintain high selectivity.}}{4}{figure.1}\protected@file@percent }
+\newlabel{fig:v4_theory}{{1}{4}{\textbf {Theorem~2 Band-Pass Trajectories and 5-Seed Adversarial Stress Suite.} (a) Exact closed-form $u_s(k;\Delta )$ for $k \in \{3,5,7\}$ under $\tau _f=12, \tau _s=450, \eta =0.22$, showing simultaneous rejection of rapid bursts ($\Delta \le 4$) and stale over-long noise ($\Delta \in [480,560]$). (b) 5-seed Gate F1 across dynamic stream regimes: one-sided Hard Refractory Counting ($W=15$) collapses on stale noise and variable hit counts, while Smooth RSC and two-sided Band-Pass Hard Windows maintain high selectivity}{figure.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {3}Experimental Design, Strict Sparse Implementation, and Results}{4}{section.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Strictly Masked Sparse Memory \& Dynamic Equal-Hit Benchmark}{4}{subsection.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Real LLM-Embedding Paraphrase Deduplication (Without Oracle Entity IDs)}{4}{subsection.3.2}\protected@file@percent }
 \bibstyle{plainnat}
 \bibdata{references}
 \bibcite{behrouz2024titans}{{1}{2025}{{Behrouz et~al.}}{{Behrouz, Zhong, and Mirrokni}}}
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces \textbf  {v4.0 Controlled Multi-Seed Dynamic Equal-Hit Evaluation ($k=5$ Spaced Core vs.\ $k=5$ Rapid Bursts + $k=5$ Stale Noise) in an Identical Strictly-Masked Sleep-Interleaved Sparse Memory Pipeline (Kaggle Tesla T4).} Core 1.5B arms report \textbf  {3-seed $\text  {mean}\pm \text  {std}$} (Seeds 42, 101, 202). Pretrained init: \texttt  {1.5B} NQ-512 $=0.1709$, ARC-SeqLL-256 $=0.6875$, Seen-Core-80 $=0.1083$; \texttt  {3B} NQ-512 $=0.2162$, ARC-SeqLL-256 $=0.6992$, Seen-Core-80 $=0.1660$.}}{5}{table.1}\protected@file@percent }
+\newlabel{tab:v4_main}{{1}{5}{\textbf {v4.0 Controlled Multi-Seed Dynamic Equal-Hit Evaluation ($k=5$ Spaced Core vs.\ $k=5$ Rapid Bursts + $k=5$ Stale Noise) in an Identical Strictly-Masked Sleep-Interleaved Sparse Memory Pipeline (Kaggle Tesla T4).} Core 1.5B arms report \textbf {3-seed $\text {mean}\pm \text {std}$} (Seeds 42, 101, 202). Pretrained init: \texttt {1.5B} NQ-512 $=0.1709$, ARC-SeqLL-256 $=0.6875$, Seen-Core-80 $=0.1083$; \texttt {3B} NQ-512 $=0.2162$, ARC-SeqLL-256 $=0.6992$, Seen-Core-80 $=0.1660$}{table.1}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces \textbf  {Real \texttt  {Qwen2.5-1.5B} Hidden-State Paraphrase Deduplication + RSC Gate (3-Seed Mean $\pm $ Std, Scored by Original Fact ID).}}}{5}{table.2}\protected@file@percent }
+\newlabel{tab:v4_dedup}{{2}{5}{\textbf {Real \texttt {Qwen2.5-1.5B} Hidden-State Paraphrase Deduplication + RSC Gate (3-Seed Mean $\pm $ Std, Scored by Original Fact ID).}}{table.2}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4}Discussion, Honest Trade-Offs, and Limitations}{5}{section.4}\protected@file@percent }
 \bibcite{benna2016synaptic}{{2}{2016}{{Benna and Fusi}}{{}}}
-\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces \textbf  {Controlled Identical-Pipeline LLM Results under Equal Hit Counts ($k=5$).} (a) Core-100 and Early-40 TriviaQA F1 across gate variants on \texttt  {Qwen2.5-1.5B}. (b) Core-100 F1 vs.\ exact AdamW optimizer gradient steps (\texttt  {grad\_steps}) and wall-clock runtime across \texttt  {Qwen2.5-1.5B} and \texttt  {Qwen2.5-3B}.}}{6}{figure.2}\protected@file@percent }
-\newlabel{fig:v3_llm}{{2}{6}{\textbf {Controlled Identical-Pipeline LLM Results under Equal Hit Counts ($k=5$).} (a) Core-100 and Early-40 TriviaQA F1 across gate variants on \texttt {Qwen2.5-1.5B}. (b) Core-100 F1 vs.\ exact AdamW optimizer gradient steps (\texttt {grad\_steps}) and wall-clock runtime across \texttt {Qwen2.5-1.5B} and \texttt {Qwen2.5-3B}}{figure.2}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {5}Discussion, Limitations, and Scope}{6}{section.5}\protected@file@percent }
 \bibcite{das2024larimar}{{3}{2024}{{Das et~al.}}{{Das, Chaudhury, Nelson, Melnyk, Swaminathan, Dai, Lozano, Kollias, Chenthamarakshan, {Jiří}, {Navrátil}, Dan, and Chen}}}
 \bibcite{hu2022lora}{{4}{2021}{{Hu et~al.}}{{Hu, Shen, Wallis, Allen-Zhu, Li, Wang, Wang, and Chen}}}
 \bibcite{kirkpatrick2017ewc}{{5}{2017}{{Kirkpatrick et~al.}}{{Kirkpatrick, Pascanu, Rabinowitz, Veness, Desjardins, Rusu, Milan, Quan, Ramalho, Grabska-Barwinska, Hassabis, Clopath, Kumaran, and Hadsell}}}
 \bibcite{sea2026dualmemory}{{6}{2026{a}}{{Li et~al.}}{{Li, Du, and Guo}}}
 \bibcite{agentcl2026survey}{{7}{2026{b}}{{Li et~al.}}{{Li, Chen, Jia, Liu, Lu, Deng, Shi, Meng, Zhang, Huang, Li, Wang, Wen, Sun, Tian, Zhang, Wang, Li, Yao, Song, Wang, Wei, Xu, Liu, Li, Hu, Ji, and Zhang}}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces \textbf  {v4.0 Multi-Seed LLM Results and Compute-Quality Trade-off.} (a) 3-seed \texttt  {Qwen2.5-1.5B} Seen-Core-80 and Seen-Early-32 SQuAD Token F1 (error bars: $\pm 1\,\text  {std}$). (b) Seen-Core-80 F1 vs.\ exact strictly masked AdamW optimizer steps across \texttt  {Qwen2.5-1.5B} and \texttt  {Qwen2.5-3B}.}}{6}{figure.2}\protected@file@percent }
+\newlabel{fig:v4_llm}{{2}{6}{\textbf {v4.0 Multi-Seed LLM Results and Compute-Quality Trade-off.} (a) 3-seed \texttt {Qwen2.5-1.5B} Seen-Core-80 and Seen-Early-32 SQuAD Token F1 (error bars: $\pm 1\,\text {std}$). (b) Seen-Core-80 F1 vs.\ exact strictly masked AdamW optimizer steps across \texttt {Qwen2.5-1.5B} and \texttt {Qwen2.5-3B}}{figure.2}{}}
 \bibcite{lin2025sparse}{{8}{2025}{{Lin et~al.}}{{Lin, Zettlemoyer, Ghosh, Yih, Markosyan, Berges, and Oğuz}}}
-\bibcite{attribution2026cl}{{9}{2026}{{Liu et~al.}}{{Liu, Wan, Xu, Zhang, Xie, and Xiong}}}
-\bibcite{mcclelland1995cls}{{10}{1995}{{McClelland et~al.}}{{McClelland, McNaughton, and O’Reilly}}}
-\bibcite{pattichis2026memini}{{11}{2026}{{Pattichis and Dovrolis}}{{}}}
-\bibcite{ren2024ilora}{{12}{2024}{{Ren et~al.}}{{Ren, Li, Wang, Zhao, and Qin}}}
-\bibcite{rolnick2019clear}{{13}{2018}{{Rolnick et~al.}}{{Rolnick, Ahuja, Schwarz, Lillicrap, and Wayne}}}
-\bibcite{wang2024memoryllm}{{14}{2024}{{Wang et~al.}}{{Wang, Gao, Chen, Jiang, Li, Yang, Yin, Li, Li, Yin, Shang, and McAuley}}}
-\bibcite{wang2025mplus}{{15}{2025}{{Wang et~al.}}{{Wang, Krotov, Hu, Gao, Zhou, McAuley, Gutfreund, Feris, and He}}}
-\bibcite{memory2026survey}{{16}{2026}{{Zhoubian et~al.}}{{Zhoubian, Zhang, Kharlamov, and Tang}}}
-\@writefile{toc}{\contentsline {section}{\numberline {A}Algorithm Pseudocode and Complete Hyperparameter Table}{8}{appendix.A}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces \textbf  {Complete Hyperparameter Configuration for v3.0 Controlled Experiments.}}}{8}{table.2}\protected@file@percent }
-\gdef \@abspage@last{8}
+\bibcite{mcclelland1995cls}{{9}{1995}{{McClelland et~al.}}{{McClelland, McNaughton, and O’Reilly}}}
+\bibcite{pattichis2026memini}{{10}{2026}{{Pattichis and Dovrolis}}{{}}}
+\bibcite{ren2024ilora}{{11}{2024}{{Ren et~al.}}{{Ren, Li, Wang, Zhao, and Qin}}}
+\bibcite{rolnick2019clear}{{12}{2018}{{Rolnick et~al.}}{{Rolnick, Ahuja, Schwarz, Lillicrap, and Wayne}}}
+\bibcite{wang2024memoryllm}{{13}{2024}{{Wang et~al.}}{{Wang, Gao, Chen, Jiang, Li, Yang, Yin, Li, Li, Yin, Shang, and McAuley}}}
+\bibcite{wang2025mplus}{{14}{2025}{{Wang et~al.}}{{Wang, Krotov, Hu, Gao, Zhou, McAuley, Gutfreund, Feris, and He}}}
+\bibcite{memory2026survey}{{15}{2026}{{Zhoubian et~al.}}{{Zhoubian, Zhang, Kharlamov, and Tang}}}
+\@writefile{toc}{\contentsline {section}{\numberline {A}Unified Configuration \& Algorithm Pseudocode}{7}{appendix.A}\protected@file@percent }
+\gdef \@abspage@last{7}

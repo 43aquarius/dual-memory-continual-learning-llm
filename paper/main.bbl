@@ -1,4 +1,4 @@
-\begin{thebibliography}{16}
+\begin{thebibliography}{15}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -72,13 +72,6 @@ Jessy Lin, Luke Zettlemoyer, Gargi Ghosh, Wen-Tau Yih, Aram Markosyan,
   Vincent-Pierre Berges, and Barlas Oğuz.
 \newblock Continual learning via sparse memory finetuning, 2025.
 \newblock URL \url{https://arxiv.org/abs/2510.15103}.
-
-\bibitem[Liu et~al.(2026)Liu, Wan, Xu, Zhang, Xie, and
-  Xiong]{attribution2026cl}
-Yazheng Liu, Yuxuan Wan, Rui Xu, Xi~Zhang, Sihong Xie, and Hui Xiong.
-\newblock Attribution-guided continual learning for large language models,
-  2026.
-\newblock URL \url{https://arxiv.org/abs/2605.05285}.
 
 \bibitem[McClelland et~al.(1995)McClelland, McNaughton, and
   O’Reilly]{mcclelland1995cls}

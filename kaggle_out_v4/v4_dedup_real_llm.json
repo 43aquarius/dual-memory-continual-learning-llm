@@ -1,0 +1,38 @@
+{
+  "0.75": {
+    "prec_mean": 100.0,
+    "prec_std": 0.0,
+    "rec_mean": 1.67,
+    "rec_std": 0.0,
+    "f1_mean": 3.28,
+    "f1_std": 0.0,
+    "cross_fact_merges_mean": 119.0
+  },
+  "0.8": {
+    "prec_mean": 100.0,
+    "prec_std": 0.0,
+    "rec_mean": 1.67,
+    "rec_std": 0.0,
+    "f1_mean": 3.28,
+    "f1_std": 0.0,
+    "cross_fact_merges_mean": 119.0
+  },
+  "0.85": {
+    "prec_mean": 100.0,
+    "prec_std": 0.0,
+    "rec_mean": 1.67,
+    "rec_std": 0.0,
+    "f1_mean": 3.28,
+    "f1_std": 0.0,
+    "cross_fact_merges_mean": 119.0
+  },
+  "0.9": {
+    "prec_mean": 100.0,
+    "prec_std": 0.0,
+    "rec_mean": 1.67,
+    "rec_std": 0.0,
+    "f1_mean": 3.28,
+    "f1_std": 0.0,
+    "cross_fact_merges_mean": 119.0
+  }
+}

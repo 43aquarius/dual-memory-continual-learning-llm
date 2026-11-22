@@ -1,0 +1,119 @@
+{
+  "python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]",
+  "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+  "torch": "2.11.0+cu130",
+  "cuda": "13.0",
+  "transformers": "5.20.2",
+  "datasets": "4.8.5",
+  "numpy": "2.1.3",
+  "gpu": "Tesla T4",
+  "config": {
+    "version": "4.0",
+    "seeds_15b_core": [
+      42,
+      101,
+      202
+    ],
+    "seed_aux": 42,
+    "models": {
+      "1.5B": {
+        "hf_id": "Qwen/Qwen2.5-1.5B",
+        "memory_lr": 0.014,
+        "lora_lr": 3e-05
+      },
+      "3B": {
+        "hf_id": "Qwen/Qwen2.5-3B",
+        "memory_lr": 0.016,
+        "lora_lr": 3e-05
+      }
+    },
+    "stream": {
+      "horizon_T": 2500,
+      "n_core": 80,
+      "n_early_core": 32,
+      "n_burst": 80,
+      "n_stale": 80,
+      "n_oneoff": 160,
+      "k_core": 5,
+      "k_burst": 5,
+      "k_stale": 5,
+      "k_oneoff": 1,
+      "core_gap_range": [
+        45,
+        105
+      ],
+      "burst_gap_range": [
+        1,
+        4
+      ],
+      "stale_gap_range": [
+        480,
+        560
+      ]
+    },
+    "eval": {
+      "nq_samples": 512,
+      "arc_samples": 256,
+      "arc_metric": "length_normalized_sequence_conditional_log_likelihood",
+      "qa_metric": "squad_multiset_token_f1_max_over_aliases"
+    },
+    "gates": {
+      "rsc": {
+        "tau_f": 12.0,
+        "tau_s": 450.0,
+        "eta": 0.22,
+        "theta_cons": 0.45
+      },
+      "hard_ref_count": {
+        "W_min": 15.0,
+        "min_hits": 4
+      },
+      "bandpass_hard": {
+        "W_min": 15.0,
+        "W_max": 300.0,
+        "min_hits": 4
+      },
+      "simple_count": {
+        "min_hits": 4
+      },
+      "random_gate": {
+        "target_writes": 80
+      }
+    },
+    "sparse_memory": {
+      "layer_fractions": [
+        0.5,
+        0.75
+      ],
+      "num_slots": 2048,
+      "top_k": 8,
+      "residual_scale": 0.25,
+      "tfidf_keep_ratio": 0.65,
+      "tfidf_bg_power": 1.15,
+      "strict_sparse_optimizer": true,
+      "weight_decay": 0.0
+    },
+    "sleep": {
+      "period_P": 50,
+      "replay_ratio": 0.3,
+      "mini_batch_size": 16,
+      "steps_per_batch": 18,
+      "final_sweep_steps": 12
+    },
+    "lora": {
+      "rank": 16,
+      "alpha": 32.0,
+      "target_modules": [
+        "q_proj",
+        "v_proj",
+        "down_proj"
+      ],
+      "replay_ratio": 0.3,
+      "weight_decay": 0.0
+    }
+  },
+  "unit_test_strict_sparse": {
+    "phase1_inactive_max_diff": 0.0,
+    "phase2_momentum_inactive_max_diff": 0.0
+  }
+}
