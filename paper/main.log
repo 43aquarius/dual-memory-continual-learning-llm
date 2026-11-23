@@ -601,13 +601,13 @@ Package rerunfilecheck Info: File `main.out' has not changed.
 (rerunfilecheck)             Checksum: 25251673667609457AD998BCD7AFFD9F;3343.
  ) 
 Here is how much of TeX's memory you used:
- 13544 strings out of 478051
- 210018 string characters out of 5840942
+ 13547 strings out of 478051
+ 210042 string characters out of 5840942
  1881330 words of memory out of 5000000
  33156 multiletter control sequences out of 15000+600000
- 557797 words of font info for 276 fonts, out of 8000000 for 9000
+ 557919 words of font info for 278 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
- 75i,18n,76p,2219b,594s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 75i,18n,76p,2228b,594s stack positions out of 10000i,1000n,20000p,200000b,200000s
 {/usr/share/texlive/texmf-dist/fonts/enc/dvips/base/8r.enc}</usr/share/texliv
 e/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb></usr/share/texlive/texm
 f-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></usr/share/texlive/texmf-dist
@@ -629,7 +629,7 @@ b></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmb8a.pfb></usr/share/t
 exlive/texmf-dist/fonts/type1/urw/times/utmbi8a.pfb></usr/share/texlive/texmf-d
 ist/fonts/type1/urw/times/utmr8a.pfb></usr/share/texlive/texmf-dist/fonts/type1
 /urw/times/utmri8a.pfb>
-Output written on main.pdf (7 pages, 350570 bytes).
+Output written on main.pdf (7 pages, 350586 bytes).
 PDF statistics:
  509 PDF objects out of 1000 (max. 8388607)
  254 compressed objects within 3 object streams
