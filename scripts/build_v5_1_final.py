@@ -109,7 +109,7 @@ plt.rcParams.update({
 })
 CORAL, TEAL, NAVY, GOLD, GRAY = "#E76F51", "#2A9D8F", "#264653", "#E9C46A", "#64748B"
 
-fig3, (ax3a, ax3b) = plt.subplots(1, 2, figsize=(9.6, 3.65), gridspec_kw={"wspace": 0.25})
+fig3, (ax3a, ax3b) = plt.subplots(1, 2, figsize=(10.0, 3.7), gridspec_kw={"wspace": 0.30})
 
 curve_specs = [
     ("curve_rsc_full",          "RSC + Per. + Sweep (Ours, BWT -1.0%)", CORAL, "-",  "o"),
@@ -129,7 +129,7 @@ for arm_k, lbl, col, ls, mk in curve_specs:
         ys = [p["early_f1"] for p in pts]
         ax3a.plot(xs, ys, color=col, linestyle=ls, marker=mk, markersize=4.8, linewidth=1.8, label=lbl)
 
-ax3a.set_title("(a) Early-Cohort Knowledge Retention Curve (t=500..2500)", pad=10)
+ax3a.set_title("(a) Early-Cohort Retention Curve (t=500..2500)", pad=10)
 ax3a.set_xlabel("Continual Interaction Stream Step t")
 ax3a.set_ylabel("Early-Cohort (0..31) SQuAD Token F1")
 ax3a.set_xticks([500, 1000, 1500, 2000, 2500])
@@ -138,11 +138,11 @@ ax3a.legend(loc="lower left", fontsize=6.3)
 
 # Panel (b): Replay 2x2 Decomposition (3 seeds) + End-to-End BGE Closed Loop
 rep_arms = [
-    ("No Replay\n(0%, 0s)",          grouped_29[("1.5B", "sleep_rsc_no_replay")], CORAL),
-    ("Periodic 30%\nOnly (3s)",      grouped_v51["sleep_rsc_periodic_only"],       "#F4A261"),
-    ("Final 12-Step\nSweep Only (3s)", grouped_v51["sleep_rsc_sweep_only"],        TEAL),
-    ("Full Replay\n(Per.+Sweep, 3s)", grouped_29[("1.5B", "sleep_rsc_gate")],      NAVY),
-    ("E2E BGE+RSC\n(No Oracle ID)",  grouped_v51["e2e_bge_rsc_full"],              "#8B5CF6"),
+    ("No Replay\n(0%, 3s)",    grouped_29[("1.5B", "sleep_rsc_no_replay")], CORAL),
+    ("Periodic\n30% Only",     grouped_v51["sleep_rsc_periodic_only"],       "#F4A261"),
+    ("Final Sweep\nOnly (12st)", grouped_v51["sleep_rsc_sweep_only"],        TEAL),
+    ("Full Replay\n(Per.+Swp)", grouped_29[("1.5B", "sleep_rsc_gate")],      NAVY),
+    ("E2E BGE\n(No Oracle)",   grouped_v51["e2e_bge_rsc_full"],              "#8B5CF6"),
 ]
 
 lbls_b = [x[0] for x in rep_arms]
@@ -160,8 +160,8 @@ for bar, v, sd in zip(bb1, cm_b, cs_b):
     ax3b.text(bar.get_x() + bar.get_width()/2, v + sd + 0.02, f"{v:.2f}", ha="center", va="bottom", fontsize=7.0, fontweight="bold")
 ax3b.set_title("(b) Replay 2x2 Decomposition & Oracle-Free E2E", pad=10)
 ax3b.set_xticks(xb); ax3b.set_xticklabels(lbls_b, fontsize=7.3)
-ax3b.set_ylabel("Official SQuAD Multiset Token F1"); ax3b.set_ylim(0.0, 1.15)
-ax3b.legend(loc="upper left", fontsize=6.9)
+ax3b.set_ylabel("Official SQuAD Multiset Token F1"); ax3b.set_ylim(0.0, 1.18)
+ax3b.legend(loc="upper right", fontsize=6.8)
 
 (ROOT / "paper" / "figures").mkdir(parents=True, exist_ok=True)
 fig3.savefig(ROOT / "paper" / "figures" / "fig3_v5_1_retention_and_replay.pdf")
