@@ -164,7 +164,7 @@ ax2a.set_ylabel("Official SQuAD Multiset Token F1"); ax2a.set_ylim(0.0, 1.15)
 ax2a.legend(loc="upper right", fontsize=6.9)
 
 arms_3b = ["sleep_rsc_gate", "sleep_bandpass_hard", "sleep_hard_ref_count"]
-lbls_3b = ["Smooth RSC + Replay\n(Ours, 3 seeds)", "Band-Pass Hard [15,300]\n(3 seeds)", "Hard Refractory W=15\n(3 seeds)"]
+lbls_3b = ["Smooth RSC\n(Ours, 3 seeds)", "Band-Pass Hard\n[15, 300] (3 seeds)", "Hard Refractory\nW=15 (3 seeds)"]
 cols_3b = [CORAL, TEAL, NAVY]
 c_m3, c_s3, e_m3, e_s3 = [], [], [], []
 for a in arms_3b:
