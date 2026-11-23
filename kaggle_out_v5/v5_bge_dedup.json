@@ -1,0 +1,42 @@
+{
+  "encoder": "BAAI/bge-small-en-v1.5",
+  "commit_hash": "unknown",
+  "results_by_threshold": {
+    "0.75": {
+      "b3_prec_mean": 98.05,
+      "b3_rec_mean": 100.0,
+      "b3_f1_mean": 99.02,
+      "pure_gate_prec_mean": 96.11,
+      "pure_gate_rec_mean": 96.11,
+      "pure_gate_f1_mean": 96.11,
+      "cross_fact_merges_mean": 2.3
+    },
+    "0.8": {
+      "b3_prec_mean": 98.33,
+      "b3_rec_mean": 100.0,
+      "b3_f1_mean": 99.16,
+      "pure_gate_prec_mean": 96.67,
+      "pure_gate_rec_mean": 96.67,
+      "pure_gate_f1_mean": 96.67,
+      "cross_fact_merges_mean": 2.0
+    },
+    "0.85": {
+      "b3_prec_mean": 99.17,
+      "b3_rec_mean": 100.0,
+      "b3_f1_mean": 99.58,
+      "pure_gate_prec_mean": 98.33,
+      "pure_gate_rec_mean": 98.33,
+      "pure_gate_f1_mean": 98.33,
+      "cross_fact_merges_mean": 1.0
+    },
+    "0.9": {
+      "b3_prec_mean": 100.0,
+      "b3_rec_mean": 100.0,
+      "b3_f1_mean": 100.0,
+      "pure_gate_prec_mean": 100.0,
+      "pure_gate_rec_mean": 100.0,
+      "pure_gate_f1_mean": 100.0,
+      "cross_fact_merges_mean": 0.0
+    }
+  }
+}

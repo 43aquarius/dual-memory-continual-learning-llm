@@ -1,0 +1,106 @@
+{
+  "1.5B_rsc_vs_hard_ref": {
+    "diffs": [
+      0.1216,
+      0.1273,
+      0.1899
+    ],
+    "mean_diff": 0.1463,
+    "t_stat": 6.69,
+    "p_val": 0.0217,
+    "ci_lo": 0.0521,
+    "ci_hi": 0.2404,
+    "dz": 3.86
+  },
+  "1.5B_rsc_vs_bandpass": {
+    "diffs": [
+      0.0193,
+      -0.0247,
+      0.0275
+    ],
+    "mean_diff": 0.0074,
+    "t_stat": 0.45,
+    "p_val": 0.694,
+    "ci_lo": -0.0624,
+    "ci_hi": 0.0771,
+    "dz": 0.26
+  },
+  "1.5B_rsc_vs_norep": {
+    "diffs": [
+      0.4217,
+      0.2975,
+      0.5256
+    ],
+    "mean_diff": 0.4149,
+    "t_stat": 6.29,
+    "p_val": 0.0243,
+    "ci_lo": 0.1312,
+    "ci_hi": 0.6986,
+    "dz": 3.63
+  },
+  "1.5B_rsc_vs_random_rep": {
+    "diffs": [
+      0.6894,
+      0.6524,
+      0.6517
+    ],
+    "mean_diff": 0.6645,
+    "t_stat": 53.37,
+    "p_val": 0.0004,
+    "ci_lo": 0.6109,
+    "ci_hi": 0.7181,
+    "dz": 30.81
+  },
+  "1.5B_2x2_interaction": {
+    "per_seed_interaction": [
+      0.4115,
+      0.3277,
+      0.4077
+    ],
+    "mean_interaction": 0.3823,
+    "t_stat_df2": 13.99,
+    "p_val_exact_df2": 0.0051,
+    "ci_lo": 0.2647,
+    "ci_hi": 0.4999,
+    "dz": 8.08
+  },
+  "3B_rsc_vs_hard_ref_core": {
+    "diffs": [
+      0.0397,
+      0.0058,
+      0.0168
+    ],
+    "mean_diff": 0.0208,
+    "t_stat": 2.08,
+    "p_val": 0.1731,
+    "ci_lo": -0.0222,
+    "ci_hi": 0.0637,
+    "dz": 1.2
+  },
+  "3B_rsc_vs_hard_ref_nq": {
+    "diffs": [
+      0.0251,
+      0.0287,
+      0.0306
+    ],
+    "mean_diff": 0.0281,
+    "t_stat": 17.44,
+    "p_val": 0.0033,
+    "ci_lo": 0.0212,
+    "ci_hi": 0.0351,
+    "dz": 10.07
+  },
+  "3B_rsc_vs_bandpass_core": {
+    "diffs": [
+      0.0091,
+      -0.0025,
+      -0.0042
+    ],
+    "mean_diff": 0.0008,
+    "t_stat": 0.19,
+    "p_val": 0.8659,
+    "ci_lo": -0.0172,
+    "ci_hi": 0.0188,
+    "dz": 0.11
+  }
+}
