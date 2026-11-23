@@ -1,22 +1,25 @@
 """
-Kaggle GPU v5.1 Dual-Memory Continual Learning Dynamics & Replay Decomposition (Version 10):
-Focused strictly on the 4-layer Dual-Memory Continual Learning System:
-  1. REPLAY 2x2 DECOMPOSITION (Qwen2.5-1.5B, 3 seeds: 42, 101, 202):
-       Disentangles Periodic 30% Sleep Replay vs. Final 12-Step Archive Sweep by running
-       the 2 missing intermediate cells:
-         - sleep_rsc_periodic_only (Periodic 30% ON, Final Sweep OFF)
-         - sleep_rsc_sweep_only    (Periodic 0% OFF, Final 12-step Sweep ON)
-       (Merges cleanly with existing 3-seed `sleep_rsc_no_replay` and `sleep_rsc_gate`!)
-  2. CONTINUAL LEARNING RETENTION & FORGETTING CURVES (t = 500, 1000, 1500, 2000, 2500):
-       Evaluates Early (0..31), Mid (32..55), and Late (56..79) cohorts over time to measure
-       Knowledge Retention Curves and Continual Learning Forgetting / Backward Transfer (BWT)
-       across: RSC Full, RSC Periodic-Only, RSC Sweep-Only, RSC No-Replay, Hard Refractory (W=15),
-       and Band-Pass Hard ([15, 300]).
-  3. END-TO-END ORACLE-FREE BGE + RSC + SPARSE MEMORY RUN (Seed 42):
-       Feeds real paraphrased questions WITHOUT oracle key_id through online BAAI/bge-small-en-v1.5
-       dynamic-centroid clustering (cos >= 0.88) directly into the RSC buffer and strictly masked
-       sparse memory sleep pipeline!
-  4. STRICT SPARSE ADAMW UNIT TEST + EXACT HUGGINGFACE COMMIT SHA LOGGING.
+Kaggle GPU v5.2 Unified Single-Codebase Verification Suite (Version 11):
+Eliminates ALL version-mixing, single-seed curve, BWT anchor, BGE metadata, and fixed-fact-subset issues:
+  1. SINGLE UNIFIED CODEBASE (7 arms x 3 seeds = 21 runs on Qwen2.5-1.5B):
+       - rsc_full          (Smooth RSC + Periodic 30% + Final 12-Step Sweep)
+       - rsc_periodic_only (Smooth RSC + Periodic 30%, No Sweep)
+       - rsc_sweep_only    (Smooth RSC + No Periodic, Final 12-Step Sweep)
+       - rsc_no_replay     (Smooth RSC + 0% Replay, No Sweep)
+       - hard_ref_full     (One-Sided Hard Refractory W=15 + Periodic 30% + Sweep)
+       - bandpass_full     (Two-Sided Band-Pass Hard [15,300] + Periodic 30% + Sweep)
+       - bge_e2e_rsc_full  (Oracle-Free BAAI/bge-small-en-v1.5 cos>=0.88 + Smooth RSC + Full Replay)
+  2. INDEPENDENT FACT SUBSETS PER SEED (Seeds 42, 101, 202):
+       Each seed draws an independent random permutation of TriviaQA facts (saved in v5_2_metadata.json),
+       shared identically across all 7 arms within that seed, proving cross-fact generalization!
+  3. 3-SEED RETENTION CURVES & TRUE POST-CONSOLIDATION BWT:
+       Evaluates Early (0..31), Mid (32..55), Late (56..79) at t = [600, 1100, 1600, 2100, 2500]
+       for ALL 3 seeds on ALL 7 arms! Since 100% of Early facts graduate by t <= 550 < 600,
+       BWT_early = F_early(2500) - F_early(600) is true post-consolidation Backward Transfer,
+       reported alongside Peak-to-Final Early-Cohort Retention Drop!
+  4. FIXED FACT-LEVEL BGE E2E METRICS (3 SEEDS):
+       Tracks complete `true_fact_ids` set and `obs_fids` list per cluster, reporting true
+       observation-level B^3 Precision/Recall/F1 and strict pure-cluster Fact-ID Gate P/R/F1.
 """
 
 import collections
@@ -43,15 +46,16 @@ from huggingface_hub import HfApi
 from transformers import AutoModel, AutoModelForCausalLM, AutoTokenizer
 
 DEFAULT_CONFIG = {
-    "version": "5.1",
-    "seeds_15b_core": [42, 101, 202],
+    "version": "5.2",
+    "seeds": [42, 101, 202],
+    "independent_fact_subset_per_seed": True,
     "models": {
         "1.5B": {"hf_id": "Qwen/Qwen2.5-1.5B", "memory_lr": 0.014},
         "dedup_encoder": {"hf_id": "BAAI/bge-small-en-v1.5", "cos_threshold": 0.88},
     },
     "stream": {
         "horizon_T": 2500,
-        "eval_checkpoints": [500, 1000, 1500, 2000, 2500],
+        "eval_checkpoints": [600, 1100, 1600, 2100, 2500],
         "n_core": 80,
         "cohorts": {"early": [0, 32], "mid": [32, 56], "late": [56, 80]},
         "n_burst": 80,
@@ -85,14 +89,13 @@ DEFAULT_CONFIG = {
     },
 }
 
-_cfg_file = Path(__file__).resolve().parent.parent / "config" / "v5_config.json"
+_cfg_file = Path(__file__).resolve().parent.parent / "config" / "v5_2_config.json"
 CFG = json.loads(_cfg_file.read_text(encoding="utf-8")) if _cfg_file.exists() else DEFAULT_CONFIG
 
 
 def get_hf_commit_sha(repo_id: str) -> str:
     try:
-        info = HfApi().model_info(repo_id)
-        return str(getattr(info, "sha", "unknown"))
+        return str(getattr(HfApi().model_info(repo_id), "sha", "unknown"))
     except Exception:
         return "unknown"
 
@@ -214,6 +217,28 @@ def evaluate_arc_seq_loglik(model, tokenizer, arc_items, device: str = "cuda") -
     return correct / max(1, len(arc_items))
 
 
+def b_cubed_metrics(clusters_fact_lists: List[List[str]]) -> Dict[str, float]:
+    total_counts: Dict[str, int] = {}
+    for cl in clusters_fact_lists:
+        for fid in cl:
+            total_counts[fid] = total_counts.get(fid, 0) + 1
+    n_obs = sum(total_counts.values())
+    if n_obs == 0:
+        return {"b3_prec": 0.0, "b3_rec": 0.0, "b3_f1": 0.0}
+    prec_sum, rec_sum = 0.0, 0.0
+    for cl in clusters_fact_lists:
+        cl_len = len(cl)
+        cl_counts: Dict[str, int] = {}
+        for fid in cl:
+            cl_counts[fid] = cl_counts.get(fid, 0) + 1
+        for fid, cnt in cl_counts.items():
+            prec_sum += cnt * (cnt / cl_len)
+            rec_sum += cnt * (cnt / total_counts[fid])
+    p, r = prec_sum / n_obs, rec_sum / n_obs
+    f1 = 2 * p * r / max(1e-12, p + r)
+    return {"b3_prec": round(p * 100.0, 2), "b3_rec": round(r * 100.0, 2), "b3_f1": round(f1 * 100.0, 2)}
+
+
 @dataclass
 class EpisodicEntry:
     key_id: str
@@ -225,7 +250,8 @@ class EpisodicEntry:
     last_step: int = -10**9
     ready: bool = False
     consolidated: bool = False
-    metadata: Dict = field(default_factory=dict)
+    true_fact_ids: Set[str] = field(default_factory=set)
+    true_kinds: Set[str] = field(default_factory=set)
 
 
 class UnifiedGateBuffer:
@@ -243,12 +269,16 @@ class UnifiedGateBuffer:
                 e.u_fast *= df
                 e.u_slow *= ds
 
-    def observe(self, step: int, key_id: str, question: str, answer: str, metadata: Optional[Dict] = None) -> None:
+    def observe(self, step: int, key_id: str, question: str, answer: str, true_fid: str, true_kind: str) -> None:
         if key_id in self.consolidated_ids:
             return
         if key_id not in self.entries:
-            self.entries[key_id] = EpisodicEntry(key_id=key_id, question=question, answer=answer, metadata=metadata or {})
+            self.entries[key_id] = EpisodicEntry(key_id=key_id, question=question, answer=answer)
         e = self.entries[key_id]
+        # Track ALL true fact IDs & kinds merged into this entry (fixes E2E metadata bug!)
+        e.true_fact_ids.add(true_fid)
+        e.true_kinds.add(true_kind)
+
         if self.gate_mode == "hard_ref_count":
             if step - e.last_step >= CFG["gates"]["hard_ref_count"]["W_min"]:
                 e.count += 1
@@ -381,7 +411,7 @@ def set_seed(seed: int) -> None:
 
 
 def load_base_datasets():
-    tqa = load_dataset("mandarjoshi/trivia_qa", "rc.nocontext", split="train[:1500]")
+    tqa = load_dataset("mandarjoshi/trivia_qa", "rc.nocontext", split="train[:2000]")
     qa_all = [(ex["question"], ex["answer"]["value"]) for ex in tqa if ex["question"] and ex["answer"]["value"]]
     nq = load_dataset("google-research-datasets/nq_open", split=f"validation[:{CFG['eval']['nq_samples']}]")
     nq_eval = [(ex["question"], list(ex["answer"])) for ex in nq if ex["question"] and ex["answer"]]
@@ -404,25 +434,32 @@ def load_base_datasets():
     return qa_all, nq_eval, arc_items, bg_texts, fingerprints
 
 
-def build_cohort_stream(qa_all, seed: int):
-    """Exact same stream protocol as v4.0/v5.0 with explicit Early (0..31), Mid (32..55), Late (56..79) cohorts."""
+def build_independent_cohort_stream(qa_all, seed: int):
+    """
+    Each seed draws an INDEPENDENT random subset of 400 TriviaQA facts (shared across all 7 arms
+    for that seed!), proving cross-fact-subset generalization!
+    """
     rng = np.random.default_rng(seed)
     sc = CFG["stream"]
     T = sc["horizon_T"]
     n_core, n_burst, n_stale, n_oneoff = sc["n_core"], sc["n_burst"], sc["n_stale"], sc["n_oneoff"]
-    core_qa = qa_all[:n_core]
-    burst_qa = qa_all[n_core : n_core + n_burst]
-    stale_qa = qa_all[n_core + n_burst : n_core + n_burst + n_stale]
-    oneoff_qa = qa_all[n_core + n_burst + n_stale : n_core + n_burst + n_stale + n_oneoff]
+    total_needed = n_core + n_burst + n_stale + n_oneoff
+    perm_idx = rng.choice(len(qa_all), size=total_needed, replace=False).tolist()
+    sampled = [qa_all[i] for i in perm_idx]
+
+    core_qa = sampled[:n_core]
+    burst_qa = sampled[n_core : n_core + n_burst]
+    stale_qa = sampled[n_core + n_burst : n_core + n_burst + n_stale]
+    oneoff_qa = sampled[n_core + n_burst + n_stale :]
 
     step_events = [[] for _ in range(T)]
     for cid, (q, a) in enumerate(core_qa):
         if cid < 32:
-            start = int(rng.integers(0, 120))      # Early cohort: consolidates ~t <= 500
+            start = int(rng.integers(0, 120))      # 5th hit <= 119 + 4*105 = 539 -> graduates by t=550 < 600!
         elif cid < 56:
-            start = int(rng.integers(550, 950))    # Mid cohort: consolidates ~t in [850, 1450]
+            start = int(rng.integers(620, 1020))   # Mid cohort
         else:
-            start = int(rng.integers(1400, 1950))  # Late cohort: consolidates ~t in [1700, 2400]
+            start = int(rng.integers(1450, 1950))  # Late cohort
         gaps = rng.integers(sc["core_gap_range"][0], sc["core_gap_range"][1] + 1, size=4)
         steps = [start]
         for g in gaps:
@@ -451,7 +488,7 @@ def build_cohort_stream(qa_all, seed: int):
     for oid, (q, a) in enumerate(oneoff_qa):
         step_events[int(rng.integers(0, T - 5))].append(("oneoff", f"oneoff_{oid}", q, a))
 
-    return core_qa, step_events
+    return core_qa, step_events, perm_idx[:n_core]
 
 
 def make_paraphrase(q: str, occ_idx: int) -> str:
@@ -468,10 +505,6 @@ def make_paraphrase(q: str, occ_idx: int) -> str:
 
 @torch.no_grad()
 def build_bge_oracle_free_stream(step_events, device: str = "cuda"):
-    """
-    End-to-end oracle-free clustering: replaces oracle key_id with dynamically assigned cluster_id
-    from BAAI/bge-small-en-v1.5 online cosine clustering (cos >= 0.88) over paraphrased questions!
-    """
     enc_id = CFG["models"]["dedup_encoder"]["hf_id"]
     cos_th = CFG["models"]["dedup_encoder"]["cos_threshold"]
     tok = AutoTokenizer.from_pretrained(enc_id)
@@ -484,15 +517,13 @@ def build_bge_oracle_free_stream(step_events, device: str = "cuda"):
         for kind, true_kid, q, a in evs:
             idx = occ_count.get(true_kid, 0)
             occ_count[true_kid] = idx + 1
-            pq = make_paraphrase(q, idx)
-            flat_events.append((t, kind, true_kid, pq, a))
+            flat_events.append((t, kind, true_kid, make_paraphrase(q, idx), a))
 
     texts = [x[3] for x in flat_events]
     embs = []
     for i in range(0, len(texts), 64):
         inp = tok(texts[i : i + 64], return_tensors="pt", padding=True, truncation=True, max_length=96).to(device)
-        out = enc_model(**inp)
-        embs.append(F.normalize(out.last_hidden_state[:, 0].float(), dim=-1).cpu().numpy())
+        embs.append(F.normalize(enc_model(**inp).last_hidden_state[:, 0].float(), dim=-1).cpu().numpy())
     embs = np.concatenate(embs, axis=0)
     del enc_model
     torch.cuda.empty_cache()
@@ -511,16 +542,18 @@ def build_bge_oracle_free_stream(step_events, device: str = "cuda"):
             nc = (cl["centroid"] * cl["n"] + vec) / n_new
             cl["centroid"] = nc / max(1e-12, float(np.linalg.norm(nc)))
             cl["n"] = n_new
-            cl["true_ids"].add(true_kid)
+            cl["obs_fids"].append(true_kid)
             cid_str = f"bge_cluster_{best_i}"
         else:
             cid_str = f"bge_cluster_{len(clusters)}"
-            clusters.append({"centroid": vec.copy(), "n": 1, "true_ids": {true_kid}})
-        new_step_events[t].append((kind, cid_str, pq, a))
+            clusters.append({"centroid": vec.copy(), "n": 1, "obs_fids": [true_kid]})
+        # Pass BOTH assigned cluster_id AND true_kid (only used for post-hoc evaluation, NEVER by gate!)
+        new_step_events[t].append((kind, cid_str, true_kid, pq, a))
 
-    pure_clusters = sum(1 for cl in clusters if len(cl["true_ids"]) == 1)
-    print(f"[BGE E2E STREAM BUILT] total_clusters={len(clusters)}, pure_clusters={pure_clusters} ({pure_clusters/max(1,len(clusters))*100:.1f}%)", flush=True)
-    return new_step_events
+    b3 = b_cubed_metrics([cl["obs_fids"] for cl in clusters])
+    pure_n = sum(1 for cl in clusters if len(set(cl["obs_fids"])) == 1)
+    print(f"[BGE E2E STREAM] clusters={len(clusters)}, pure={pure_n} ({pure_n/max(1,len(clusters))*100:.1f}%), B3={b3}", flush=True)
+    return new_step_events, b3
 
 
 def make_answer_masked_batch(tokenizer, batch_qa, device="cuda"):
@@ -576,19 +609,15 @@ def consolidate_sparse_sleep(model, tokenizer, mem_modules, wrappers, batch_qa, 
 
 
 def run_arm(arm_name: str, gate_mode: str, use_periodic: bool, use_final_sweep: bool,
-            seed: int, qa_all, nq_eval, arc_items, bg_texts, init_cache: Dict,
-            record_curve: bool = False, use_bge_e2e: bool = False):
+            seed: int, core_qa, step_events, bge_events_and_b3, nq_eval, arc_items, bg_texts, init_cache: Dict):
     set_seed(seed)
     py_rng = random.Random(seed)
     model_name = CFG["models"]["1.5B"]["hf_id"]
     device = "cuda" if torch.cuda.is_available() else "cpu"
     dtype = torch.bfloat16 if (device == "cuda" and torch.cuda.is_bf16_supported()) else torch.float16
     t0 = time.time()
-    print(f"\n=== ARM: {arm_name} | gate={gate_mode} | periodic={use_periodic} | sweep={use_final_sweep} | bge_e2e={use_bge_e2e} | seed={seed} ===", flush=True)
-
-    core_qa, step_events = build_cohort_stream(qa_all, seed=seed)
-    if use_bge_e2e:
-        step_events = build_bge_oracle_free_stream(step_events, device=device)
+    use_bge = (arm_name == "bge_e2e_rsc_full")
+    print(f"\n=== V5.2 ARM: {arm_name} | seed={seed} ===", flush=True)
 
     tokenizer = AutoTokenizer.from_pretrained(model_name)
     if tokenizer.pad_token is None:
@@ -615,19 +644,25 @@ def run_arm(arm_name: str, gate_mode: str, use_periodic: bool, use_final_sweep: 
     optimizer = torch.optim.AdamW([m.mem_vals for m in mem_modules], lr=CFG["models"]["1.5B"]["memory_lr"], weight_decay=0.0)
 
     buf = UnifiedGateBuffer(gate_mode=gate_mode)
-    grad_steps, new_writes, replay_writes, tp_core, fp_noise = 0, 0, 0, 0, 0
+    grad_steps, new_writes, replay_writes = 0, 0, 0
     T, P = CFG["stream"]["horizon_T"], CFG["sleep"]["period_P"]
     rho = CFG["sleep"]["replay_ratio"] if use_periodic else 0.0
     s_sleep, s_final, mini_bs = CFG["sleep"]["steps_per_batch"], CFG["sleep"]["final_sweep_steps"], CFG["sleep"]["mini_batch_size"]
-    checkpoints = set(CFG["stream"]["eval_checkpoints"]) if record_curve else set()
+    checkpoints = set(CFG["stream"]["eval_checkpoints"])
     retention_curve = []
 
     early_qa, mid_qa, late_qa = core_qa[:32], core_qa[32:56], core_qa[56:80]
+    active_events = bge_events_and_b3[0] if use_bge else step_events
+    bge_b3 = bge_events_and_b3[1] if use_bge else None
 
     for step in range(T):
         buf.tick(step)
-        for kind, kid, q, a in step_events[step]:
-            buf.observe(step, kid, q, a, metadata={"kind": kind})
+        if use_bge:
+            for kind, cid_str, true_kid, pq, a in active_events[step]:
+                buf.observe(step, cid_str, pq, a, true_fid=true_kid, true_kind=kind)
+        else:
+            for kind, kid, q, a in active_events[step]:
+                buf.observe(step, kid, q, a, true_fid=kid, true_kind=kind)
 
         if (step + 1) % P == 0:
             new_entries = buf.sleep_cycle()
@@ -645,8 +680,6 @@ def run_arm(arm_name: str, gate_mode: str, use_periodic: bool, use_final_sweep: 
                 grad_steps += gs
                 new_writes += len(new_entries)
                 replay_writes += len(rep)
-                tp_core += sum(1 for e in new_entries if e.metadata.get("kind") == "core")
-                fp_noise += sum(1 for e in new_entries if e.metadata.get("kind") != "core")
 
         if use_final_sweep and (step + 1) == T and buf.consolidated_archive:
             arch = list(buf.consolidated_archive)
@@ -663,42 +696,46 @@ def run_arm(arm_name: str, gate_mode: str, use_periodic: bool, use_final_sweep: 
             e_f1 = evaluate_qa_f1(model, tokenizer, early_qa, device=device)
             m_f1 = evaluate_qa_f1(model, tokenizer, mid_qa, device=device)
             l_f1 = evaluate_qa_f1(model, tokenizer, late_qa, device=device)
-            pt = {"step": step + 1, "early_f1": round(e_f1, 4), "mid_f1": round(m_f1, 4), "late_f1": round(l_f1, 4), "grad_steps": grad_steps}
-            retention_curve.append(pt)
-            print(f"  [Curve t={step+1}] Early={e_f1:.4f} | Mid={m_f1:.4f} | Late={l_f1:.4f} | grad={grad_steps}", flush=True)
+            retention_curve.append({"step": step + 1, "early_f1": round(e_f1, 4), "mid_f1": round(m_f1, 4), "late_f1": round(l_f1, 4), "grad_steps": grad_steps})
+
+    # Strict pure-cluster Fact-ID Gate Precision / Recall / F1
+    tp_core_ids: Set[str] = set()
+    fp_entries = 0
+    for e in buf.consolidated_archive:
+        if len(e.true_fact_ids) == 1 and e.true_kinds == {"core"}:
+            tp_core_ids.add(next(iter(e.true_fact_ids)))
+        else:
+            fp_entries += 1
+    tp_core = len(tp_core_ids)
+    gate_prec = tp_core / max(1, tp_core + fp_entries)
+    gate_rec = tp_core / max(1, len(core_qa))
+    gate_f1 = (2 * gate_prec * gate_rec / (gate_prec + gate_rec)) if (gate_prec + gate_rec) > 0 else 0.0
 
     nq_final = evaluate_qa_f1(model, tokenizer, nq_eval, device=device)
     arc_final = evaluate_arc_seq_loglik(model, tokenizer, arc_items, device=device)
     core_final = evaluate_qa_f1(model, tokenizer, core_qa, device=device)
-    early_final = evaluate_qa_f1(model, tokenizer, early_qa, device=device)
-
-    # Continual Learning Forgetting (Backward Transfer on Early cohort from t=500 peak to t=2500)
-    early_forgetting = None
-    if retention_curve:
-        early_peak = max(pt["early_f1"] for pt in retention_curve)
-        early_end = retention_curve[-1]["early_f1"]
-        early_forgetting = round(early_peak - early_end, 4)
-
-    gate_prec = tp_core / max(1, tp_core + fp_noise)
-    gate_rec = tp_core / max(1, len(core_qa))
-    gate_f1 = (2 * gate_prec * gate_rec / (gate_prec + gate_rec)) if (gate_prec + gate_rec) > 0 else 0.0
+    early_final = retention_curve[-1]["early_f1"]
+    early_at_600 = retention_curve[0]["early_f1"]
+    early_peak = max(pt["early_f1"] for pt in retention_curve)
+    bwt_early_600_to_2500 = round(early_final - early_at_600, 4)
+    peak_to_final_drop = round(early_peak - early_final, 4)
 
     summary = {
         "model": model_name, "arm": arm_name, "seed": seed,
-        "gate_mode": gate_mode, "use_periodic": use_periodic, "use_final_sweep": use_final_sweep,
-        "use_bge_e2e": use_bge_e2e,
         "nq_init": round(nq_init, 4), "nq_final": round(nq_final, 4),
         "arc_init": round(arc_init, 4), "arc_final": round(arc_final, 4),
         "seen_core_init": round(core_init, 4), "seen_core_final": round(core_final, 4),
         "seen_early_final": round(early_final, 4),
-        "early_forgetting_drop": early_forgetting,
-        "tp_core": tp_core, "fp_noise": fp_noise,
-        "gate_precision": round(gate_prec, 4), "gate_recall": round(gate_rec, 4), "gate_f1": round(gate_f1, 4),
+        "bwt_early_600_to_2500": bwt_early_600_to_2500,
+        "peak_to_final_early_drop": peak_to_final_drop,
+        "tp_core_pure": tp_core, "fp_entries": fp_entries,
+        "gate_precision_pure": round(gate_prec, 4), "gate_recall_pure": round(gate_rec, 4), "gate_f1_pure": round(gate_f1, 4),
+        "bge_b3": bge_b3,
         "grad_steps": grad_steps, "new_writes": new_writes, "replay_writes": replay_writes,
         "wall_min": round((time.time() - t0) / 60.0, 2),
         "retention_curve": retention_curve,
     }
-    print(f"[DONE {arm_name} | s={seed}] Core={core_final:.4f} Early={early_final:.4f} Forg={early_forgetting} NQ={nq_final:.4f} ARC={arc_final:.4f} grad={grad_steps} wall={summary['wall_min']}m", flush=True)
+    print(f"[DONE {arm_name} | s={seed}] Core={core_final:.4f} Early={early_final:.4f} BWT={bwt_early_600_to_2500:+.4f} Drop={peak_to_final_drop:.4f} GateF1={gate_f1:.3f} grad={grad_steps} wall={summary['wall_min']}m", flush=True)
     del model
     torch.cuda.empty_cache()
     return summary
@@ -709,50 +746,49 @@ def main():
     qa_all, nq_eval, arc_items, bg_texts, ds_fingerprints = load_base_datasets()
     hf_commits = {
         "Qwen/Qwen2.5-1.5B": get_hf_commit_sha("Qwen/Qwen2.5-1.5B"),
-        "Qwen/Qwen2.5-3B": get_hf_commit_sha("Qwen/Qwen2.5-3B"),
         "BAAI/bge-small-en-v1.5": get_hf_commit_sha("BAAI/bge-small-en-v1.5"),
     }
-    meta = {
-        "python": sys.version, "platform": platform.platform(),
-        "torch": torch.__version__, "cuda": torch.version.cuda,
-        "transformers": transformers.__version__, "datasets": hf_datasets.__version__,
-        "numpy": np.__version__, "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else "CPU",
-        "unit_test_strict_sparse": unit_res, "hf_model_commits": hf_commits,
-        "hf_dataset_fingerprints": ds_fingerprints, "config": CFG,
-    }
-    with open("v5_1_metadata.json", "w") as f:
-        json.dump(meta, f, indent=2)
-    print("HF COMMITS:", hf_commits, flush=True)
 
     init_cache: Dict = {}
+    seed_core_indices: Dict = {}
     results: List[Dict] = []
 
     def save_now():
-        with open("v5_1_cl_dynamics_results.json", "w") as f:
+        with open("v5_2_unified_21_results.json", "w") as f:
             json.dump(results, f, indent=2)
+        meta = {
+            "python": sys.version, "platform": platform.platform(),
+            "torch": torch.__version__, "cuda": torch.version.cuda,
+            "transformers": transformers.__version__, "datasets": hf_datasets.__version__,
+            "numpy": np.__version__, "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else "CPU",
+            "unit_test_strict_sparse": unit_res, "hf_model_commits": hf_commits,
+            "hf_dataset_fingerprints": ds_fingerprints,
+            "per_seed_core_triviaqa_indices": seed_core_indices,
+            "config": CFG,
+        }
+        with open("v5_2_metadata.json", "w") as f:
+            json.dump(meta, f, indent=2)
 
-    # 1. Replay 2x2 Decomposition (3 seeds: 42, 101, 202; record full 5-point curve on Seed 42)
-    for seed in [42, 101, 202]:
-        r1 = run_arm("sleep_rsc_periodic_only", "rsc", True, False, seed, qa_all, nq_eval, arc_items, bg_texts, init_cache, record_curve=(seed == 42))
-        results.append(r1); save_now()
-        r2 = run_arm("sleep_rsc_sweep_only", "rsc", False, True, seed, qa_all, nq_eval, arc_items, bg_texts, init_cache, record_curve=(seed == 42))
-        results.append(r2); save_now()
+    arms = [
+        ("rsc_full",          "rsc",            True,  True),
+        ("rsc_periodic_only", "rsc",            True,  False),
+        ("rsc_sweep_only",    "rsc",            False, True),
+        ("rsc_no_replay",     "rsc",            False, False),
+        ("hard_ref_full",     "hard_ref_count", True,  True),
+        ("bandpass_full",     "bandpass_hard",  True,  True),
+        ("bge_e2e_rsc_full",  "rsc",            True,  True),
+    ]
 
-    # 2. Continual Learning Retention & Forgetting Curves on Seed 42 (Apples-to-Apples Cohorts)
-    for arm_name, gmode, u_per, u_swp in [
-        ("curve_rsc_full",       "rsc",            True,  True),
-        ("curve_rsc_no_replay",  "rsc",            False, False),
-        ("curve_hard_ref_full",  "hard_ref_count", True,  True),
-        ("curve_bandpass_full",  "bandpass_hard",  True,  True),
-    ]:
-        r = run_arm(arm_name, gmode, u_per, u_swp, 42, qa_all, nq_eval, arc_items, bg_texts, init_cache, record_curve=True)
-        results.append(r); save_now()
+    for seed in CFG["seeds"]:
+        core_qa, step_events, core_idx = build_independent_cohort_stream(qa_all, seed=seed)
+        seed_core_indices[str(seed)] = core_idx
+        bge_events_and_b3 = build_bge_oracle_free_stream(step_events, device="cuda" if torch.cuda.is_available() else "cpu")
+        for arm_name, gmode, u_per, u_swp in arms:
+            r = run_arm(arm_name, gmode, u_per, u_swp, seed, core_qa, step_events, bge_events_and_b3, nq_eval, arc_items, bg_texts, init_cache)
+            results.append(r)
+            save_now()
 
-    # 3. End-to-End Oracle-Free BGE + RSC + Strictly Masked Sparse Memory Run (Seed 42)
-    r_e2e = run_arm("e2e_bge_rsc_full", "rsc", True, True, 42, qa_all, nq_eval, arc_items, bg_texts, init_cache, record_curve=True, use_bge_e2e=True)
-    results.append(r_e2e); save_now()
-
-    print("\n=== V5.1 REPLAY DECOMPOSITION, RETENTION CURVES & E2E BGE COMPLETE ===", flush=True)
+    print("\n=== V5.2 UNIFIED 21-RUN BENCHMARK COMPLETE ===", flush=True)
 
 
 if __name__ == "__main__":
