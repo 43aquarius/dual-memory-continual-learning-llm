@@ -108,13 +108,13 @@ ax3a.legend(loc="lower left", fontsize=6.0)
 
 # Panel (b): Cross-Family SmolLM2-1.7B (Llama) + Qwen-1.5B Unified 2x2 Comparison
 labels_b = [
-    "Qwen 1.5B\nRand.+Full",
-    "Qwen 1.5B\nRSC NoRep\n(690 st)",
-    "Qwen 1.5B\nRSC Per.\n(690 st)",
-    "Qwen 1.5B\nRSC Full\n(750 st)",
-    "SmolLM2\nRand.+Full\n(906 st)",
-    "SmolLM2\nNoRep Match\n(870 st)",
-    "SmolLM2\nRSC Full\n(870 st)",
+    "Rand.\n+Full",
+    "NoRep\n(690st)",
+    "Per.30%\n(690st)",
+    "RSC Full\n(750st)",
+    "Rand.\n+Full",
+    "NoRep\n(870st)",
+    "RSC Full\n(870st)",
 ]
 core_b = [
     agg(grouped_qwen["random_full"], "seen_core_final")[0],
@@ -148,12 +148,14 @@ wb = 0.36
 bb1 = ax3b.bar(xb - wb/2, core_b, wb, yerr=cstd_b, capsize=2.2, color=cols_b, label="Seen Core-80 F1")
 bb2 = ax3b.bar(xb + wb/2, early_b, wb, color="#CBD5E1", hatch="//", edgecolor="#334155", linewidth=0.5, label="Seen Early-32 F1")
 ax3b.axvline(3.5, color="#334155", linestyle="--", linewidth=1.0, alpha=0.6)
+ax3b.text(1.5, 1.07, "Qwen2.5-1.5B (3-Seed)", ha="center", fontsize=7.2, fontweight="bold", color="#1E293B")
+ax3b.text(5.0, 1.07, "SmolLM2-1.7B (Llama)", ha="center", fontsize=7.2, fontweight="bold", color="#0F766E")
 for bar, v, sd in zip(bb1, core_b, cstd_b):
     ax3b.text(bar.get_x() + bar.get_width()/2, v + sd + 0.02, f"{v:.2f}", ha="center", va="bottom", fontsize=6.6, fontweight="bold")
 
 ax3b.set_title("(b) Causal Budget Match & Cross-Family (Llama Arch.)", pad=10)
-ax3b.set_xticks(xb); ax3b.set_xticklabels(labels_b, fontsize=6.4)
-ax3b.set_ylabel("Official SQuAD Multiset Token F1"); ax3b.set_ylim(0.0, 1.16)
+ax3b.set_xticks(xb); ax3b.set_xticklabels(labels_b, fontsize=7.0)
+ax3b.set_ylabel("Official SQuAD Multiset Token F1"); ax3b.set_ylim(0.0, 1.18)
 ax3b.legend(loc="upper left", fontsize=6.6)
 
 (ROOT / "paper" / "figures").mkdir(parents=True, exist_ok=True)
