@@ -1,20 +1,17 @@
 """
-Kaggle GPU v5.3 Convergence Verification Suite (Version 12):
-Directly resolves the 4 remaining causal & generalization questions for SCI-ready convergence:
-  1. STRICT GRADIENT-BUDGET-MATCHED REPLAY CONTROL (Qwen2.5-1.5B, 3 independent fact subsets):
-       `rsc_no_replay_matched_periodic` executes the EXACT SAME AdamW gradient steps at EVERY
-       sleep cycle (and every checkpoint t = 600, 1100, 1600, 2100, 2500) as `rsc_periodic_only`,
-       allocating 100% of that budget to newly graduated facts (0% historical archive replay).
-       Proves whether periodic historical replay beats extra training on new knowledge at equal compute!
-  2. UNIFIED SUITE-B 2x2 GATE x REPLAY FACTORIAL (Qwen2.5-1.5B, 3 independent fact subsets):
-       Adds `random_no_replay` and `random_full` on the EXACT SAME per-seed independent fact subsets
-       as Version 11 (Seeds 42, 101, 202), eliminating any reliance on historical Suite A!
-  3. CROSS-MODEL-FAMILY VALIDATION (HuggingFaceTB/SmolLM2-1.7B — Llama Architecture, Seed 42):
-       Validates `rsc_full`, `rsc_no_replay_matched_full` (exact matched gradient budget!), and
-       `random_full` on a completely different non-Qwen LLM family.
-  4. FULL REPRODUCIBILITY & EFFECTIVE REPLAY RATIO LOGGING:
-       Logs all 400 sampled fact indices + categories per seed, empirical effective replay ratios,
-       exact HF model commit SHAs, dataset fingerprints, and strict sparse AdamW unit test (0.0 drift).
+Kaggle GPU v5.4 Final Statistical & Causal Convergence Suite (Version 13, 16 Focused Runs):
+Closes EVERY remaining gap identified in the 8.0/10 independent audit without adding new architecture:
+  1. STRICTLY BUDGET-MATCHED 2x2 GATE x REPLAY FACTORIAL (Qwen2.5-1.5B, Seeds 42, 101, 202 — 6 runs):
+       Adds `random_periodic_only` and `random_no_replay_matched_periodic` (bit-exact same per-cycle
+       AdamW gradient budget at every checkpoint t=600..2500!) to pair directly with existing
+       `rsc_periodic_only` and `rsc_no_replay_matched_periodic`.
+  2. 5-INDEPENDENT-FACT-SUBSET PRIMARY HYPOTHESIS (Qwen2.5-1.5B, Seeds 303 & 404 — 4 runs):
+       Adds `rsc_periodic_only` and `rsc_no_replay_matched_periodic` on 2 fresh independent 400-fact
+       TriviaQA subsets, expanding our pre-specified budget-matched primary test to n=5 (df=4, t_crit=2.776)!
+  3. 3-INDEPENDENT-FACT-SUBSET CROSS-FAMILY REPLICATION (HuggingFaceTB/SmolLM2-1.7B, Seeds 101 & 202 — 6 runs):
+       Adds `smollm2_rsc_full`, `smollm2_rsc_no_replay_matched_full` (bit-exact matched budget!),
+       and `smollm2_random_full` on Seeds 101 & 202 to merge with verified Seed 42 into a full 3-seed
+       Llama-architecture cross-family benchmark.
 """
 
 import collections
@@ -28,7 +25,7 @@ import sys
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, Iterable, List, Optional, Set, Tuple
+from typing import Dict, Iterable, List, Optional, Set
 
 import datasets as hf_datasets
 import numpy as np
@@ -41,8 +38,7 @@ from huggingface_hub import HfApi
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 DEFAULT_CONFIG = {
-    "version": "5.3",
-    "seeds": [42, 101, 202],
+    "version": "5.4",
     "models": {
         "primary_qwen": {"hf_id": "Qwen/Qwen2.5-1.5B", "memory_lr": 0.014},
         "cross_family_llama": {"hf_id": "HuggingFaceTB/SmolLM2-1.7B", "memory_lr": 0.014},
@@ -82,7 +78,7 @@ DEFAULT_CONFIG = {
     },
 }
 
-_cfg_file = Path(__file__).resolve().parent.parent / "config" / "v5_3_config.json"
+_cfg_file = Path(__file__).resolve().parent.parent / "config" / "v5_4_config.json"
 CFG = json.loads(_cfg_file.read_text(encoding="utf-8")) if _cfg_file.exists() else DEFAULT_CONFIG
 
 
@@ -394,7 +390,7 @@ def load_base_datasets():
 
 
 def build_independent_cohort_stream(qa_all, seed: int):
-    """EXACT bit-for-bit identical stream draw to Version 11 (Suite B) for Seeds 42, 101, 202!"""
+    """Bit-for-bit identical stream draw to Version 11 & Version 12."""
     rng = np.random.default_rng(seed)
     sc = CFG["stream"]
     T = sc["horizon_T"]
@@ -449,16 +445,15 @@ def build_independent_cohort_stream(qa_all, seed: int):
         kid = f"oneoff_{oid}"; all_ids.append(kid)
         step_events[int(rng.integers(0, T - 5))].append(("oneoff", kid, q, a))
 
-    # Separate RNG for random_gate so core/burst/stale/oneoff stream is 100% identical to Version 11!
     rng_rand = np.random.default_rng(seed + 9999)
     rand_ids = set(rng_rand.choice(all_ids, size=CFG["gates"]["random_gate"]["target_writes"], replace=False).tolist())
-    full_indices_record = {
+    full_idx = {
         "core": perm_idx[:n_core],
         "burst": perm_idx[n_core : n_core + n_burst],
         "stale": perm_idx[n_core + n_burst : n_core + n_burst + n_stale],
         "oneoff": perm_idx[n_core + n_burst + n_stale :],
     }
-    return core_qa, step_events, rand_ids, full_indices_record
+    return core_qa, step_events, rand_ids, full_idx
 
 
 def make_answer_masked_batch(tokenizer, batch_qa, device="cuda"):
@@ -481,19 +476,12 @@ def make_answer_masked_batch(tokenizer, batch_qa, device="cuda"):
 def consolidate_sparse_sleep(model, tokenizer, mem_modules, wrappers, batch_qa, optimizer,
                              steps=18, top_t_ratio=0.65, mini_bs=16, device="cuda",
                              exact_total_steps: Optional[int] = None) -> int:
-    """
-    If exact_total_steps is provided, executes EXACTLY that many AdamW steps cycling over
-    mini-batches of `batch_qa` (for bit-exact gradient-budget-matched No-Replay controls!).
-    """
     grad_steps = 0
     sub_batches = [batch_qa[i : i + mini_bs] for i in range(0, len(batch_qa), mini_bs)]
     if not sub_batches:
         return 0
-
     if exact_total_steps is not None:
-        # Allocate exact_total_steps evenly across sub_batches
-        base_s = exact_total_steps // len(sub_batches)
-        rem_s = exact_total_steps % len(sub_batches)
+        base_s, rem_s = exact_total_steps // len(sub_batches), exact_total_steps % len(sub_batches)
         step_plan = [base_s + (1 if idx < rem_s else 0) for idx in range(len(sub_batches))]
     else:
         step_plan = [steps] * len(sub_batches)
@@ -541,7 +529,7 @@ def run_arm(model_key: str, arm_name: str, gate_mode: str, use_periodic: bool, u
     device = "cuda" if torch.cuda.is_available() else "cpu"
     dtype = torch.bfloat16 if (device == "cuda" and torch.cuda.is_bf16_supported()) else torch.float16
     t0 = time.time()
-    print(f"\n=== V5.3 MODEL={model_name} | ARM={arm_name} | s={seed} ===", flush=True)
+    print(f"\n=== V5.4 MODEL={model_name} | ARM={arm_name} | s={seed} ===", flush=True)
 
     tokenizer = AutoTokenizer.from_pretrained(model_name)
     if tokenizer.pad_token is None:
@@ -605,9 +593,7 @@ def run_arm(model_key: str, arm_name: str, gate_mode: str, use_periodic: bool, u
                     )
                     replay_writes += len(rep)
                 elif match_budget_of_replay:
-                    # EXACT SAME per-cycle gradient budget as periodic replay, trained ONLY on new_entries!
-                    n_batches_equiv = math.ceil((len(new_entries) + hypothetical_n_rep) / mini_bs)
-                    exact_steps = n_batches_equiv * s_sleep
+                    exact_steps = math.ceil((len(new_entries) + hypothetical_n_rep) / mini_bs) * s_sleep
                     comb = list(new_entries)
                     py_rng.shuffle(comb)
                     gs = consolidate_sparse_sleep(
@@ -639,7 +625,6 @@ def run_arm(model_key: str, arm_name: str, gate_mode: str, use_periodic: bool, u
                 grad_steps += gs
                 replay_writes += len(arch)
             elif match_budget_of_replay and arm_name.endswith("matched_full") and last_new_batch:
-                # Match the final sweep budget too, training ONLY on recent new_entries (no old archive!)
                 exact_final_steps = math.ceil(len(buf.consolidated_archive) / mini_bs) * s_final
                 recent_only = buf.consolidated_archive[-len(last_new_batch):]
                 gs = consolidate_sparse_sleep(
@@ -702,7 +687,7 @@ def main():
     results: List[Dict] = []
 
     def save_now():
-        with open("v5_3_convergence_results.json", "w") as f:
+        with open("v5_4_final_convergence_results.json", "w") as f:
             json.dump(results, f, indent=2)
         meta = {
             "python": sys.version, "platform": platform.platform(),
@@ -714,35 +699,43 @@ def main():
             "full_400_fact_indices_by_seed": full_indices_by_seed,
             "config": CFG,
         }
-        with open("v5_3_metadata.json", "w") as f:
+        with open("v5_4_metadata.json", "w") as f:
             json.dump(meta, f, indent=2)
 
-    # 1. Qwen2.5-1.5B Suite B Completion (3 independent fact subsets x 3 arms = 9 runs):
-    #    - rsc_no_replay_matched_periodic (EXACT same grad_steps as rsc_periodic_only at every checkpoint!)
-    #    - random_no_replay (Suite B 2x2 cell 1)
-    #    - random_full      (Suite B 2x2 cell 2)
-    for seed in CFG["seeds"]:
+    # 1. Strictly Budget-Matched 2x2 Random Gate Cells on Qwen2.5-1.5B (Seeds 42, 101, 202 — 6 runs)
+    for seed in [42, 101, 202]:
         core_qa, step_events, rand_ids, full_idx = build_independent_cohort_stream(qa_all, seed=seed)
         full_indices_by_seed[str(seed)] = full_idx
         for arm_name, gmode, u_per, u_swp, match_b in [
-            ("rsc_no_replay_matched_periodic", "rsc",         False, False, True),
-            ("random_no_replay",               "random_gate", False, False, False),
-            ("random_full",                    "random_gate", True,  True,  False),
+            ("random_periodic_only",              "random_gate", True,  False, False),
+            ("random_no_replay_matched_periodic", "random_gate", False, False, True),
         ]:
             r = run_arm("primary_qwen", arm_name, gmode, u_per, u_swp, match_b, seed, core_qa, step_events, rand_ids, nq_eval, arc_items, bg_texts, init_cache)
             results.append(r); save_now()
 
-    # 2. Cross-Model-Family Validation on HuggingFaceTB/SmolLM2-1.7B (Llama architecture, Seed 42, 3 arms)
-    core_qa_42, step_events_42, rand_ids_42, _ = build_independent_cohort_stream(qa_all, seed=42)
-    for arm_name, gmode, u_per, u_swp, match_b in [
-        ("smollm2_rsc_full",               "rsc",         True,  True,  False),
-        ("smollm2_rsc_no_replay_matched_full", "rsc",     False, False, True),
-        ("smollm2_random_full",            "random_gate", True,  True,  False),
-    ]:
-        r = run_arm("cross_family_llama", arm_name, gmode, u_per, u_swp, match_b, 42, core_qa_42, step_events_42, rand_ids_42, nq_eval, arc_items, bg_texts, init_cache)
-        results.append(r); save_now()
+    # 2. Expand Primary Budget-Matched Hypothesis on Qwen2.5-1.5B to 5 Independent Fact Subsets (Seeds 303, 404 — 4 runs)
+    for seed in [303, 404]:
+        core_qa, step_events, rand_ids, full_idx = build_independent_cohort_stream(qa_all, seed=seed)
+        full_indices_by_seed[str(seed)] = full_idx
+        for arm_name, gmode, u_per, u_swp, match_b in [
+            ("rsc_periodic_only",              "rsc", True,  False, False),
+            ("rsc_no_replay_matched_periodic", "rsc", False, False, True),
+        ]:
+            r = run_arm("primary_qwen", arm_name, gmode, u_per, u_swp, match_b, seed, core_qa, step_events, rand_ids, nq_eval, arc_items, bg_texts, init_cache)
+            results.append(r); save_now()
 
-    print("\n=== V5.3 CONVERGENCE SUITE (12 RUNS) COMPLETE ===", flush=True)
+    # 3. Expand Cross-Family SmolLM2-1.7B (Llama Architecture) to 3 Independent Fact Subsets (Seeds 101, 202 — 6 runs)
+    for seed in [101, 202]:
+        core_qa, step_events, rand_ids, _ = build_independent_cohort_stream(qa_all, seed=seed)
+        for arm_name, gmode, u_per, u_swp, match_b in [
+            ("smollm2_rsc_full",                   "rsc",         True,  True,  False),
+            ("smollm2_rsc_no_replay_matched_full", "rsc",         False, False, True),
+            ("smollm2_random_full",                "random_gate", True,  True,  False),
+        ]:
+            r = run_arm("cross_family_llama", arm_name, gmode, u_per, u_swp, match_b, seed, core_qa, step_events, rand_ids, nq_eval, arc_items, bg_texts, init_cache)
+            results.append(r); save_now()
+
+    print("\n=== V5.4 FINAL CONVERGENCE SUITE (16 RUNS) COMPLETE ===", flush=True)
 
 
 if __name__ == "__main__":
