@@ -1,0 +1,50 @@
+{
+  "version": "5.3",
+  "title": "Dual-Memory Continual Learning for Large Language Models via Band-Pass Synaptic Consolidation and Sleep-Interleaved Sparse Memory",
+  "seeds": [42, 101, 202],
+  "independent_fact_subset_per_seed": true,
+  "models": {
+    "primary_qwen": {"hf_id": "Qwen/Qwen2.5-1.5B", "memory_lr": 0.014},
+    "cross_family_llama": {"hf_id": "HuggingFaceTB/SmolLM2-1.7B", "memory_lr": 0.014}
+  },
+  "stream": {
+    "horizon_T": 2500,
+    "eval_checkpoints": [600, 1100, 1600, 2100, 2500],
+    "n_core": 80,
+    "cohorts": {"early": [0, 32], "mid": [32, 56], "late": [56, 80]},
+    "n_burst": 80,
+    "n_stale": 80,
+    "n_oneoff": 160,
+    "core_gap_range": [45, 105],
+    "burst_gap_range": [1, 4],
+    "stale_gap_range": [480, 560]
+  },
+  "eval": {
+    "nq_samples": 512,
+    "arc_samples": 256,
+    "arc_metric": "length_normalized_sequence_conditional_log_likelihood",
+    "qa_metric": "squad_multiset_token_f1_max_over_aliases"
+  },
+  "gates": {
+    "rsc": {"tau_f": 12.0, "tau_s": 450.0, "eta": 0.22, "theta_cons": 0.45},
+    "random_gate": {"target_writes": 80}
+  },
+  "sparse_memory": {
+    "layer_fractions": [0.5, 0.75],
+    "num_slots": 2048,
+    "top_k": 8,
+    "residual_scale": 0.25,
+    "tfidf_keep_ratio": 0.65,
+    "tfidf_bg_power": 1.15,
+    "strict_sparse_optimizer": true,
+    "weight_decay": 0.0
+  },
+  "sleep": {
+    "period_P": 50,
+    "replay_ratio": 0.30,
+    "min_replay_samples": 4,
+    "mini_batch_size": 16,
+    "steps_per_batch": 18,
+    "final_sweep_steps": 12
+  }
+}
