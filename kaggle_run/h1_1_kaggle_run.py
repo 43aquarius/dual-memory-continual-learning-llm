@@ -1,25 +1,20 @@
 """
-Kaggle GPU v5.2 Unified Single-Codebase Verification Suite (Version 11):
-Eliminates ALL version-mixing, single-seed curve, BWT anchor, BGE metadata, and fixed-fact-subset issues:
-  1. SINGLE UNIFIED CODEBASE (7 arms x 3 seeds = 21 runs on Qwen2.5-1.5B):
-       - rsc_full          (Smooth RSC + Periodic 30% + Final 12-Step Sweep)
-       - rsc_periodic_only (Smooth RSC + Periodic 30%, No Sweep)
-       - rsc_sweep_only    (Smooth RSC + No Periodic, Final 12-Step Sweep)
-       - rsc_no_replay     (Smooth RSC + 0% Replay, No Sweep)
-       - hard_ref_full     (One-Sided Hard Refractory W=15 + Periodic 30% + Sweep)
-       - bandpass_full     (Two-Sided Band-Pass Hard [15,300] + Periodic 30% + Sweep)
-       - bge_e2e_rsc_full  (Oracle-Free BAAI/bge-small-en-v1.5 cos>=0.88 + Smooth RSC + Full Replay)
-  2. INDEPENDENT FACT SUBSETS PER SEED (Seeds 42, 101, 202):
-       Each seed draws an independent random permutation of TriviaQA facts (saved in v5_2_metadata.json),
-       shared identically across all 7 arms within that seed, proving cross-fact generalization!
-  3. 3-SEED RETENTION CURVES & TRUE POST-CONSOLIDATION BWT:
-       Evaluates Early (0..31), Mid (32..55), Late (56..79) at t = [600, 1100, 1600, 2100, 2500]
-       for ALL 3 seeds on ALL 7 arms! Since 100% of Early facts graduate by t <= 550 < 600,
-       BWT_early = F_early(2500) - F_early(600) is true post-consolidation Backward Transfer,
-       reported alongside Peak-to-Final Early-Cohort Retention Drop!
-  4. FIXED FACT-LEVEL BGE E2E METRICS (3 SEEDS):
-       Tracks complete `true_fact_ids` set and `obs_fids` list per cluster, reporting true
-       observation-level B^3 Precision/Recall/F1 and strict pure-cluster Fact-ID Gate P/R/F1.
+Kaggle GPU v5.3 Convergence Verification Suite (Version 12):
+Directly resolves the 4 remaining causal & generalization questions for SCI-ready convergence:
+  1. STRICT GRADIENT-BUDGET-MATCHED REPLAY CONTROL (Qwen2.5-1.5B, 3 independent fact subsets):
+       `rsc_no_replay_matched_periodic` executes the EXACT SAME AdamW gradient steps at EVERY
+       sleep cycle (and every checkpoint t = 600, 1100, 1600, 2100, 2500) as `rsc_periodic_only`,
+       allocating 100% of that budget to newly graduated facts (0% historical archive replay).
+       Proves whether periodic historical replay beats extra training on new knowledge at equal compute!
+  2. UNIFIED SUITE-B 2x2 GATE x REPLAY FACTORIAL (Qwen2.5-1.5B, 3 independent fact subsets):
+       Adds `random_no_replay` and `random_full` on the EXACT SAME per-seed independent fact subsets
+       as Version 11 (Seeds 42, 101, 202), eliminating any reliance on historical Suite A!
+  3. CROSS-MODEL-FAMILY VALIDATION (HuggingFaceTB/SmolLM2-1.7B — Llama Architecture, Seed 42):
+       Validates `rsc_full`, `rsc_no_replay_matched_full` (exact matched gradient budget!), and
+       `random_full` on a completely different non-Qwen LLM family.
+  4. FULL REPRODUCIBILITY & EFFECTIVE REPLAY RATIO LOGGING:
+       Logs all 400 sampled fact indices + categories per seed, empirical effective replay ratios,
+       exact HF model commit SHAs, dataset fingerprints, and strict sparse AdamW unit test (0.0 drift).
 """
 
 import collections
@@ -43,21 +38,19 @@ import torch.nn.functional as F
 import transformers
 from datasets import load_dataset
 from huggingface_hub import HfApi
-from transformers import AutoModel, AutoModelForCausalLM, AutoTokenizer
+from transformers import AutoModelForCausalLM, AutoTokenizer
 
 DEFAULT_CONFIG = {
-    "version": "5.2",
+    "version": "5.3",
     "seeds": [42, 101, 202],
-    "independent_fact_subset_per_seed": True,
     "models": {
-        "1.5B": {"hf_id": "Qwen/Qwen2.5-1.5B", "memory_lr": 0.014},
-        "dedup_encoder": {"hf_id": "BAAI/bge-small-en-v1.5", "cos_threshold": 0.88},
+        "primary_qwen": {"hf_id": "Qwen/Qwen2.5-1.5B", "memory_lr": 0.014},
+        "cross_family_llama": {"hf_id": "HuggingFaceTB/SmolLM2-1.7B", "memory_lr": 0.014},
     },
     "stream": {
         "horizon_T": 2500,
         "eval_checkpoints": [600, 1100, 1600, 2100, 2500],
         "n_core": 80,
-        "cohorts": {"early": [0, 32], "mid": [32, 56], "late": [56, 80]},
         "n_burst": 80,
         "n_stale": 80,
         "n_oneoff": 160,
@@ -68,8 +61,7 @@ DEFAULT_CONFIG = {
     "eval": {"nq_samples": 512, "arc_samples": 256},
     "gates": {
         "rsc": {"tau_f": 12.0, "tau_s": 450.0, "eta": 0.22, "theta_cons": 0.45},
-        "hard_ref_count": {"W_min": 15.0, "min_hits": 4},
-        "bandpass_hard": {"W_min": 15.0, "W_max": 300.0, "min_hits": 4},
+        "random_gate": {"target_writes": 80},
     },
     "sparse_memory": {
         "layer_fractions": [0.5, 0.75],
@@ -83,13 +75,14 @@ DEFAULT_CONFIG = {
     "sleep": {
         "period_P": 50,
         "replay_ratio": 0.30,
+        "min_replay_samples": 4,
         "mini_batch_size": 16,
         "steps_per_batch": 18,
         "final_sweep_steps": 12,
     },
 }
 
-_cfg_file = Path(__file__).resolve().parent.parent / "config" / "v5_2_config.json"
+_cfg_file = Path(__file__).resolve().parent.parent / "config" / "v5_3_config.json"
 CFG = json.loads(_cfg_file.read_text(encoding="utf-8")) if _cfg_file.exists() else DEFAULT_CONFIG
 
 
@@ -217,28 +210,6 @@ def evaluate_arc_seq_loglik(model, tokenizer, arc_items, device: str = "cuda") -
     return correct / max(1, len(arc_items))
 
 
-def b_cubed_metrics(clusters_fact_lists: List[List[str]]) -> Dict[str, float]:
-    total_counts: Dict[str, int] = {}
-    for cl in clusters_fact_lists:
-        for fid in cl:
-            total_counts[fid] = total_counts.get(fid, 0) + 1
-    n_obs = sum(total_counts.values())
-    if n_obs == 0:
-        return {"b3_prec": 0.0, "b3_rec": 0.0, "b3_f1": 0.0}
-    prec_sum, rec_sum = 0.0, 0.0
-    for cl in clusters_fact_lists:
-        cl_len = len(cl)
-        cl_counts: Dict[str, int] = {}
-        for fid in cl:
-            cl_counts[fid] = cl_counts.get(fid, 0) + 1
-        for fid, cnt in cl_counts.items():
-            prec_sum += cnt * (cnt / cl_len)
-            rec_sum += cnt * (cnt / total_counts[fid])
-    p, r = prec_sum / n_obs, rec_sum / n_obs
-    f1 = 2 * p * r / max(1e-12, p + r)
-    return {"b3_prec": round(p * 100.0, 2), "b3_rec": round(r * 100.0, 2), "b3_f1": round(f1 * 100.0, 2)}
-
-
 @dataclass
 class EpisodicEntry:
     key_id: str
@@ -255,8 +226,9 @@ class EpisodicEntry:
 
 
 class UnifiedGateBuffer:
-    def __init__(self, gate_mode: str = "rsc"):
+    def __init__(self, gate_mode: str = "rsc", allowed_random_ids: Optional[Set[str]] = None):
         self.gate_mode = gate_mode
+        self.allowed_random_ids = allowed_random_ids or set()
         self.entries: Dict[str, EpisodicEntry] = {}
         self.consolidated_ids: Set[str] = set()
         self.consolidated_archive: List[EpisodicEntry] = []
@@ -275,26 +247,13 @@ class UnifiedGateBuffer:
         if key_id not in self.entries:
             self.entries[key_id] = EpisodicEntry(key_id=key_id, question=question, answer=answer)
         e = self.entries[key_id]
-        # Track ALL true fact IDs & kinds merged into this entry (fixes E2E metadata bug!)
         e.true_fact_ids.add(true_fid)
         e.true_kinds.add(true_kind)
 
-        if self.gate_mode == "hard_ref_count":
-            if step - e.last_step >= CFG["gates"]["hard_ref_count"]["W_min"]:
-                e.count += 1
-                e.last_step = step
-                if e.count >= CFG["gates"]["hard_ref_count"]["min_hits"]:
-                    e.ready = True
-        elif self.gate_mode == "bandpass_hard":
-            gap = step - e.last_step
-            if e.count == 0 or gap > CFG["gates"]["bandpass_hard"]["W_max"]:
-                e.count = 1
-                e.last_step = step
-            elif gap >= CFG["gates"]["bandpass_hard"]["W_min"]:
-                e.count += 1
-                e.last_step = step
-                if e.count >= CFG["gates"]["bandpass_hard"]["min_hits"]:
-                    e.ready = True
+        if self.gate_mode == "random_gate":
+            e.count += 1
+            if key_id in self.allowed_random_ids:
+                e.ready = True
         elif self.gate_mode == "rsc":
             eta, theta = CFG["gates"]["rsc"]["eta"], CFG["gates"]["rsc"]["theta_cons"]
             e.u_slow = e.u_slow + eta * (1.0 - e.u_fast) * (1.0 - e.u_slow)
@@ -435,10 +394,7 @@ def load_base_datasets():
 
 
 def build_independent_cohort_stream(qa_all, seed: int):
-    """
-    Each seed draws an INDEPENDENT random subset of 400 TriviaQA facts (shared across all 7 arms
-    for that seed!), proving cross-fact-subset generalization!
-    """
+    """EXACT bit-for-bit identical stream draw to Version 11 (Suite B) for Seeds 42, 101, 202!"""
     rng = np.random.default_rng(seed)
     sc = CFG["stream"]
     T = sc["horizon_T"]
@@ -452,108 +408,57 @@ def build_independent_cohort_stream(qa_all, seed: int):
     stale_qa = sampled[n_core + n_burst : n_core + n_burst + n_stale]
     oneoff_qa = sampled[n_core + n_burst + n_stale :]
 
+    all_ids = []
     step_events = [[] for _ in range(T)]
     for cid, (q, a) in enumerate(core_qa):
+        kid = f"core_{cid}"; all_ids.append(kid)
         if cid < 32:
-            start = int(rng.integers(0, 120))      # 5th hit <= 119 + 4*105 = 539 -> graduates by t=550 < 600!
+            start = int(rng.integers(0, 120))
         elif cid < 56:
-            start = int(rng.integers(620, 1020))   # Mid cohort
+            start = int(rng.integers(620, 1020))
         else:
-            start = int(rng.integers(1450, 1950))  # Late cohort
+            start = int(rng.integers(1450, 1950))
         gaps = rng.integers(sc["core_gap_range"][0], sc["core_gap_range"][1] + 1, size=4)
         steps = [start]
         for g in gaps:
             steps.append(min(T - 10, steps[-1] + int(g)))
         for st in steps:
-            step_events[st].append(("core", f"core_{cid}", q, a))
+            step_events[st].append(("core", kid, q, a))
 
     for bid, (q, a) in enumerate(burst_qa):
+        kid = f"burst_{bid}"; all_ids.append(kid)
         t0 = int(rng.integers(10, T - 40))
         gaps = rng.integers(sc["burst_gap_range"][0], sc["burst_gap_range"][1] + 1, size=4)
         steps = [t0]
         for g in gaps:
             steps.append(steps[-1] + int(g))
         for st in steps:
-            step_events[st].append(("burst", f"burst_{bid}", q, a))
+            step_events[st].append(("burst", kid, q, a))
 
     for sid, (q, a) in enumerate(stale_qa):
+        kid = f"stale_{sid}"; all_ids.append(kid)
         t0 = int(rng.integers(0, 180))
         gaps = rng.integers(sc["stale_gap_range"][0], sc["stale_gap_range"][1] + 1, size=4)
         steps = [t0]
         for g in gaps:
             steps.append(min(T - 10, steps[-1] + int(g)))
         for st in steps:
-            step_events[st].append(("stale", f"stale_{sid}", q, a))
+            step_events[st].append(("stale", kid, q, a))
 
     for oid, (q, a) in enumerate(oneoff_qa):
-        step_events[int(rng.integers(0, T - 5))].append(("oneoff", f"oneoff_{oid}", q, a))
+        kid = f"oneoff_{oid}"; all_ids.append(kid)
+        step_events[int(rng.integers(0, T - 5))].append(("oneoff", kid, q, a))
 
-    return core_qa, step_events, perm_idx[:n_core]
-
-
-def make_paraphrase(q: str, occ_idx: int) -> str:
-    qc = q.strip().rstrip("?")
-    templates = [
-        q.strip(),
-        f"Can you tell me {qc}?",
-        f"Please answer this trivia question: {qc}?",
-        f"Quick question regarding general knowledge: {qc}?",
-        f"Do you happen to know {qc}?",
-    ]
-    return templates[occ_idx % len(templates)]
-
-
-@torch.no_grad()
-def build_bge_oracle_free_stream(step_events, device: str = "cuda"):
-    enc_id = CFG["models"]["dedup_encoder"]["hf_id"]
-    cos_th = CFG["models"]["dedup_encoder"]["cos_threshold"]
-    tok = AutoTokenizer.from_pretrained(enc_id)
-    enc_model = AutoModel.from_pretrained(enc_id).to(device)
-    enc_model.eval()
-
-    occ_count: Dict[str, int] = {}
-    flat_events = []
-    for t, evs in enumerate(step_events):
-        for kind, true_kid, q, a in evs:
-            idx = occ_count.get(true_kid, 0)
-            occ_count[true_kid] = idx + 1
-            flat_events.append((t, kind, true_kid, make_paraphrase(q, idx), a))
-
-    texts = [x[3] for x in flat_events]
-    embs = []
-    for i in range(0, len(texts), 64):
-        inp = tok(texts[i : i + 64], return_tensors="pt", padding=True, truncation=True, max_length=96).to(device)
-        embs.append(F.normalize(enc_model(**inp).last_hidden_state[:, 0].float(), dim=-1).cpu().numpy())
-    embs = np.concatenate(embs, axis=0)
-    del enc_model
-    torch.cuda.empty_cache()
-
-    clusters = []
-    new_step_events = [[] for _ in range(len(step_events))]
-    for (t, kind, true_kid, pq, a), vec in zip(flat_events, embs):
-        best_i, best_s = -1, -1.0
-        for ci, cl in enumerate(clusters):
-            s = float(np.dot(vec, cl["centroid"]))
-            if s > best_s:
-                best_s, best_i = s, ci
-        if best_s >= cos_th and best_i >= 0:
-            cl = clusters[best_i]
-            n_new = cl["n"] + 1
-            nc = (cl["centroid"] * cl["n"] + vec) / n_new
-            cl["centroid"] = nc / max(1e-12, float(np.linalg.norm(nc)))
-            cl["n"] = n_new
-            cl["obs_fids"].append(true_kid)
-            cid_str = f"bge_cluster_{best_i}"
-        else:
-            cid_str = f"bge_cluster_{len(clusters)}"
-            clusters.append({"centroid": vec.copy(), "n": 1, "obs_fids": [true_kid]})
-        # Pass BOTH assigned cluster_id AND true_kid (only used for post-hoc evaluation, NEVER by gate!)
-        new_step_events[t].append((kind, cid_str, true_kid, pq, a))
-
-    b3 = b_cubed_metrics([cl["obs_fids"] for cl in clusters])
-    pure_n = sum(1 for cl in clusters if len(set(cl["obs_fids"])) == 1)
-    print(f"[BGE E2E STREAM] clusters={len(clusters)}, pure={pure_n} ({pure_n/max(1,len(clusters))*100:.1f}%), B3={b3}", flush=True)
-    return new_step_events, b3
+    # Separate RNG for random_gate so core/burst/stale/oneoff stream is 100% identical to Version 11!
+    rng_rand = np.random.default_rng(seed + 9999)
+    rand_ids = set(rng_rand.choice(all_ids, size=CFG["gates"]["random_gate"]["target_writes"], replace=False).tolist())
+    full_indices_record = {
+        "core": perm_idx[:n_core],
+        "burst": perm_idx[n_core : n_core + n_burst],
+        "stale": perm_idx[n_core + n_burst : n_core + n_burst + n_stale],
+        "oneoff": perm_idx[n_core + n_burst + n_stale :],
+    }
+    return core_qa, step_events, rand_ids, full_indices_record
 
 
 def make_answer_masked_batch(tokenizer, batch_qa, device="cuda"):
@@ -574,10 +479,28 @@ def make_answer_masked_batch(tokenizer, batch_qa, device="cuda"):
 
 
 def consolidate_sparse_sleep(model, tokenizer, mem_modules, wrappers, batch_qa, optimizer,
-                             steps=18, top_t_ratio=0.65, mini_bs=16, device="cuda") -> int:
+                             steps=18, top_t_ratio=0.65, mini_bs=16, device="cuda",
+                             exact_total_steps: Optional[int] = None) -> int:
+    """
+    If exact_total_steps is provided, executes EXACTLY that many AdamW steps cycling over
+    mini-batches of `batch_qa` (for bit-exact gradient-budget-matched No-Replay controls!).
+    """
     grad_steps = 0
-    for i in range(0, len(batch_qa), mini_bs):
-        sub = batch_qa[i : i + mini_bs]
+    sub_batches = [batch_qa[i : i + mini_bs] for i in range(0, len(batch_qa), mini_bs)]
+    if not sub_batches:
+        return 0
+
+    if exact_total_steps is not None:
+        # Allocate exact_total_steps evenly across sub_batches
+        base_s = exact_total_steps // len(sub_batches)
+        rem_s = exact_total_steps % len(sub_batches)
+        step_plan = [base_s + (1 if idx < rem_s else 0) for idx in range(len(sub_batches))]
+    else:
+        step_plan = [steps] * len(sub_batches)
+
+    for sub, n_steps in zip(sub_batches, step_plan):
+        if n_steps <= 0:
+            continue
         enc, labels, ans_mask = make_answer_masked_batch(tokenizer, sub, device=device)
         for w in wrappers:
             w._capture_tokens = True
@@ -591,7 +514,7 @@ def consolidate_sparse_sleep(model, tokenizer, mem_modules, wrappers, batch_qa, 
                 ans_tokens = w.last_token_states[enc["attention_mask"].bool()]
             m.set_allowed_update_slots(m.select_tfidf_slots(ans_tokens, top_t_ratio=top_t_ratio))
         model.train()
-        for _ in range(steps):
+        for _ in range(n_steps):
             optimizer.zero_grad(set_to_none=True)
             out = model(**enc, labels=labels)
             if torch.isnan(out.loss) or torch.isinf(out.loss):
@@ -608,29 +531,31 @@ def consolidate_sparse_sleep(model, tokenizer, mem_modules, wrappers, batch_qa, 
     return grad_steps
 
 
-def run_arm(arm_name: str, gate_mode: str, use_periodic: bool, use_final_sweep: bool,
-            seed: int, core_qa, step_events, bge_events_and_b3, nq_eval, arc_items, bg_texts, init_cache: Dict):
+def run_arm(model_key: str, arm_name: str, gate_mode: str, use_periodic: bool, use_final_sweep: bool,
+            match_budget_of_replay: bool, seed: int, core_qa, step_events, rand_ids,
+            nq_eval, arc_items, bg_texts, init_cache: Dict):
     set_seed(seed)
     py_rng = random.Random(seed)
-    model_name = CFG["models"]["1.5B"]["hf_id"]
+    model_name = CFG["models"][model_key]["hf_id"]
+    mem_lr = CFG["models"][model_key]["memory_lr"]
     device = "cuda" if torch.cuda.is_available() else "cpu"
     dtype = torch.bfloat16 if (device == "cuda" and torch.cuda.is_bf16_supported()) else torch.float16
     t0 = time.time()
-    use_bge = (arm_name == "bge_e2e_rsc_full")
-    print(f"\n=== V5.2 ARM: {arm_name} | seed={seed} ===", flush=True)
+    print(f"\n=== V5.3 MODEL={model_name} | ARM={arm_name} | s={seed} ===", flush=True)
 
     tokenizer = AutoTokenizer.from_pretrained(model_name)
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
     model = AutoModelForCausalLM.from_pretrained(model_name, torch_dtype=dtype).to(device)
 
-    if seed not in init_cache:
+    ck = (model_key, seed)
+    if ck not in init_cache:
         nq_init = evaluate_qa_f1(model, tokenizer, nq_eval, device=device)
         arc_init = evaluate_arc_seq_loglik(model, tokenizer, arc_items, device=device)
         core_init = evaluate_qa_f1(model, tokenizer, core_qa, device=device)
-        init_cache[seed] = (nq_init, arc_init, core_init)
+        init_cache[ck] = (nq_init, arc_init, core_init)
     else:
-        nq_init, arc_init, core_init = init_cache[seed]
+        nq_init, arc_init, core_init = init_cache[ck]
 
     mem_modules, wrappers = inject_sparse_memory_layers(model)
     for m in mem_modules:
@@ -641,56 +566,89 @@ def run_arm(arm_name: str, gate_mode: str, use_periodic: bool, use_final_sweep: 
             _ = model(**tokenizer(txt, return_tensors="pt", truncation=True, max_length=192).to(device))
     for m in mem_modules:
         m.set_bg_calibration(False)
-    optimizer = torch.optim.AdamW([m.mem_vals for m in mem_modules], lr=CFG["models"]["1.5B"]["memory_lr"], weight_decay=0.0)
+    optimizer = torch.optim.AdamW([m.mem_vals for m in mem_modules], lr=mem_lr, weight_decay=0.0)
 
-    buf = UnifiedGateBuffer(gate_mode=gate_mode)
+    buf = UnifiedGateBuffer(gate_mode=gate_mode, allowed_random_ids=rand_ids)
     grad_steps, new_writes, replay_writes = 0, 0, 0
+    effective_replay_ratios: List[float] = []
     T, P = CFG["stream"]["horizon_T"], CFG["sleep"]["period_P"]
-    rho = CFG["sleep"]["replay_ratio"] if use_periodic else 0.0
+    rho, min_rep = CFG["sleep"]["replay_ratio"], CFG["sleep"]["min_replay_samples"]
     s_sleep, s_final, mini_bs = CFG["sleep"]["steps_per_batch"], CFG["sleep"]["final_sweep_steps"], CFG["sleep"]["mini_batch_size"]
     checkpoints = set(CFG["stream"]["eval_checkpoints"])
     retention_curve = []
-
     early_qa, mid_qa, late_qa = core_qa[:32], core_qa[32:56], core_qa[56:80]
-    active_events = bge_events_and_b3[0] if use_bge else step_events
-    bge_b3 = bge_events_and_b3[1] if use_bge else None
+    last_new_batch: List[EpisodicEntry] = []
 
     for step in range(T):
         buf.tick(step)
-        if use_bge:
-            for kind, cid_str, true_kid, pq, a in active_events[step]:
-                buf.observe(step, cid_str, pq, a, true_fid=true_kid, true_kind=kind)
-        else:
-            for kind, kid, q, a in active_events[step]:
-                buf.observe(step, kid, q, a, true_fid=kid, true_kind=kind)
+        for kind, kid, q, a in step_events[step]:
+            buf.observe(step, kid, q, a, true_fid=kid, true_kind=kind)
 
         if (step + 1) % P == 0:
             new_entries = buf.sleep_cycle()
             if new_entries:
+                last_new_batch = list(new_entries)
                 new_ids = {e.key_id for e in new_entries}
                 prior = [e for e in buf.consolidated_archive if e.key_id not in new_ids]
-                rep = py_rng.sample(prior, min(len(prior), max(4, int(round(len(prior) * rho))))) if (use_periodic and prior) else []
-                comb = new_entries + rep
-                py_rng.shuffle(comb)
-                gs = consolidate_sparse_sleep(
-                    model, tokenizer, mem_modules, wrappers,
-                    [(e.question, e.answer) for e in comb], optimizer,
-                    steps=s_sleep, top_t_ratio=CFG["sparse_memory"]["tfidf_keep_ratio"], mini_bs=mini_bs, device=device,
-                )
+                hypothetical_n_rep = min(len(prior), max(min_rep, int(round(len(prior) * rho)))) if prior else 0
+
+                if use_periodic:
+                    rep = py_rng.sample(prior, hypothetical_n_rep) if hypothetical_n_rep > 0 else []
+                    if prior:
+                        effective_replay_ratios.append(len(rep) / len(prior))
+                    comb = new_entries + rep
+                    py_rng.shuffle(comb)
+                    gs = consolidate_sparse_sleep(
+                        model, tokenizer, mem_modules, wrappers,
+                        [(e.question, e.answer) for e in comb], optimizer,
+                        steps=s_sleep, top_t_ratio=CFG["sparse_memory"]["tfidf_keep_ratio"], mini_bs=mini_bs, device=device,
+                    )
+                    replay_writes += len(rep)
+                elif match_budget_of_replay:
+                    # EXACT SAME per-cycle gradient budget as periodic replay, trained ONLY on new_entries!
+                    n_batches_equiv = math.ceil((len(new_entries) + hypothetical_n_rep) / mini_bs)
+                    exact_steps = n_batches_equiv * s_sleep
+                    comb = list(new_entries)
+                    py_rng.shuffle(comb)
+                    gs = consolidate_sparse_sleep(
+                        model, tokenizer, mem_modules, wrappers,
+                        [(e.question, e.answer) for e in comb], optimizer,
+                        top_t_ratio=CFG["sparse_memory"]["tfidf_keep_ratio"], mini_bs=mini_bs, device=device,
+                        exact_total_steps=exact_steps,
+                    )
+                else:
+                    comb = list(new_entries)
+                    py_rng.shuffle(comb)
+                    gs = consolidate_sparse_sleep(
+                        model, tokenizer, mem_modules, wrappers,
+                        [(e.question, e.answer) for e in comb], optimizer,
+                        steps=s_sleep, top_t_ratio=CFG["sparse_memory"]["tfidf_keep_ratio"], mini_bs=mini_bs, device=device,
+                    )
                 grad_steps += gs
                 new_writes += len(new_entries)
-                replay_writes += len(rep)
 
-        if use_final_sweep and (step + 1) == T and buf.consolidated_archive:
-            arch = list(buf.consolidated_archive)
-            py_rng.shuffle(arch)
-            gs = consolidate_sparse_sleep(
-                model, tokenizer, mem_modules, wrappers,
-                [(e.question, e.answer) for e in arch], optimizer,
-                steps=s_final, top_t_ratio=CFG["sparse_memory"]["tfidf_keep_ratio"], mini_bs=mini_bs, device=device,
-            )
-            grad_steps += gs
-            replay_writes += len(arch)
+        if (step + 1) == T and buf.consolidated_archive:
+            if use_final_sweep:
+                arch = list(buf.consolidated_archive)
+                py_rng.shuffle(arch)
+                gs = consolidate_sparse_sleep(
+                    model, tokenizer, mem_modules, wrappers,
+                    [(e.question, e.answer) for e in arch], optimizer,
+                    steps=s_final, top_t_ratio=CFG["sparse_memory"]["tfidf_keep_ratio"], mini_bs=mini_bs, device=device,
+                )
+                grad_steps += gs
+                replay_writes += len(arch)
+            elif match_budget_of_replay and arm_name.endswith("matched_full") and last_new_batch:
+                # Match the final sweep budget too, training ONLY on recent new_entries (no old archive!)
+                exact_final_steps = math.ceil(len(buf.consolidated_archive) / mini_bs) * s_final
+                recent_only = buf.consolidated_archive[-len(last_new_batch):]
+                gs = consolidate_sparse_sleep(
+                    model, tokenizer, mem_modules, wrappers,
+                    [(e.question, e.answer) for e in recent_only], optimizer,
+                    top_t_ratio=CFG["sparse_memory"]["tfidf_keep_ratio"], mini_bs=mini_bs, device=device,
+                    exact_total_steps=exact_final_steps,
+                )
+                grad_steps += gs
 
         if (step + 1) in checkpoints:
             e_f1 = evaluate_qa_f1(model, tokenizer, early_qa, device=device)
@@ -698,44 +656,34 @@ def run_arm(arm_name: str, gate_mode: str, use_periodic: bool, use_final_sweep: 
             l_f1 = evaluate_qa_f1(model, tokenizer, late_qa, device=device)
             retention_curve.append({"step": step + 1, "early_f1": round(e_f1, 4), "mid_f1": round(m_f1, 4), "late_f1": round(l_f1, 4), "grad_steps": grad_steps})
 
-    # Strict pure-cluster Fact-ID Gate Precision / Recall / F1
-    tp_core_ids: Set[str] = set()
-    fp_entries = 0
-    for e in buf.consolidated_archive:
-        if len(e.true_fact_ids) == 1 and e.true_kinds == {"core"}:
-            tp_core_ids.add(next(iter(e.true_fact_ids)))
-        else:
-            fp_entries += 1
+    tp_core_ids = {next(iter(e.true_fact_ids)) for e in buf.consolidated_archive if len(e.true_fact_ids) == 1 and e.true_kinds == {"core"}}
+    fp_entries = len(buf.consolidated_archive) - len(tp_core_ids)
     tp_core = len(tp_core_ids)
-    gate_prec = tp_core / max(1, tp_core + fp_entries)
-    gate_rec = tp_core / max(1, len(core_qa))
-    gate_f1 = (2 * gate_prec * gate_rec / (gate_prec + gate_rec)) if (gate_prec + gate_rec) > 0 else 0.0
+    gp = tp_core / max(1, tp_core + fp_entries)
+    gr = tp_core / max(1, len(core_qa))
+    gf1 = (2 * gp * gr / (gp + gr)) if (gp + gr) > 0 else 0.0
 
     nq_final = evaluate_qa_f1(model, tokenizer, nq_eval, device=device)
     arc_final = evaluate_arc_seq_loglik(model, tokenizer, arc_items, device=device)
     core_final = evaluate_qa_f1(model, tokenizer, core_qa, device=device)
     early_final = retention_curve[-1]["early_f1"]
-    early_at_600 = retention_curve[0]["early_f1"]
-    early_peak = max(pt["early_f1"] for pt in retention_curve)
-    bwt_early_600_to_2500 = round(early_final - early_at_600, 4)
-    peak_to_final_drop = round(early_peak - early_final, 4)
+    bwt_early = round(early_final - retention_curve[0]["early_f1"], 4)
+    peak_drop = round(max(pt["early_f1"] for pt in retention_curve) - early_final, 4)
 
     summary = {
-        "model": model_name, "arm": arm_name, "seed": seed,
+        "model": model_name, "model_key": model_key, "arm": arm_name, "seed": seed,
         "nq_init": round(nq_init, 4), "nq_final": round(nq_final, 4),
         "arc_init": round(arc_init, 4), "arc_final": round(arc_final, 4),
         "seen_core_init": round(core_init, 4), "seen_core_final": round(core_final, 4),
         "seen_early_final": round(early_final, 4),
-        "bwt_early_600_to_2500": bwt_early_600_to_2500,
-        "peak_to_final_early_drop": peak_to_final_drop,
-        "tp_core_pure": tp_core, "fp_entries": fp_entries,
-        "gate_precision_pure": round(gate_prec, 4), "gate_recall_pure": round(gate_rec, 4), "gate_f1_pure": round(gate_f1, 4),
-        "bge_b3": bge_b3,
+        "bwt_early_600_to_2500": bwt_early, "peak_to_final_early_drop": peak_drop,
+        "gate_precision_pure": round(gp, 4), "gate_recall_pure": round(gr, 4), "gate_f1_pure": round(gf1, 4),
+        "mean_effective_replay_ratio": round(float(np.mean(effective_replay_ratios)), 4) if effective_replay_ratios else 0.0,
         "grad_steps": grad_steps, "new_writes": new_writes, "replay_writes": replay_writes,
         "wall_min": round((time.time() - t0) / 60.0, 2),
         "retention_curve": retention_curve,
     }
-    print(f"[DONE {arm_name} | s={seed}] Core={core_final:.4f} Early={early_final:.4f} BWT={bwt_early_600_to_2500:+.4f} Drop={peak_to_final_drop:.4f} GateF1={gate_f1:.3f} grad={grad_steps} wall={summary['wall_min']}m", flush=True)
+    print(f"[DONE {model_key} | {arm_name} | s={seed}] Core={core_final:.4f} Early={early_final:.4f} t1100={retention_curve[1]['early_f1']:.4f} BWT={bwt_early:+.4f} grad={grad_steps} wall={summary['wall_min']}m", flush=True)
     del model
     torch.cuda.empty_cache()
     return summary
@@ -746,15 +694,15 @@ def main():
     qa_all, nq_eval, arc_items, bg_texts, ds_fingerprints = load_base_datasets()
     hf_commits = {
         "Qwen/Qwen2.5-1.5B": get_hf_commit_sha("Qwen/Qwen2.5-1.5B"),
-        "BAAI/bge-small-en-v1.5": get_hf_commit_sha("BAAI/bge-small-en-v1.5"),
+        "HuggingFaceTB/SmolLM2-1.7B": get_hf_commit_sha("HuggingFaceTB/SmolLM2-1.7B"),
     }
 
     init_cache: Dict = {}
-    seed_core_indices: Dict = {}
+    full_indices_by_seed: Dict = {}
     results: List[Dict] = []
 
     def save_now():
-        with open("v5_2_unified_21_results.json", "w") as f:
+        with open("v5_3_convergence_results.json", "w") as f:
             json.dump(results, f, indent=2)
         meta = {
             "python": sys.version, "platform": platform.platform(),
@@ -763,32 +711,38 @@ def main():
             "numpy": np.__version__, "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else "CPU",
             "unit_test_strict_sparse": unit_res, "hf_model_commits": hf_commits,
             "hf_dataset_fingerprints": ds_fingerprints,
-            "per_seed_core_triviaqa_indices": seed_core_indices,
+            "full_400_fact_indices_by_seed": full_indices_by_seed,
             "config": CFG,
         }
-        with open("v5_2_metadata.json", "w") as f:
+        with open("v5_3_metadata.json", "w") as f:
             json.dump(meta, f, indent=2)
 
-    arms = [
-        ("rsc_full",          "rsc",            True,  True),
-        ("rsc_periodic_only", "rsc",            True,  False),
-        ("rsc_sweep_only",    "rsc",            False, True),
-        ("rsc_no_replay",     "rsc",            False, False),
-        ("hard_ref_full",     "hard_ref_count", True,  True),
-        ("bandpass_full",     "bandpass_hard",  True,  True),
-        ("bge_e2e_rsc_full",  "rsc",            True,  True),
-    ]
-
+    # 1. Qwen2.5-1.5B Suite B Completion (3 independent fact subsets x 3 arms = 9 runs):
+    #    - rsc_no_replay_matched_periodic (EXACT same grad_steps as rsc_periodic_only at every checkpoint!)
+    #    - random_no_replay (Suite B 2x2 cell 1)
+    #    - random_full      (Suite B 2x2 cell 2)
     for seed in CFG["seeds"]:
-        core_qa, step_events, core_idx = build_independent_cohort_stream(qa_all, seed=seed)
-        seed_core_indices[str(seed)] = core_idx
-        bge_events_and_b3 = build_bge_oracle_free_stream(step_events, device="cuda" if torch.cuda.is_available() else "cpu")
-        for arm_name, gmode, u_per, u_swp in arms:
-            r = run_arm(arm_name, gmode, u_per, u_swp, seed, core_qa, step_events, bge_events_and_b3, nq_eval, arc_items, bg_texts, init_cache)
-            results.append(r)
-            save_now()
+        core_qa, step_events, rand_ids, full_idx = build_independent_cohort_stream(qa_all, seed=seed)
+        full_indices_by_seed[str(seed)] = full_idx
+        for arm_name, gmode, u_per, u_swp, match_b in [
+            ("rsc_no_replay_matched_periodic", "rsc",         False, False, True),
+            ("random_no_replay",               "random_gate", False, False, False),
+            ("random_full",                    "random_gate", True,  True,  False),
+        ]:
+            r = run_arm("primary_qwen", arm_name, gmode, u_per, u_swp, match_b, seed, core_qa, step_events, rand_ids, nq_eval, arc_items, bg_texts, init_cache)
+            results.append(r); save_now()
 
-    print("\n=== V5.2 UNIFIED 21-RUN BENCHMARK COMPLETE ===", flush=True)
+    # 2. Cross-Model-Family Validation on HuggingFaceTB/SmolLM2-1.7B (Llama architecture, Seed 42, 3 arms)
+    core_qa_42, step_events_42, rand_ids_42, _ = build_independent_cohort_stream(qa_all, seed=42)
+    for arm_name, gmode, u_per, u_swp, match_b in [
+        ("smollm2_rsc_full",               "rsc",         True,  True,  False),
+        ("smollm2_rsc_no_replay_matched_full", "rsc",     False, False, True),
+        ("smollm2_random_full",            "random_gate", True,  True,  False),
+    ]:
+        r = run_arm("cross_family_llama", arm_name, gmode, u_per, u_swp, match_b, 42, core_qa_42, step_events_42, rand_ids_42, nq_eval, arc_items, bg_texts, init_cache)
+        results.append(r); save_now()
+
+    print("\n=== V5.3 CONVERGENCE SUITE (12 RUNS) COMPLETE ===", flush=True)
 
 
 if __name__ == "__main__":
