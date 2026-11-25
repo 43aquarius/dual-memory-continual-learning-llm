@@ -59,9 +59,11 @@ CFG = json.loads(_cfg_file.read_text(encoding="utf-8")) if _cfg_file.exists() el
 
 # Exact per-checkpoint cumulative grad_steps of `rsc_periodic_only` from Version 11 (verified in v5_2_unified_21_results.json)
 TARGET_RSC_CHECKPOINT_BUDGETS = {
-    42:  {600: 144, 1100: 306, 1600: 414, 2100: 702, 2500: 810},
-    101: {600: 108, 1100: 252, 1600: 360, 2100: 540, 2500: 612},
-    202: {600: 108, 1100: 234, 1600: 342, 2100: 540, 2500: 648},
+    42:  {600: 144, 1100: 306, 1600: 414, 2100: 738, 2500: 810},
+    101: {600: 108, 1100: 252, 1600: 324, 2100: 612, 2500: 612},
+    202: {600: 90,  1100: 234, 1600: 324, 2100: 612, 2500: 648},
+    303: {600: 108, 1100: 252, 1600: 396, 2100: 720, 2500: 756},
+    404: {600: 108, 1100: 270, 1600: 378, 2100: 702, 2500: 738},
 }
 
 
@@ -695,18 +697,138 @@ def run_cl_baseline_arm(arm_name: str, seed: int, core_qa, step_events, nq_eval,
     return summary
 
 
+def run_sciq_rsc_arm(arm_name: str, use_periodic: bool, seed: int, core_qa, step_events,
+                     nq_eval, arc_items, bg_texts, init_cache: Dict, target_ckpt_map: Optional[Dict[int, int]] = None):
+    """Runs RSC + Sparse KV on SciQ Scientific Fact Stream (external validity beyond TriviaQA)."""
+    set_seed(seed)
+    py_rng = random.Random(seed)
+    model_name = CFG["models"]["primary_qwen"]["hf_id"]
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    dtype = torch.bfloat16 if (device == "cuda" and torch.cuda.is_bf16_supported()) else torch.float16
+    t0 = time.time()
+    print(f"\n=== V5.6 SCIQ EXTERNAL TASK ARM={arm_name} | s={seed} ===", flush=True)
+
+    tokenizer = AutoTokenizer.from_pretrained(model_name)
+    if tokenizer.pad_token is None:
+        tokenizer.pad_token = tokenizer.eos_token
+    model = AutoModelForCausalLM.from_pretrained(model_name, torch_dtype=dtype).to(device)
+    cache_key = ("sciq", seed)
+    if cache_key not in init_cache:
+        init_cache[cache_key] = (
+            evaluate_qa_f1(model, tokenizer, nq_eval, device=device),
+            evaluate_arc_seq_loglik(model, tokenizer, arc_items, device=device),
+            evaluate_qa_f1(model, tokenizer, core_qa, device=device),
+        )
+    nq_init, arc_init, core_init = init_cache[cache_key]
+
+    mem_modules, wrappers = inject_sparse_memory_layers(model)
+    for m in mem_modules:
+        m.set_bg_calibration(True)
+    model.eval()
+    with torch.no_grad():
+        for txt in bg_texts:
+            _ = model(**tokenizer(txt, return_tensors="pt", truncation=True, max_length=192).to(device))
+    for m in mem_modules:
+        m.set_bg_calibration(False)
+    optimizer = torch.optim.AdamW([m.mem_vals for m in mem_modules], lr=CFG["models"]["primary_qwen"]["memory_lr"], weight_decay=0.0)
+
+    buf = UnifiedGateBuffer(gate_mode="rsc")
+    grad_steps, new_writes, replay_writes = 0, 0, 0
+    checkpoints = [600, 1100, 1600, 2100, 2500]
+    retention_curve = []
+    ckpt_grad_map: Dict[int, int] = {}
+    early_qa, mid_qa, late_qa = core_qa[:32], core_qa[32:56], core_qa[56:80]
+    last_active_batch: List[EpisodicEntry] = []
+
+    for step in range(2500):
+        buf.tick(step)
+        for kind, kid, q, a in step_events[step]:
+            buf.observe(step, kid, q, a, true_fid=kid, true_kind=kind)
+
+        if (step + 1) % 50 == 0:
+            new_entries = buf.sleep_cycle()
+            if new_entries:
+                last_active_batch = list(new_entries)
+                new_writes += len(new_entries)
+                if use_periodic:
+                    new_ids = {e.key_id for e in new_entries}
+                    prior = [e for e in buf.consolidated_archive if e.key_id not in new_ids]
+                    if prior:
+                        n_rep = min(len(prior), max(4, int(round(len(prior) * 0.30))))
+                        rep = py_rng.sample(prior, n_rep)
+                        replay_writes += len(rep)
+                        comb = new_entries + rep
+                    else:
+                        comb = list(new_entries)
+                    steps_now = math.ceil(len(comb) / 16) * 18
+                else:
+                    comb = list(new_entries)
+                    next_chk = next(c for c in checkpoints if (step + 1) <= c)
+                    cycles_left_incl = max(1, (next_chk - (step + 1)) // 50 + 1)
+                    rem_budget = max(0, target_ckpt_map[next_chk] - grad_steps)
+                    steps_now = min(rem_budget, max(18, rem_budget // cycles_left_incl))
+
+                py_rng.shuffle(comb)
+                gs = train_sleep_exact_steps(model, tokenizer, [(e.question, e.answer) for e in comb], optimizer, steps_now, mem_modules, wrappers, device=device)
+                grad_steps += gs
+
+        if (step + 1) in checkpoints:
+            if not use_periodic and target_ckpt_map is not None:
+                rem = target_ckpt_map[step + 1] - grad_steps
+                if rem > 0 and buf.consolidated_archive:
+                    pool = last_active_batch if last_active_batch else buf.consolidated_archive[-16:]
+                    gs = train_sleep_exact_steps(model, tokenizer, [(e.question, e.answer) for e in pool], optimizer, rem, mem_modules, wrappers, device=device)
+                    grad_steps += gs
+                assert grad_steps == target_ckpt_map[step + 1], f"SciQ budget mismatch at t={step+1}: {grad_steps} != {target_ckpt_map[step+1]}"
+            ckpt_grad_map[step + 1] = grad_steps
+            retention_curve.append({
+                "step": step + 1,
+                "early_f1": round(evaluate_qa_f1(model, tokenizer, early_qa, device=device), 4),
+                "mid_f1": round(evaluate_qa_f1(model, tokenizer, mid_qa, device=device), 4),
+                "late_f1": round(evaluate_qa_f1(model, tokenizer, late_qa, device=device), 4),
+                "grad_steps": grad_steps,
+            })
+
+    tp_core_ids = {next(iter(e.true_fact_ids)) for e in buf.consolidated_archive if len(e.true_fact_ids) == 1 and e.true_kinds == {"core"}}
+    gp = len(tp_core_ids) / max(1, len(buf.consolidated_archive))
+    gr = len(tp_core_ids) / max(1, len(core_qa))
+    gf1 = (2 * gp * gr / (gp + gr)) if (gp + gr) > 0 else 0.0
+    nq_final = evaluate_qa_f1(model, tokenizer, nq_eval, device=device)
+    arc_final = evaluate_arc_seq_loglik(model, tokenizer, arc_items, device=device)
+    core_final = evaluate_qa_f1(model, tokenizer, core_qa, device=device)
+    early_final = retention_curve[-1]["early_f1"]
+    summary = {
+        "model": model_name, "dataset": "allenai/sciq", "arm": arm_name, "seed": seed,
+        "nq_init": round(nq_init, 4), "nq_final": round(nq_final, 4),
+        "arc_init": round(arc_init, 4), "arc_final": round(arc_final, 4),
+        "seen_core_init": round(core_init, 4), "seen_core_final": round(core_final, 4),
+        "seen_early_final": round(early_final, 4),
+        "bwt_early_600_to_2500": round(early_final - retention_curve[0]["early_f1"], 4),
+        "gate_f1_pure": round(gf1, 4),
+        "grad_steps": grad_steps,
+        "wall_min": round((time.time() - t0) / 60.0, 2),
+        "retention_curve": retention_curve,
+    }
+    print(f"[DONE {arm_name} | s={seed}] Core={core_final:.4f} Early={early_final:.4f} NQ={nq_final:.4f} grad={grad_steps} wall={summary['wall_min']}m", flush=True)
+    del model
+    torch.cuda.empty_cache()
+    return summary, ckpt_grad_map
+
+
 def main():
     qa_all, nq_eval, arc_items, bg_texts = load_base_datasets()
+    sciq_ds = load_dataset("allenai/sciq", split="train[:2000]")
+    sciq_all = [(ex["question"], ex["correct_answer"]) for ex in sciq_ds if ex["question"] and ex["correct_answer"]]
     init_cache: Dict = {}
     results: List[Dict] = []
 
     def save_now():
-        with open("v5_5_strict_2x2_and_baselines.json", "w") as f:
+        with open("v5_6_checkpoint_2x2_and_sciq.json", "w") as f:
             json.dump(results, f, indent=2)
 
-    for seed in [42, 101, 202]:
+    # P0: 5-Seed Checkpoint-Wise Bit-Exact 4-Way 2x2 Random Gate Cells (df=4!)
+    for seed in [42, 101, 202, 303, 404]:
         core_qa, step_events, rand_ids = build_independent_cohort_stream(qa_all, seed=seed)
-        # 1. 4-Way Strictly Budget-Matched Random Gate Cells
         for arm_name, u_per in [
             ("random_periodic_strict_matched", True),
             ("random_norep_strict_matched",    False),
@@ -714,12 +836,17 @@ def main():
             results.append(run_strict_4way_random_arm(arm_name, u_per, seed, core_qa, step_events, rand_ids, nq_eval, arc_items, bg_texts, init_cache))
             save_now()
 
-        # 2. Representative CL Baselines (EWC+LoRA, LoRA+ER, RSC+Sleep+LoRA)
-        for bl_arm in ["online_ewc_lora", "online_lora_er", "rsc_sleep_lora"]:
-            results.append(run_cl_baseline_arm(bl_arm, seed, core_qa, step_events, nq_eval, arc_items, bg_texts, init_cache))
-            save_now()
+    # P1: 3-Seed External Validity Task on allenai/sciq (Scientific QA Stream)
+    for seed in [42, 101, 202]:
+        core_sq, ev_sq, _ = build_independent_cohort_stream(sciq_all, seed=seed)
+        res_per, sciq_ckpt_map = run_sciq_rsc_arm("sciq_rsc_periodic", True, seed, core_sq, ev_sq, nq_eval, arc_items, bg_texts, init_cache)
+        results.append(res_per)
+        save_now()
+        res_norep, _ = run_sciq_rsc_arm("sciq_rsc_norep_matched", False, seed, core_sq, ev_sq, nq_eval, arc_items, bg_texts, init_cache, target_ckpt_map=sciq_ckpt_map)
+        results.append(res_norep)
+        save_now()
 
-    print("\n=== V5.5 15-RUN STRICT 2x2 & BASELINES COMPLETE ===", flush=True)
+    print("\n=== V5.6 16-RUN CHECKPOINT-WISE 2x2 & SCIQ EXTERNAL TASK COMPLETE ===", flush=True)
 
 
 if __name__ == "__main__":
