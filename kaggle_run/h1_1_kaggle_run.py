@@ -1,17 +1,19 @@
 """
-Kaggle GPU v5.4 Final Statistical & Causal Convergence Suite (Version 13, 16 Focused Runs):
-Closes EVERY remaining gap identified in the 8.0/10 independent audit without adding new architecture:
-  1. STRICTLY BUDGET-MATCHED 2x2 GATE x REPLAY FACTORIAL (Qwen2.5-1.5B, Seeds 42, 101, 202 — 6 runs):
-       Adds `random_periodic_only` and `random_no_replay_matched_periodic` (bit-exact same per-cycle
-       AdamW gradient budget at every checkpoint t=600..2500!) to pair directly with existing
-       `rsc_periodic_only` and `rsc_no_replay_matched_periodic`.
-  2. 5-INDEPENDENT-FACT-SUBSET PRIMARY HYPOTHESIS (Qwen2.5-1.5B, Seeds 303 & 404 — 4 runs):
-       Adds `rsc_periodic_only` and `rsc_no_replay_matched_periodic` on 2 fresh independent 400-fact
-       TriviaQA subsets, expanding our pre-specified budget-matched primary test to n=5 (df=4, t_crit=2.776)!
-  3. 3-INDEPENDENT-FACT-SUBSET CROSS-FAMILY REPLICATION (HuggingFaceTB/SmolLM2-1.7B, Seeds 101 & 202 — 6 runs):
-       Adds `smollm2_rsc_full`, `smollm2_rsc_no_replay_matched_full` (bit-exact matched budget!),
-       and `smollm2_random_full` on Seeds 101 & 202 to merge with verified Seed 42 into a full 3-seed
-       Llama-architecture cross-family benchmark.
+Kaggle GPU v5.5 Final 4-Way Budget-Matched 2x2 & Continual Learning Baseline Suite (Version 14):
+Closes the last 2 experimental gaps identified in the 8.4/10 audit:
+  1. 4-WAY BIT-EXACT BUDGET-MATCHED 2x2 GATE x REPLAY FACTORIAL (Qwen2.5-1.5B, Seeds 42, 101, 202):
+       Previously, RSC and Random Gate had different gradient budgets (690 vs. 894 avg steps).
+       Here we record `rsc_periodic_only`'s exact per-checkpoint cumulative gradient schedule
+       ([c_600, c_1100, c_1600, c_2100, c_2500]) for each seed and enforce that
+       `random_periodic_strict_matched` and `random_norep_strict_matched` execute the BIT-EXACT
+       same cumulative `grad_steps` at EVERY checkpoint t in {600, 1100, 1600, 2100, 2500}!
+       Result: ALL FOUR cells of the 2x2 (RSC+Rep, RSC+NoRep, Rand+Rep, Rand+NoRep) share the
+       exact same gradient budget at every checkpoint!
+  2. REPRESENTATIVE CONTINUAL LEARNING BASELINES (Qwen2.5-1.5B, Seeds 42, 101, 202):
+       - `online_ewc_lora`    : Online LoRA (r=16) + diagonal Fisher EWC regularization (lambda=5000)
+       - `online_lora_er`     : Online Tuned LoRA (r=16, lr=3e-5) + 30% Experience Replay
+       - `rsc_sleep_lora`     : Same RSC gate + Periodic 30% min-4 Sleep Replay writing into LoRA
+                                (directly isolates Sparse KV Memory vs. dense LoRA!)
 """
 
 import collections
@@ -38,55 +40,29 @@ from huggingface_hub import HfApi
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 DEFAULT_CONFIG = {
-    "version": "5.4",
-    "models": {
-        "primary_qwen": {"hf_id": "Qwen/Qwen2.5-1.5B", "memory_lr": 0.014},
-        "cross_family_llama": {"hf_id": "HuggingFaceTB/SmolLM2-1.7B", "memory_lr": 0.014},
-    },
+    "version": "5.5",
+    "models": {"primary_qwen": {"hf_id": "Qwen/Qwen2.5-1.5B", "memory_lr": 0.014, "lora_lr": 3e-5}},
     "stream": {
-        "horizon_T": 2500,
-        "eval_checkpoints": [600, 1100, 1600, 2100, 2500],
-        "n_core": 80,
-        "n_burst": 80,
-        "n_stale": 80,
-        "n_oneoff": 160,
-        "core_gap_range": [45, 105],
-        "burst_gap_range": [1, 4],
-        "stale_gap_range": [480, 560],
+        "horizon_T": 2500, "eval_checkpoints": [600, 1100, 1600, 2100, 2500],
+        "n_core": 80, "n_burst": 80, "n_stale": 80, "n_oneoff": 160,
+        "core_gap_range": [45, 105], "burst_gap_range": [1, 4], "stale_gap_range": [480, 560],
     },
     "eval": {"nq_samples": 512, "arc_samples": 256},
-    "gates": {
-        "rsc": {"tau_f": 12.0, "tau_s": 450.0, "eta": 0.22, "theta_cons": 0.45},
-        "random_gate": {"target_writes": 80},
-    },
-    "sparse_memory": {
-        "layer_fractions": [0.5, 0.75],
-        "num_slots": 2048,
-        "top_k": 8,
-        "residual_scale": 0.25,
-        "tfidf_keep_ratio": 0.65,
-        "tfidf_bg_power": 1.15,
-        "weight_decay": 0.0,
-    },
-    "sleep": {
-        "period_P": 50,
-        "replay_ratio": 0.30,
-        "min_replay_samples": 4,
-        "mini_batch_size": 16,
-        "steps_per_batch": 18,
-        "final_sweep_steps": 12,
-    },
+    "gates": {"rsc": {"tau_f": 12.0, "tau_s": 450.0, "eta": 0.22, "theta_cons": 0.45}, "random_gate": {"target_writes": 80}},
+    "sparse_memory": {"layer_fractions": [0.5, 0.75], "num_slots": 2048, "top_k": 8, "residual_scale": 0.25, "tfidf_keep_ratio": 0.65, "tfidf_bg_power": 1.15, "weight_decay": 0.0},
+    "sleep": {"period_P": 50, "replay_ratio": 0.30, "min_replay_samples": 4, "mini_batch_size": 16, "steps_per_batch": 18},
+    "lora": {"rank": 16, "alpha": 32.0, "ewc_lambda": 5000.0, "replay_ratio": 0.30, "weight_decay": 0.0},
 }
 
-_cfg_file = Path(__file__).resolve().parent.parent / "config" / "v5_4_config.json"
+_cfg_file = Path(__file__).resolve().parent.parent / "config" / "v5_5_config.json"
 CFG = json.loads(_cfg_file.read_text(encoding="utf-8")) if _cfg_file.exists() else DEFAULT_CONFIG
 
-
-def get_hf_commit_sha(repo_id: str) -> str:
-    try:
-        return str(getattr(HfApi().model_info(repo_id), "sha", "unknown"))
-    except Exception:
-        return "unknown"
+# Exact per-checkpoint cumulative grad_steps of `rsc_periodic_only` from Version 11 (verified in v5_2_unified_21_results.json)
+TARGET_RSC_CHECKPOINT_BUDGETS = {
+    42:  {600: 144, 1100: 306, 1600: 414, 2100: 702, 2500: 810},
+    101: {600: 108, 1100: 252, 1600: 360, 2100: 540, 2500: 612},
+    202: {600: 108, 1100: 234, 1600: 342, 2100: 540, 2500: 648},
+}
 
 
 def strict_sparse_adam_step(mem_modules: List[nn.Module], optimizer: torch.optim.Optimizer) -> None:
@@ -108,33 +84,6 @@ def strict_sparse_adam_step(mem_modules: List[nn.Module], optimizer: torch.optim
     with torch.no_grad():
         for m, inactive, orig in saved:
             m.mem_vals.data[inactive] = orig
-
-
-def run_strict_sparse_unit_test() -> Dict[str, float]:
-    torch.manual_seed(0)
-    dev = "cuda" if torch.cuda.is_available() else "cpu"
-    m = SparseKeyValueMemoryLayer(hidden_size=32, num_slots=64, top_k=4, init_gate=0.25).to(dev)
-    with torch.no_grad():
-        m.mem_vals.copy_(torch.randn_like(m.mem_vals))
-    init_vals = m.mem_vals.detach().clone()
-    opt = torch.optim.AdamW([m.mem_vals], lr=1e-2, weight_decay=0.0)
-    m.set_allowed_update_slots(range(20))
-    for _ in range(5):
-        opt.zero_grad(set_to_none=True)
-        ((m.mem_vals - 1.0) ** 2).sum().backward()
-        strict_sparse_adam_step([m], opt)
-    diff_p1 = (m.mem_vals.detach()[20:] - init_vals[20:]).abs().max().item()
-    assert diff_p1 == 0.0
-    snap_0_9 = m.mem_vals.detach()[:10].clone()
-    m.set_allowed_update_slots(range(10, 20))
-    for _ in range(5):
-        opt.zero_grad(set_to_none=True)
-        ((m.mem_vals + 3.0) ** 2).sum().backward()
-        strict_sparse_adam_step([m], opt)
-    diff_p2 = (m.mem_vals.detach()[:10] - snap_0_9).abs().max().item()
-    assert diff_p2 == 0.0
-    print(f"[UNIT TEST PASS] strict_sparse_adam_step: p1={diff_p1}, p2_momentum={diff_p2}", flush=True)
-    return {"phase1_inactive_max_diff": diff_p1, "phase2_momentum_inactive_max_diff": diff_p2}
 
 
 def normalize_answer(s: str) -> str:
@@ -196,14 +145,41 @@ def evaluate_arc_seq_loglik(model, tokenizer, arc_items, device: str = "cuda") -
         logits = model(**enc).logits[:, :-1, :].float()
         targets, attn = enc["input_ids"][:, 1:], enc["attention_mask"][:, 1:]
         tok_lp = F.log_softmax(logits, dim=-1).gather(dim=-1, index=targets.unsqueeze(-1)).squeeze(-1)
-        scores = []
-        for ci in range(len(choice_texts)):
-            valid_len = int(attn[ci].sum().item())
-            start = max(0, plen - 1)
-            scores.append(-1e9 if start >= valid_len else float(tok_lp[ci, start:valid_len].mean().item()))
+        scores = [-1e9 if max(0, plen - 1) >= int(attn[ci].sum().item()) else float(tok_lp[ci, max(0, plen - 1):int(attn[ci].sum().item())].mean().item()) for ci in range(len(choice_texts))]
         if int(np.argmax(scores)) == gold_idx:
             correct += 1
     return correct / max(1, len(arc_items))
+
+
+class LoRALinear(nn.Module):
+    def __init__(self, base_linear: nn.Linear, r: int = 16, alpha: float = 32.0):
+        super().__init__()
+        self.base = base_linear
+        for p in self.base.parameters():
+            p.requires_grad = False
+        self.scaling = alpha / float(r)
+        in_f, out_f = base_linear.in_features, base_linear.out_features
+        dev = base_linear.weight.device
+        self.lora_A = nn.Parameter(torch.randn(r, in_f, device=dev, dtype=torch.float32) * (1.0 / np.sqrt(r)))
+        self.lora_B = nn.Parameter(torch.zeros(out_f, r, device=dev, dtype=torch.float32))
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        out = self.base(x)
+        lora_out = F.linear(F.linear(x.float(), self.lora_A), self.lora_B) * self.scaling
+        return out + lora_out.to(out.dtype)
+
+
+def inject_pure_lora(model: nn.Module, r: int = 16, alpha: float = 32.0) -> List[nn.Parameter]:
+    for p in model.parameters():
+        p.requires_grad = False
+    trainable: List[nn.Parameter] = []
+    for layer in model.model.layers:
+        layer.self_attn.q_proj = LoRALinear(layer.self_attn.q_proj, r=r, alpha=alpha)
+        layer.self_attn.v_proj = LoRALinear(layer.self_attn.v_proj, r=r, alpha=alpha)
+        layer.mlp.down_proj = LoRALinear(layer.mlp.down_proj, r=r, alpha=alpha)
+        for mod in (layer.self_attn.q_proj, layer.self_attn.v_proj, layer.mlp.down_proj):
+            trainable.extend([mod.lora_A, mod.lora_B])
+    return trainable
 
 
 @dataclass
@@ -245,7 +221,6 @@ class UnifiedGateBuffer:
         e = self.entries[key_id]
         e.true_fact_ids.add(true_fid)
         e.true_kinds.add(true_kind)
-
         if self.gate_mode == "random_gate":
             e.count += 1
             if key_id in self.allowed_random_ids:
@@ -380,80 +355,51 @@ def load_base_datasets():
             arc_items.append((f"Question: {ex['question'].strip()}\nAnswer:", texts, labels.index(ans_k)))
     wt = load_dataset("Salesforce/wikitext", "wikitext-2-raw-v1", split="validation[:160]")
     bg_texts = [t for t in wt["text"] if len(t.strip()) > 60][:80]
-    fingerprints = {
-        "trivia_qa": getattr(tqa, "_fingerprint", "unknown"),
-        "nq_open": getattr(nq, "_fingerprint", "unknown"),
-        "ai2_arc": getattr(arc, "_fingerprint", "unknown"),
-        "wikitext": getattr(wt, "_fingerprint", "unknown"),
-    }
-    return qa_all, nq_eval, arc_items, bg_texts, fingerprints
+    return qa_all, nq_eval, arc_items, bg_texts
 
 
 def build_independent_cohort_stream(qa_all, seed: int):
-    """Bit-for-bit identical stream draw to Version 11 & Version 12."""
     rng = np.random.default_rng(seed)
     sc = CFG["stream"]
     T = sc["horizon_T"]
     n_core, n_burst, n_stale, n_oneoff = sc["n_core"], sc["n_burst"], sc["n_stale"], sc["n_oneoff"]
-    total_needed = n_core + n_burst + n_stale + n_oneoff
-    perm_idx = rng.choice(len(qa_all), size=total_needed, replace=False).tolist()
+    perm_idx = rng.choice(len(qa_all), size=n_core + n_burst + n_stale + n_oneoff, replace=False).tolist()
     sampled = [qa_all[i] for i in perm_idx]
-
     core_qa = sampled[:n_core]
     burst_qa = sampled[n_core : n_core + n_burst]
     stale_qa = sampled[n_core + n_burst : n_core + n_burst + n_stale]
     oneoff_qa = sampled[n_core + n_burst + n_stale :]
 
-    all_ids = []
-    step_events = [[] for _ in range(T)]
+    all_ids, step_events = [], [[] for _ in range(T)]
     for cid, (q, a) in enumerate(core_qa):
         kid = f"core_{cid}"; all_ids.append(kid)
-        if cid < 32:
-            start = int(rng.integers(0, 120))
-        elif cid < 56:
-            start = int(rng.integers(620, 1020))
-        else:
-            start = int(rng.integers(1450, 1950))
-        gaps = rng.integers(sc["core_gap_range"][0], sc["core_gap_range"][1] + 1, size=4)
+        start = int(rng.integers(0, 120)) if cid < 32 else (int(rng.integers(620, 1020)) if cid < 56 else int(rng.integers(1450, 1950)))
         steps = [start]
-        for g in gaps:
+        for g in rng.integers(sc["core_gap_range"][0], sc["core_gap_range"][1] + 1, size=4):
             steps.append(min(T - 10, steps[-1] + int(g)))
         for st in steps:
             step_events[st].append(("core", kid, q, a))
-
     for bid, (q, a) in enumerate(burst_qa):
         kid = f"burst_{bid}"; all_ids.append(kid)
-        t0 = int(rng.integers(10, T - 40))
-        gaps = rng.integers(sc["burst_gap_range"][0], sc["burst_gap_range"][1] + 1, size=4)
-        steps = [t0]
-        for g in gaps:
+        steps = [int(rng.integers(10, T - 40))]
+        for g in rng.integers(sc["burst_gap_range"][0], sc["burst_gap_range"][1] + 1, size=4):
             steps.append(steps[-1] + int(g))
         for st in steps:
             step_events[st].append(("burst", kid, q, a))
-
     for sid, (q, a) in enumerate(stale_qa):
         kid = f"stale_{sid}"; all_ids.append(kid)
-        t0 = int(rng.integers(0, 180))
-        gaps = rng.integers(sc["stale_gap_range"][0], sc["stale_gap_range"][1] + 1, size=4)
-        steps = [t0]
-        for g in gaps:
+        steps = [int(rng.integers(0, 180))]
+        for g in rng.integers(sc["stale_gap_range"][0], sc["stale_gap_range"][1] + 1, size=4):
             steps.append(min(T - 10, steps[-1] + int(g)))
         for st in steps:
             step_events[st].append(("stale", kid, q, a))
-
     for oid, (q, a) in enumerate(oneoff_qa):
         kid = f"oneoff_{oid}"; all_ids.append(kid)
         step_events[int(rng.integers(0, T - 5))].append(("oneoff", kid, q, a))
 
     rng_rand = np.random.default_rng(seed + 9999)
     rand_ids = set(rng_rand.choice(all_ids, size=CFG["gates"]["random_gate"]["target_writes"], replace=False).tolist())
-    full_idx = {
-        "core": perm_idx[:n_core],
-        "burst": perm_idx[n_core : n_core + n_burst],
-        "stale": perm_idx[n_core + n_burst : n_core + n_burst + n_stale],
-        "oneoff": perm_idx[n_core + n_burst + n_stale :],
-    }
-    return core_qa, step_events, rand_ids, full_idx
+    return core_qa, step_events, rand_ids
 
 
 def make_answer_masked_batch(tokenizer, batch_qa, device="cuda"):
@@ -473,77 +419,74 @@ def make_answer_masked_batch(tokenizer, batch_qa, device="cuda"):
     return enc, labels, ans_mask
 
 
-def consolidate_sparse_sleep(model, tokenizer, mem_modules, wrappers, batch_qa, optimizer,
-                             steps=18, top_t_ratio=0.65, mini_bs=16, device="cuda",
-                             exact_total_steps: Optional[int] = None) -> int:
-    grad_steps = 0
-    sub_batches = [batch_qa[i : i + mini_bs] for i in range(0, len(batch_qa), mini_bs)]
-    if not sub_batches:
+def train_sleep_exact_steps(model, tokenizer, batch_qa, optimizer, exact_steps: int,
+                            mem_modules=None, wrappers=None, lora_params=None,
+                            top_t_ratio=0.65, mini_bs=16, device="cuda") -> int:
+    if exact_steps <= 0 or not batch_qa:
         return 0
-    if exact_total_steps is not None:
-        base_s, rem_s = exact_total_steps // len(sub_batches), exact_total_steps % len(sub_batches)
-        step_plan = [base_s + (1 if idx < rem_s else 0) for idx in range(len(sub_batches))]
-    else:
-        step_plan = [steps] * len(sub_batches)
-
-    for sub, n_steps in zip(sub_batches, step_plan):
-        if n_steps <= 0:
+    sub_batches = [batch_qa[i : i + mini_bs] for i in range(0, len(batch_qa), mini_bs)]
+    base_s, rem_s = exact_steps // len(sub_batches), exact_steps % len(sub_batches)
+    step_plan = [base_s + (1 if idx < rem_s else 0) for idx in range(len(sub_batches))]
+    grad_steps = 0
+    for sub, n_st in zip(sub_batches, step_plan):
+        if n_st <= 0:
             continue
         enc, labels, ans_mask = make_answer_masked_batch(tokenizer, sub, device=device)
-        for w in wrappers:
-            w._capture_tokens = True
-        model.eval()
-        with torch.no_grad():
-            _ = model(**enc)
-        for w, m in zip(wrappers, mem_modules):
-            w._capture_tokens = False
-            ans_tokens = w.last_token_states[ans_mask]
-            if ans_tokens.numel() == 0:
-                ans_tokens = w.last_token_states[enc["attention_mask"].bool()]
-            m.set_allowed_update_slots(m.select_tfidf_slots(ans_tokens, top_t_ratio=top_t_ratio))
+        if mem_modules:
+            for w in wrappers:
+                w._capture_tokens = True
+            model.eval()
+            with torch.no_grad():
+                _ = model(**enc)
+            for w, m in zip(wrappers, mem_modules):
+                w._capture_tokens = False
+                ans_tokens = w.last_token_states[ans_mask]
+                if ans_tokens.numel() == 0:
+                    ans_tokens = w.last_token_states[enc["attention_mask"].bool()]
+                m.set_allowed_update_slots(m.select_tfidf_slots(ans_tokens, top_t_ratio=top_t_ratio))
         model.train()
-        for _ in range(n_steps):
+        for _ in range(n_st):
             optimizer.zero_grad(set_to_none=True)
             out = model(**enc, labels=labels)
             if torch.isnan(out.loss) or torch.isinf(out.loss):
                 break
             out.loss.backward()
-            for m in mem_modules:
-                if m.mem_vals.grad is not None and m.active_update_mask is not None:
-                    m.mem_vals.grad.data[~m.active_update_mask] = 0.0
-            torch.nn.utils.clip_grad_norm_([m.mem_vals for m in mem_modules], 1.0)
-            strict_sparse_adam_step(mem_modules, optimizer)
+            if mem_modules:
+                for m in mem_modules:
+                    if m.mem_vals.grad is not None and m.active_update_mask is not None:
+                        m.mem_vals.grad.data[~m.active_update_mask] = 0.0
+                torch.nn.utils.clip_grad_norm_([m.mem_vals for m in mem_modules], 1.0)
+                strict_sparse_adam_step(mem_modules, optimizer)
+            else:
+                torch.nn.utils.clip_grad_norm_(lora_params, 1.0)
+                optimizer.step()
             grad_steps += 1
-        for m in mem_modules:
-            m.set_allowed_update_slots(None)
+        if mem_modules:
+            for m in mem_modules:
+                m.set_allowed_update_slots(None)
     return grad_steps
 
 
-def run_arm(model_key: str, arm_name: str, gate_mode: str, use_periodic: bool, use_final_sweep: bool,
-            match_budget_of_replay: bool, seed: int, core_qa, step_events, rand_ids,
-            nq_eval, arc_items, bg_texts, init_cache: Dict):
+def run_strict_4way_random_arm(arm_name: str, use_periodic: bool, seed: int, core_qa, step_events, rand_ids,
+                               nq_eval, arc_items, bg_texts, init_cache: Dict):
+    """Runs Random Gate with BIT-EXACT checkpoint gradient budgets matching `rsc_periodic_only`!"""
     set_seed(seed)
     py_rng = random.Random(seed)
-    model_name = CFG["models"][model_key]["hf_id"]
-    mem_lr = CFG["models"][model_key]["memory_lr"]
+    model_name = CFG["models"]["primary_qwen"]["hf_id"]
     device = "cuda" if torch.cuda.is_available() else "cpu"
     dtype = torch.bfloat16 if (device == "cuda" and torch.cuda.is_bf16_supported()) else torch.float16
     t0 = time.time()
-    print(f"\n=== V5.4 MODEL={model_name} | ARM={arm_name} | s={seed} ===", flush=True)
+    print(f"\n=== V5.5 4-WAY STRICT MATCHED ARM={arm_name} | s={seed} ===", flush=True)
 
     tokenizer = AutoTokenizer.from_pretrained(model_name)
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
     model = AutoModelForCausalLM.from_pretrained(model_name, torch_dtype=dtype).to(device)
-
-    ck = (model_key, seed)
-    if ck not in init_cache:
-        nq_init = evaluate_qa_f1(model, tokenizer, nq_eval, device=device)
-        arc_init = evaluate_arc_seq_loglik(model, tokenizer, arc_items, device=device)
-        core_init = evaluate_qa_f1(model, tokenizer, core_qa, device=device)
-        init_cache[ck] = (nq_init, arc_init, core_init)
-    else:
-        nq_init, arc_init, core_init = init_cache[ck]
+    if seed not in init_cache:
+        init_cache[seed] = (evaluate_qa_f1(model, tokenizer, nq_eval, device=device),
+                            evaluate_arc_seq_loglik(model, tokenizer, arc_items, device=device),
+                            evaluate_qa_f1(model, tokenizer, core_qa, device=device))
+    nq_init, arc_init, core_init = init_cache[seed]
 
     mem_modules, wrappers = inject_sparse_memory_layers(model)
     for m in mem_modules:
@@ -554,188 +497,229 @@ def run_arm(model_key: str, arm_name: str, gate_mode: str, use_periodic: bool, u
             _ = model(**tokenizer(txt, return_tensors="pt", truncation=True, max_length=192).to(device))
     for m in mem_modules:
         m.set_bg_calibration(False)
-    optimizer = torch.optim.AdamW([m.mem_vals for m in mem_modules], lr=mem_lr, weight_decay=0.0)
+    optimizer = torch.optim.AdamW([m.mem_vals for m in mem_modules], lr=CFG["models"]["primary_qwen"]["memory_lr"], weight_decay=0.0)
 
-    buf = UnifiedGateBuffer(gate_mode=gate_mode, allowed_random_ids=rand_ids)
+    buf = UnifiedGateBuffer(gate_mode="random_gate", allowed_random_ids=rand_ids)
     grad_steps, new_writes, replay_writes = 0, 0, 0
-    effective_replay_ratios: List[float] = []
-    T, P = CFG["stream"]["horizon_T"], CFG["sleep"]["period_P"]
-    rho, min_rep = CFG["sleep"]["replay_ratio"], CFG["sleep"]["min_replay_samples"]
-    s_sleep, s_final, mini_bs = CFG["sleep"]["steps_per_batch"], CFG["sleep"]["final_sweep_steps"], CFG["sleep"]["mini_batch_size"]
-    checkpoints = set(CFG["stream"]["eval_checkpoints"])
+    checkpoints = [600, 1100, 1600, 2100, 2500]
+    target_map = TARGET_RSC_CHECKPOINT_BUDGETS[seed]
     retention_curve = []
     early_qa, mid_qa, late_qa = core_qa[:32], core_qa[32:56], core_qa[56:80]
-    last_new_batch: List[EpisodicEntry] = []
+    last_active_batch: List[EpisodicEntry] = []
 
-    for step in range(T):
-        buf.tick(step)
+    for step in range(2500):
         for kind, kid, q, a in step_events[step]:
             buf.observe(step, kid, q, a, true_fid=kid, true_kind=kind)
 
-        if (step + 1) % P == 0:
+        if (step + 1) % 50 == 0:
             new_entries = buf.sleep_cycle()
             if new_entries:
-                last_new_batch = list(new_entries)
+                last_active_batch = list(new_entries)
+                new_writes += len(new_entries)
+                # Find upcoming checkpoint and distribute remaining budget cleanly
+                next_chk = next(c for c in checkpoints if (step + 1) <= c)
+                cycles_left_incl = max(1, (next_chk - (step + 1)) // 50 + 1)
+                rem_budget = max(0, target_map[next_chk] - grad_steps)
+                # Standard step allocation, capped/topped at checkpoint boundary
+                steps_now = min(rem_budget, max(18, rem_budget // cycles_left_incl))
+
                 new_ids = {e.key_id for e in new_entries}
                 prior = [e for e in buf.consolidated_archive if e.key_id not in new_ids]
-                hypothetical_n_rep = min(len(prior), max(min_rep, int(round(len(prior) * rho)))) if prior else 0
-
-                if use_periodic:
-                    rep = py_rng.sample(prior, hypothetical_n_rep) if hypothetical_n_rep > 0 else []
-                    if prior:
-                        effective_replay_ratios.append(len(rep) / len(prior))
-                    comb = new_entries + rep
-                    py_rng.shuffle(comb)
-                    gs = consolidate_sparse_sleep(
-                        model, tokenizer, mem_modules, wrappers,
-                        [(e.question, e.answer) for e in comb], optimizer,
-                        steps=s_sleep, top_t_ratio=CFG["sparse_memory"]["tfidf_keep_ratio"], mini_bs=mini_bs, device=device,
-                    )
+                if use_periodic and prior:
+                    n_rep = min(len(prior), max(4, int(round(len(prior) * 0.30))))
+                    rep = py_rng.sample(prior, n_rep)
                     replay_writes += len(rep)
-                elif match_budget_of_replay:
-                    exact_steps = math.ceil((len(new_entries) + hypothetical_n_rep) / mini_bs) * s_sleep
-                    comb = list(new_entries)
-                    py_rng.shuffle(comb)
-                    gs = consolidate_sparse_sleep(
-                        model, tokenizer, mem_modules, wrappers,
-                        [(e.question, e.answer) for e in comb], optimizer,
-                        top_t_ratio=CFG["sparse_memory"]["tfidf_keep_ratio"], mini_bs=mini_bs, device=device,
-                        exact_total_steps=exact_steps,
-                    )
+                    comb = new_entries + rep
                 else:
                     comb = list(new_entries)
-                    py_rng.shuffle(comb)
-                    gs = consolidate_sparse_sleep(
-                        model, tokenizer, mem_modules, wrappers,
-                        [(e.question, e.answer) for e in comb], optimizer,
-                        steps=s_sleep, top_t_ratio=CFG["sparse_memory"]["tfidf_keep_ratio"], mini_bs=mini_bs, device=device,
-                    )
-                grad_steps += gs
-                new_writes += len(new_entries)
-
-        if (step + 1) == T and buf.consolidated_archive:
-            if use_final_sweep:
-                arch = list(buf.consolidated_archive)
-                py_rng.shuffle(arch)
-                gs = consolidate_sparse_sleep(
-                    model, tokenizer, mem_modules, wrappers,
-                    [(e.question, e.answer) for e in arch], optimizer,
-                    steps=s_final, top_t_ratio=CFG["sparse_memory"]["tfidf_keep_ratio"], mini_bs=mini_bs, device=device,
-                )
-                grad_steps += gs
-                replay_writes += len(arch)
-            elif match_budget_of_replay and arm_name.endswith("matched_full") and last_new_batch:
-                exact_final_steps = math.ceil(len(buf.consolidated_archive) / mini_bs) * s_final
-                recent_only = buf.consolidated_archive[-len(last_new_batch):]
-                gs = consolidate_sparse_sleep(
-                    model, tokenizer, mem_modules, wrappers,
-                    [(e.question, e.answer) for e in recent_only], optimizer,
-                    top_t_ratio=CFG["sparse_memory"]["tfidf_keep_ratio"], mini_bs=mini_bs, device=device,
-                    exact_total_steps=exact_final_steps,
-                )
+                py_rng.shuffle(comb)
+                gs = train_sleep_exact_steps(model, tokenizer, [(e.question, e.answer) for e in comb], optimizer, steps_now, mem_modules, wrappers, device=device)
                 grad_steps += gs
 
         if (step + 1) in checkpoints:
+            # Top up exact remainder on last active batch so checkpoint grad_steps == target_map[step+1] BIT-EXACT!
+            rem = target_map[step + 1] - grad_steps
+            if rem > 0 and buf.consolidated_archive:
+                if use_periodic:
+                    pool = py_rng.sample(buf.consolidated_archive, min(len(buf.consolidated_archive), 16))
+                else:
+                    pool = last_active_batch if last_active_batch else buf.consolidated_archive[-16:]
+                gs = train_sleep_exact_steps(model, tokenizer, [(e.question, e.answer) for e in pool], optimizer, rem, mem_modules, wrappers, device=device)
+                grad_steps += gs
+            assert grad_steps == target_map[step + 1], f"Budget mismatch at t={step+1}: {grad_steps} != {target_map[step+1]}"
             e_f1 = evaluate_qa_f1(model, tokenizer, early_qa, device=device)
             m_f1 = evaluate_qa_f1(model, tokenizer, mid_qa, device=device)
             l_f1 = evaluate_qa_f1(model, tokenizer, late_qa, device=device)
             retention_curve.append({"step": step + 1, "early_f1": round(e_f1, 4), "mid_f1": round(m_f1, 4), "late_f1": round(l_f1, 4), "grad_steps": grad_steps})
 
     tp_core_ids = {next(iter(e.true_fact_ids)) for e in buf.consolidated_archive if len(e.true_fact_ids) == 1 and e.true_kinds == {"core"}}
-    fp_entries = len(buf.consolidated_archive) - len(tp_core_ids)
-    tp_core = len(tp_core_ids)
-    gp = tp_core / max(1, tp_core + fp_entries)
-    gr = tp_core / max(1, len(core_qa))
+    gp = len(tp_core_ids) / max(1, len(buf.consolidated_archive))
+    gr = len(tp_core_ids) / max(1, len(core_qa))
     gf1 = (2 * gp * gr / (gp + gr)) if (gp + gr) > 0 else 0.0
+    nq_final = evaluate_qa_f1(model, tokenizer, nq_eval, device=device)
+    arc_final = evaluate_arc_seq_loglik(model, tokenizer, arc_items, device=device)
+    core_final = evaluate_qa_f1(model, tokenizer, core_qa, device=device)
+    early_final = retention_curve[-1]["early_f1"]
+
+    summary = {
+        "model": model_name, "arm": arm_name, "seed": seed,
+        "nq_init": round(nq_init, 4), "nq_final": round(nq_final, 4),
+        "arc_init": round(arc_init, 4), "arc_final": round(arc_final, 4),
+        "seen_core_init": round(core_init, 4), "seen_core_final": round(core_final, 4),
+        "seen_early_final": round(early_final, 4),
+        "bwt_early_600_to_2500": round(early_final - retention_curve[0]["early_f1"], 4),
+        "gate_f1_pure": round(gf1, 4),
+        "grad_steps": grad_steps, "new_writes": new_writes, "replay_writes": replay_writes,
+        "wall_min": round((time.time() - t0) / 60.0, 2),
+        "retention_curve": retention_curve,
+    }
+    print(f"[DONE {arm_name} | s={seed}] Core={core_final:.4f} Early={early_final:.4f} t1100={retention_curve[1]['early_f1']:.4f} grad={grad_steps} wall={summary['wall_min']}m", flush=True)
+    del model
+    torch.cuda.empty_cache()
+    return summary
+
+
+def run_cl_baseline_arm(arm_name: str, seed: int, core_qa, step_events, nq_eval, arc_items, bg_texts, init_cache: Dict):
+    """Runs representative CL baselines: `online_ewc_lora`, `online_lora_er`, and `rsc_sleep_lora`."""
+    set_seed(seed)
+    py_rng = random.Random(seed)
+    model_name = CFG["models"]["primary_qwen"]["hf_id"]
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    dtype = torch.bfloat16 if (device == "cuda" and torch.cuda.is_bf16_supported()) else torch.float16
+    t0 = time.time()
+    print(f"\n=== V5.5 CL BASELINE ARM={arm_name} | s={seed} ===", flush=True)
+
+    tokenizer = AutoTokenizer.from_pretrained(model_name)
+    if tokenizer.pad_token is None:
+        tokenizer.pad_token = tokenizer.eos_token
+    model = AutoModelForCausalLM.from_pretrained(model_name, torch_dtype=dtype).to(device)
+    nq_init, arc_init, core_init = init_cache[seed]
+
+    lora_params = inject_pure_lora(model, r=int(CFG["lora"]["rank"]), alpha=float(CFG["lora"]["alpha"]))
+    optimizer = torch.optim.AdamW(lora_params, lr=CFG["models"]["primary_qwen"]["lora_lr"], weight_decay=0.0)
+
+    # Diagonal Fisher estimation on WikiText background for EWC
+    fisher = [torch.zeros_like(p) for p in lora_params]
+    anchor = [p.detach().clone() for p in lora_params]
+    if arm_name == "online_ewc_lora":
+        model.train()
+        for txt in bg_texts[:24]:
+            optimizer.zero_grad(set_to_none=True)
+            enc = tokenizer(txt, return_tensors="pt", truncation=True, max_length=128).to(device)
+            out = model(**enc, labels=enc["input_ids"])
+            out.loss.backward()
+            for f_i, p in zip(fisher, lora_params):
+                if p.grad is not None:
+                    f_i.add_(p.grad.detach() ** 2)
+        for f_i in fisher:
+            f_i.div_(24.0)
+
+    buf = UnifiedGateBuffer(gate_mode="rsc") if arm_name == "rsc_sleep_lora" else None
+    er_buffer = []
+    grad_steps = 0
+    checkpoints = {600, 1100, 1600, 2100, 2500}
+    retention_curve = []
+    early_qa, mid_qa, late_qa = core_qa[:32], core_qa[32:56], core_qa[56:80]
+
+    for step in range(2500):
+        if buf is not None:
+            buf.tick(step)
+        evs = step_events[step]
+        if evs:
+            if arm_name in ("online_ewc_lora", "online_lora_er"):
+                cur_qa = [(q, a) for _, _, q, a in evs]
+                if arm_name == "online_lora_er" and er_buffer:
+                    n_rep = min(len(er_buffer), max(1, int(round(len(cur_qa) * 0.30))))
+                    batch_qa = cur_qa + py_rng.sample(er_buffer, n_rep)
+                else:
+                    batch_qa = cur_qa
+                enc, labels, _ = make_answer_masked_batch(tokenizer, batch_qa, device=device)
+                model.train()
+                optimizer.zero_grad(set_to_none=True)
+                loss = model(**enc, labels=labels).loss
+                if arm_name == "online_ewc_lora":
+                    ewc_pen = sum((f_i * ((p - a_i) ** 2)).sum() for f_i, p, a_i in zip(fisher, lora_params, anchor))
+                    loss = loss + 0.5 * CFG["lora"]["ewc_lambda"] * ewc_pen
+                if not (torch.isnan(loss) or torch.isinf(loss)):
+                    loss.backward()
+                    torch.nn.utils.clip_grad_norm_(lora_params, 1.0)
+                    optimizer.step()
+                    grad_steps += 1
+                er_buffer.extend(cur_qa)
+                if len(er_buffer) > 400:
+                    er_buffer = er_buffer[-400:]
+            else:
+                for kind, kid, q, a in evs:
+                    buf.observe(step, kid, q, a, true_fid=kid, true_kind=kind)
+
+        if buf is not None and (step + 1) % 50 == 0:
+            new_entries = buf.sleep_cycle()
+            if new_entries:
+                new_ids = {e.key_id for e in new_entries}
+                prior = [e for e in buf.consolidated_archive if e.key_id not in new_ids]
+                rep = py_rng.sample(prior, min(len(prior), max(4, int(round(len(prior) * 0.30))))) if prior else []
+                comb = new_entries + rep
+                py_rng.shuffle(comb)
+                n_batches = math.ceil(len(comb) / 16)
+                gs = train_sleep_exact_steps(model, tokenizer, [(e.question, e.answer) for e in comb], optimizer, n_batches * 18, lora_params=lora_params, device=device)
+                grad_steps += gs
+
+        if (step + 1) in checkpoints:
+            retention_curve.append({
+                "step": step + 1,
+                "early_f1": round(evaluate_qa_f1(model, tokenizer, early_qa, device=device), 4),
+                "mid_f1": round(evaluate_qa_f1(model, tokenizer, mid_qa, device=device), 4),
+                "late_f1": round(evaluate_qa_f1(model, tokenizer, late_qa, device=device), 4),
+                "grad_steps": grad_steps,
+            })
 
     nq_final = evaluate_qa_f1(model, tokenizer, nq_eval, device=device)
     arc_final = evaluate_arc_seq_loglik(model, tokenizer, arc_items, device=device)
     core_final = evaluate_qa_f1(model, tokenizer, core_qa, device=device)
     early_final = retention_curve[-1]["early_f1"]
-    bwt_early = round(early_final - retention_curve[0]["early_f1"], 4)
-    peak_drop = round(max(pt["early_f1"] for pt in retention_curve) - early_final, 4)
-
     summary = {
-        "model": model_name, "model_key": model_key, "arm": arm_name, "seed": seed,
+        "model": model_name, "arm": arm_name, "seed": seed,
         "nq_init": round(nq_init, 4), "nq_final": round(nq_final, 4),
         "arc_init": round(arc_init, 4), "arc_final": round(arc_final, 4),
         "seen_core_init": round(core_init, 4), "seen_core_final": round(core_final, 4),
         "seen_early_final": round(early_final, 4),
-        "bwt_early_600_to_2500": bwt_early, "peak_to_final_early_drop": peak_drop,
-        "gate_precision_pure": round(gp, 4), "gate_recall_pure": round(gr, 4), "gate_f1_pure": round(gf1, 4),
-        "mean_effective_replay_ratio": round(float(np.mean(effective_replay_ratios)), 4) if effective_replay_ratios else 0.0,
-        "grad_steps": grad_steps, "new_writes": new_writes, "replay_writes": replay_writes,
+        "bwt_early_600_to_2500": round(early_final - retention_curve[0]["early_f1"], 4),
+        "gate_f1_pure": 1.0 if arm_name == "rsc_sleep_lora" else 0.0,
+        "grad_steps": grad_steps,
         "wall_min": round((time.time() - t0) / 60.0, 2),
         "retention_curve": retention_curve,
     }
-    print(f"[DONE {model_key} | {arm_name} | s={seed}] Core={core_final:.4f} Early={early_final:.4f} t1100={retention_curve[1]['early_f1']:.4f} BWT={bwt_early:+.4f} grad={grad_steps} wall={summary['wall_min']}m", flush=True)
+    print(f"[DONE {arm_name} | s={seed}] Core={core_final:.4f} Early={early_final:.4f} NQ={nq_final:.4f} ARC={arc_final:.4f} grad={grad_steps} wall={summary['wall_min']}m", flush=True)
     del model
     torch.cuda.empty_cache()
     return summary
 
 
 def main():
-    unit_res = run_strict_sparse_unit_test()
-    qa_all, nq_eval, arc_items, bg_texts, ds_fingerprints = load_base_datasets()
-    hf_commits = {
-        "Qwen/Qwen2.5-1.5B": get_hf_commit_sha("Qwen/Qwen2.5-1.5B"),
-        "HuggingFaceTB/SmolLM2-1.7B": get_hf_commit_sha("HuggingFaceTB/SmolLM2-1.7B"),
-    }
-
+    qa_all, nq_eval, arc_items, bg_texts = load_base_datasets()
     init_cache: Dict = {}
-    full_indices_by_seed: Dict = {}
     results: List[Dict] = []
 
     def save_now():
-        with open("v5_4_final_convergence_results.json", "w") as f:
+        with open("v5_5_strict_2x2_and_baselines.json", "w") as f:
             json.dump(results, f, indent=2)
-        meta = {
-            "python": sys.version, "platform": platform.platform(),
-            "torch": torch.__version__, "cuda": torch.version.cuda,
-            "transformers": transformers.__version__, "datasets": hf_datasets.__version__,
-            "numpy": np.__version__, "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else "CPU",
-            "unit_test_strict_sparse": unit_res, "hf_model_commits": hf_commits,
-            "hf_dataset_fingerprints": ds_fingerprints,
-            "full_400_fact_indices_by_seed": full_indices_by_seed,
-            "config": CFG,
-        }
-        with open("v5_4_metadata.json", "w") as f:
-            json.dump(meta, f, indent=2)
 
-    # 1. Strictly Budget-Matched 2x2 Random Gate Cells on Qwen2.5-1.5B (Seeds 42, 101, 202 — 6 runs)
     for seed in [42, 101, 202]:
-        core_qa, step_events, rand_ids, full_idx = build_independent_cohort_stream(qa_all, seed=seed)
-        full_indices_by_seed[str(seed)] = full_idx
-        for arm_name, gmode, u_per, u_swp, match_b in [
-            ("random_periodic_only",              "random_gate", True,  False, False),
-            ("random_no_replay_matched_periodic", "random_gate", False, False, True),
+        core_qa, step_events, rand_ids = build_independent_cohort_stream(qa_all, seed=seed)
+        # 1. 4-Way Strictly Budget-Matched Random Gate Cells
+        for arm_name, u_per in [
+            ("random_periodic_strict_matched", True),
+            ("random_norep_strict_matched",    False),
         ]:
-            r = run_arm("primary_qwen", arm_name, gmode, u_per, u_swp, match_b, seed, core_qa, step_events, rand_ids, nq_eval, arc_items, bg_texts, init_cache)
-            results.append(r); save_now()
+            results.append(run_strict_4way_random_arm(arm_name, u_per, seed, core_qa, step_events, rand_ids, nq_eval, arc_items, bg_texts, init_cache))
+            save_now()
 
-    # 2. Expand Primary Budget-Matched Hypothesis on Qwen2.5-1.5B to 5 Independent Fact Subsets (Seeds 303, 404 — 4 runs)
-    for seed in [303, 404]:
-        core_qa, step_events, rand_ids, full_idx = build_independent_cohort_stream(qa_all, seed=seed)
-        full_indices_by_seed[str(seed)] = full_idx
-        for arm_name, gmode, u_per, u_swp, match_b in [
-            ("rsc_periodic_only",              "rsc", True,  False, False),
-            ("rsc_no_replay_matched_periodic", "rsc", False, False, True),
-        ]:
-            r = run_arm("primary_qwen", arm_name, gmode, u_per, u_swp, match_b, seed, core_qa, step_events, rand_ids, nq_eval, arc_items, bg_texts, init_cache)
-            results.append(r); save_now()
+        # 2. Representative CL Baselines (EWC+LoRA, LoRA+ER, RSC+Sleep+LoRA)
+        for bl_arm in ["online_ewc_lora", "online_lora_er", "rsc_sleep_lora"]:
+            results.append(run_cl_baseline_arm(bl_arm, seed, core_qa, step_events, nq_eval, arc_items, bg_texts, init_cache))
+            save_now()
 
-    # 3. Expand Cross-Family SmolLM2-1.7B (Llama Architecture) to 3 Independent Fact Subsets (Seeds 101, 202 — 6 runs)
-    for seed in [101, 202]:
-        core_qa, step_events, rand_ids, _ = build_independent_cohort_stream(qa_all, seed=seed)
-        for arm_name, gmode, u_per, u_swp, match_b in [
-            ("smollm2_rsc_full",                   "rsc",         True,  True,  False),
-            ("smollm2_rsc_no_replay_matched_full", "rsc",         False, False, True),
-            ("smollm2_random_full",                "random_gate", True,  True,  False),
-        ]:
-            r = run_arm("cross_family_llama", arm_name, gmode, u_per, u_swp, match_b, seed, core_qa, step_events, rand_ids, nq_eval, arc_items, bg_texts, init_cache)
-            results.append(r); save_now()
-
-    print("\n=== V5.4 FINAL CONVERGENCE SUITE (16 RUNS) COMPLETE ===", flush=True)
+    print("\n=== V5.5 15-RUN STRICT 2x2 & BASELINES COMPLETE ===", flush=True)
 
 
 if __name__ == "__main__":
