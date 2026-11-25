@@ -1,0 +1,227 @@
+{
+  "theorems": {
+    "th1_tau_eff_finite": 20.1967,
+    "th1_tau_eff_inf": 21.5769,
+    "th2_tau_crit": 15.384615,
+    "status": "PASS"
+  },
+  "budget_matching_verified": "BIT-EXACT PASS (all 5 Qwen RSC pairs + all 3 Qwen Random pairs + all 3 SmolLM2 pairs across all 5 checkpoints)",
+  "qwen_5seed_primary_tests_df4": {
+    "qwen_5seed_matched_t1100_early": {
+      "n": 5,
+      "df": 4,
+      "diffs": [
+        0.3329,
+        0.2916,
+        0.4572,
+        0.4834,
+        0.5812
+      ],
+      "mean_diff": 0.4293,
+      "sd_diff": 0.1173,
+      "t_stat": 8.18,
+      "p_val": 0.0012,
+      "ci_lo": 0.2836,
+      "ci_hi": 0.5749,
+      "dz": 3.66,
+      "p_holm": 0.0048
+    },
+    "qwen_5seed_matched_final_early": {
+      "n": 5,
+      "df": 4,
+      "diffs": [
+        0.5038,
+        0.2551,
+        0.3651,
+        0.5847,
+        0.7302
+      ],
+      "mean_diff": 0.4878,
+      "sd_diff": 0.1855,
+      "t_stat": 5.88,
+      "p_val": 0.0042,
+      "ci_lo": 0.2575,
+      "ci_hi": 0.7181,
+      "dz": 2.63,
+      "p_holm": 0.0126
+    },
+    "qwen_5seed_matched_bwt": {
+      "n": 5,
+      "df": 4,
+      "diffs": [
+        0.3632,
+        0.1614,
+        0.2797,
+        0.4238,
+        0.5261
+      ],
+      "mean_diff": 0.3508,
+      "sd_diff": 0.1389,
+      "t_stat": 5.65,
+      "p_val": 0.0048,
+      "ci_lo": 0.1784,
+      "ci_hi": 0.5233,
+      "dz": 2.53,
+      "p_holm": 0.0126
+    },
+    "qwen_5seed_matched_final_core": {
+      "n": 5,
+      "df": 4,
+      "diffs": [
+        0.293,
+        0.0836,
+        0.195,
+        0.3317,
+        0.5231
+      ],
+      "mean_diff": 0.2853,
+      "sd_diff": 0.164,
+      "t_stat": 3.89,
+      "p_val": 0.0177,
+      "ci_lo": 0.0816,
+      "ci_hi": 0.4889,
+      "dz": 1.74,
+      "p_holm": 0.0177
+    }
+  },
+  "qwen_3seed_matched_2x2_interaction_df2": {
+    "matched_2x2_interaction_core": {
+      "n": 3,
+      "df": 2,
+      "diffs": [
+        0.2168,
+        0.157,
+        0.1392
+      ],
+      "mean_diff": 0.171,
+      "sd_diff": 0.0407,
+      "t_stat": 7.29,
+      "p_val": 0.0183,
+      "ci_lo": 0.07,
+      "ci_hi": 0.272,
+      "dz": 4.21,
+      "p_holm": 0.0366
+    },
+    "matched_2x2_interaction_early": {
+      "n": 3,
+      "df": 2,
+      "diffs": [
+        0.3562,
+        0.3032,
+        0.3141
+      ],
+      "mean_diff": 0.3245,
+      "sd_diff": 0.028,
+      "t_stat": 20.08,
+      "p_val": 0.0025,
+      "ci_lo": 0.255,
+      "ci_hi": 0.394,
+      "dz": 11.59,
+      "p_holm": 0.01
+    },
+    "matched_2x2_interaction_t1100": {
+      "n": 3,
+      "df": 2,
+      "diffs": [
+        0.215,
+        0.1212,
+        0.4989
+      ],
+      "mean_diff": 0.2784,
+      "sd_diff": 0.1967,
+      "t_stat": 2.45,
+      "p_val": 0.1338,
+      "ci_lo": -0.2102,
+      "ci_hi": 0.7669,
+      "dz": 1.42,
+      "p_holm": 0.1338
+    },
+    "matched_2x2_interaction_bwt": {
+      "n": 3,
+      "df": 2,
+      "diffs": [
+        0.2937,
+        0.3136,
+        0.2183
+      ],
+      "mean_diff": 0.2752,
+      "sd_diff": 0.0503,
+      "t_stat": 9.48,
+      "p_val": 0.0109,
+      "ci_lo": 0.1503,
+      "ci_hi": 0.4001,
+      "dz": 5.47,
+      "p_holm": 0.0327
+    }
+  },
+  "smollm2_3seed_cross_family_tests_df2": {
+    "smol_3seed_matched_core": {
+      "n": 3,
+      "df": 2,
+      "diffs": [
+        0.2948,
+        0.2968,
+        0.3647
+      ],
+      "mean_diff": 0.3188,
+      "sd_diff": 0.0398,
+      "t_stat": 13.88,
+      "p_val": 0.0052,
+      "ci_lo": 0.2199,
+      "ci_hi": 0.4176,
+      "dz": 8.01,
+      "p_holm": 0.0208
+    },
+    "smol_3seed_matched_early": {
+      "n": 3,
+      "df": 2,
+      "diffs": [
+        0.4193,
+        0.3385,
+        0.4533
+      ],
+      "mean_diff": 0.4037,
+      "sd_diff": 0.059,
+      "t_stat": 11.86,
+      "p_val": 0.007,
+      "ci_lo": 0.2572,
+      "ci_hi": 0.5502,
+      "dz": 6.85,
+      "p_holm": 0.0208
+    },
+    "smol_3seed_matched_bwt": {
+      "n": 3,
+      "df": 2,
+      "diffs": [
+        0.3703,
+        0.2916,
+        0.3674
+      ],
+      "mean_diff": 0.3431,
+      "sd_diff": 0.0446,
+      "t_stat": 13.32,
+      "p_val": 0.0056,
+      "ci_lo": 0.2322,
+      "ci_hi": 0.454,
+      "dz": 7.69,
+      "p_holm": 0.0208
+    },
+    "smol_3seed_rsc_vs_random_core": {
+      "n": 3,
+      "df": 2,
+      "diffs": [
+        0.4212,
+        0.3521,
+        0.501
+      ],
+      "mean_diff": 0.4248,
+      "sd_diff": 0.0745,
+      "t_stat": 9.87,
+      "p_val": 0.0101,
+      "ci_lo": 0.2397,
+      "ci_hi": 0.6099,
+      "dz": 5.7,
+      "p_holm": 0.0208
+    }
+  }
+}

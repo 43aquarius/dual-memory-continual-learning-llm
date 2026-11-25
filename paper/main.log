@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.24 (TeX Live 2022/Debian) (preloaded format=pdflatex 2026.10.30)  24 NOV 2026 09:59
+This is pdfTeX, Version 3.141592653-2.6-1.40.24 (TeX Live 2022/Debian) (preloaded format=pdflatex 2026.10.30)  25 NOV 2026 03:19
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -514,7 +514,7 @@ File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 (/usr/share/texlive/texmf-dist/tex/latex/microtype/mt-msb.cfg
 File: mt-msb.cfg 2005/06/01 v1.0 microtype config. file: AMS symbols (b) (RS)
 )
-Overfull \hbox (2.7485pt too wide) in paragraph at lines 26--26
+Overfull \hbox (116.63747pt too wide) in paragraph at lines 26--26
  [][] 
  []
 
@@ -530,7 +530,7 @@ Package microtype Info: Loading generic protrusion settings for font family
  [1
 
 {/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}]
-Overfull \hbox (67.08714pt too wide) detected at line 67
+Overfull \hbox (67.08714pt too wide) detected at line 64
 [][][]\OML/cmm/m/it/10.95 u[]\OT1/cmr/m/n/10.95 (\OML/cmm/m/it/10.95 t[]\OT1/cm
 r/m/n/10.95 ) = \OML/cmm/m/it/10.95 u[]\OT1/cmr/m/n/10.95 (\OML/cmm/m/it/10.95 
 t[]\OT1/cmr/m/n/10.95 )\OML/cmm/m/it/10.95 e[];  u[]\OT1/cmr/m/n/10.95 (\OML/cm
@@ -545,108 +545,83 @@ S/cmsy/m/n/10.95 ^^@ \OML/cmm/m/it/10.95 u[]\OT1/cmr/m/n/10.95 (\OML/cmm/m/it/1
 L/cmm/m/it/10.95 t[]\OT1/cmr/m/n/10.95 ) = 1\OML/cmm/m/it/10.95 :
  []
 
-<figures/fig1_v4_1_theory_and_stress.pdf, id=94, 587.60342pt x 266.34482pt>
+<figures/fig1_v4_1_theory_and_stress.pdf, id=92, 587.60342pt x 266.34482pt>
 File: figures/fig1_v4_1_theory_and_stress.pdf Graphic file (type pdf)
 <use figures/fig1_v4_1_theory_and_stress.pdf>
 Package pdftex.def Info: figures/fig1_v4_1_theory_and_stress.pdf  used on input
- line 80.
+ line 77.
 (pdftex.def)             Requested size: 469.75502pt x 212.92982pt.
 
-Overfull \hbox (33.26698pt too wide) in paragraph at lines 87--88
-\OT1/ptm/m/n/10.95 (-20) draw an \OT1/ptm/m/it/10.95 (-20) in-de-pen-dent \OT1/
-ptm/m/n/10.95 (-20) ran-dom 400-fact Triv-i-aQA sub-set (all 400 in-dices per s
-eed archived in \OT1/pcr/m/n/10.95 v5[]3[]metadata.json\OT1/ptm/m/n/10.95 (-20)
- ;
- []
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 82.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\times' on input line 82.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 82.
 
 [2]
-Underfull \hbox (badness 2213) in paragraph at lines 93--93
-[]\OT1/ptm/m/n/10.95 (+20) Table 1: []\OT1/ptm/b/n/10.95 (+20) v5.3 Uni-fied 33
--Run Ver-i-fi-ca-tion Suite: \OT1/ptm/m/n/10.95 (+20) 30 \OT1/pcr/m/n/10.95 Qwe
-n2.5-1.5B \OT1/ptm/m/n/10.95 (+20) runs across \OT1/ptm/b/n/10.95 (+20) 3 in-de
--
- []
-
-
-Underfull \hbox (badness 1810) in paragraph at lines 93--93
-\OT1/ptm/b/n/10.95 (+20) pen-dent ran-dom Triv-i-aQA fact sub-sets \OT1/ptm/m/n
-/10.95 (+20) (mean $\OMS/cmsy/m/n/10.95 ^^F$ \OT1/ptm/m/n/10.95 (+20) std, Seed
-s 42/101/202) and 3 cross-family
- []
-
-
-Overfull \hbox (84.35811pt too wide) in paragraph at lines 126--139
- [][] 
- []
-
 
 LaTeX Warning: `h' float specifier changed to `ht'.
 
-<figures/fig3_v5_3_causal_and_cross_family.pdf, id=115, 645.4368pt x 270.29417p
-t>
-File: figures/fig3_v5_3_causal_and_cross_family.pdf Graphic file (type pdf)
-<use figures/fig3_v5_3_causal_and_cross_family.pdf>
-Package pdftex.def Info: figures/fig3_v5_3_causal_and_cross_family.pdf  used on
- input line 143.
-(pdftex.def)             Requested size: 469.75502pt x 196.72743pt.
+<figures/fig3_v5_4_convergence.pdf, id=114, 629.06796pt x 273.07658pt>
+File: figures/fig3_v5_4_convergence.pdf Graphic file (type pdf)
+<use figures/fig3_v5_4_convergence.pdf>
+Package pdftex.def Info: figures/fig3_v5_4_convergence.pdf  used on input line 
+145.
+(pdftex.def)             Requested size: 469.75502pt x 203.9194pt.
 [3 <./figures/fig1_v4_1_theory_and_stress.pdf>] (./main.bbl [4] [5 <./figures/f
-ig3_v5_3_causal_and_cross_family.pdf>])
-Overfull \hbox (73.70181pt too wide) in paragraph at lines 160--161
-\OT1/ptm/m/n/10.95 (-20) All Suite-B and cross-family runs ex-e-cute \OT1/pcr/m
-/n/10.95 kaggle[]run/h1[]1[]kaggle[]run[]v5[]2.py \OT1/ptm/m/n/10.95 (-20) and 
-\OT1/pcr/m/n/10.95 h1[]1[]kaggle[]run[]v5[]3.py
+ig3_v5_4_convergence.pdf>])
+Overfull \hbox (178.39244pt too wide) in paragraph at lines 163--164
+\OT1/ptm/m/n/10.95 (-20) act Hug-ging-Face com-mit SHAs (\OT1/pcr/m/n/10.95 v5[
+]4[]metadata.json\OT1/ptm/m/n/10.95 (-20) ): \OT1/pcr/m/n/10.95 Qwen/Qwen2.5-1.
+5B \OT1/ptm/m/n/10.95 (-20) (\OT1/pcr/m/n/10.95 8faed761d45a263340a0528343f099c
+05c9a4323\OT1/ptm/m/n/10.95 (-20) ),
  []
 
 
-Overfull \hbox (89.67558pt too wide) in paragraph at lines 160--161
-\OT1/pcr/m/n/10.95 Qwen/Qwen2.5-1.5B \OT1/ptm/m/n/10.95 (-20) (\OT1/pcr/m/n/10.
-95 8faed761d45a263340a0528343f099c05c9a4323\OT1/ptm/m/n/10.95 (-20) ), \OT1/pcr
-/m/n/10.95 HuggingFaceTB/SmolLM2-1.7B
- []
-
-
-Overfull \hbox (59.90407pt too wide) in paragraph at lines 160--161
-\OT1/ptm/m/n/10.95 (-20) (\OT1/pcr/m/n/10.95 effd688a12921b4cc83e3312b6feb579f7
-0f9c71\OT1/ptm/m/n/10.95 (-20) ). Run-ning \OT1/pcr/m/n/10.95 python3 scripts/v
-erify[]v5[]3[]all.py
+Overfull \hbox (3.73608pt too wide) in paragraph at lines 163--164
+\OT1/ptm/m/n/10.95 (-20) ning \OT1/pcr/m/n/10.95 python3 scripts/verify[]v5[]4[
+]all.py \OT1/ptm/m/n/10.95 (-20) in-side \OT1/pcr/m/n/10.95 v5.4-audit-package.
+zip \OT1/ptm/m/n/10.95 (-20) in-de-pen-dently
  []
 
 [6] (./main.aux)
 Package rerunfilecheck Info: File `main.out' has not changed.
-(rerunfilecheck)             Checksum: 83AB42AE07BAE4D95D47D31996E203BC;2680.
+(rerunfilecheck)             Checksum: 27A8B3293932B0D7F749B76BAE88D337;2754.
  ) 
 Here is how much of TeX's memory you used:
- 13490 strings out of 478051
- 209180 string characters out of 5840942
- 1881330 words of memory out of 5000000
+ 13475 strings out of 478051
+ 209005 string characters out of 5840942
+ 1885330 words of memory out of 5000000
  33110 multiletter control sequences out of 15000+600000
- 555832 words of font info for 267 fonts, out of 8000000 for 9000
+ 553155 words of font info for 261 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
- 75i,11n,76p,2329b,588s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 75i,12n,76p,2131b,588s stack positions out of 10000i,1000n,20000p,200000b,200000s
 {/usr/share/texlive/texmf-dist/fonts/enc/dvips/base/8r.enc}</usr/share/texliv
 e/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></usr/share/texlive/texm
 f-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/share/texlive/texmf-dist
 /fonts/type1/public/amsfonts/cm/cmmi6.pfb></usr/share/texlive/texmf-dist/fonts/
-type1/public/amsfonts/cm/cmmi7.pfb></usr/share/texlive/texmf-dist/fonts/type1/p
-ublic/amsfonts/cm/cmmi8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/a
-msfonts/cm/cmmi9.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts
-/cm/cmr10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr
-6.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb></
-usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/shar
-e/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr9.pfb></usr/share/texliv
-e/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/share/texlive/texm
-f-dist/fonts/type1/public/amsfonts/cm/cmsy6.pfb></usr/share/texlive/texmf-dist/
-fonts/type1/public/amsfonts/cm/cmsy7.pfb></usr/share/texlive/texmf-dist/fonts/t
-ype1/public/amsfonts/cm/cmsy8.pfb></usr/share/texlive/texmf-dist/fonts/type1/pu
-blic/amsfonts/cm/cmsy9.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/couri
-er/ucrr8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmb8a.pfb><
-/usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmbi8a.pfb></usr/share/tex
-live/texmf-dist/fonts/type1/urw/times/utmr8a.pfb></usr/share/texlive/texmf-dist
-/fonts/type1/urw/times/utmri8a.pfb>
-Output written on main.pdf (6 pages, 345531 bytes).
+type1/public/amsfonts/cm/cmmi8.pfb></usr/share/texlive/texmf-dist/fonts/type1/p
+ublic/amsfonts/cm/cmr10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/a
+msfonts/cm/cmr6.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/
+cm/cmr7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.
+pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></
+usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy6.pfb></usr/sha
+re/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb></usr/share/texl
+ive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb></usr/share/texlive/tex
+mf-dist/fonts/type1/urw/courier/ucrb8a.pfb></usr/share/texlive/texmf-dist/fonts
+/type1/urw/courier/ucrr8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/ti
+mes/utmb8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmbi8a.pfb
+></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmr8a.pfb></usr/share/te
+xlive/texmf-dist/fonts/type1/urw/times/utmri8a.pfb>
+Output written on main.pdf (6 pages, 319525 bytes).
 PDF statistics:
- 512 PDF objects out of 1000 (max. 8388607)
- 236 compressed objects within 3 object streams
- 41 named destinations out of 1000 (max. 500000)
- 66627 words of extra memory for PDF output out of 74296 (max. 10000000)
+ 502 PDF objects out of 1000 (max. 8388607)
+ 227 compressed objects within 3 object streams
+ 42 named destinations out of 1000 (max. 500000)
+ 59459 words of extra memory for PDF output out of 61914 (max. 10000000)
 
