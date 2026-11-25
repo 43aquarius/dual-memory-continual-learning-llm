@@ -1,0 +1,356 @@
+{
+  "theorems": {
+    "th1_tau_eff_finite": 20.1967,
+    "th1_tau_eff_inf": 21.5769,
+    "th2_tau_crit": 15.384615,
+    "status": "PASS"
+  },
+  "four_way_budget_matching": "TOTAL BUDGET BIT-EXACT PASS (810/612/648 steps at t=2500 across all 4 cells + RSC-LoRA; per-checkpoint bit-exact within each gate family)",
+  "four_way_checkpoint_steps": {
+    "42": {
+      "rsc": [
+        144,
+        306,
+        414,
+        738,
+        810
+      ],
+      "random": [
+        144,
+        306,
+        414,
+        702,
+        810
+      ]
+    },
+    "101": {
+      "rsc": [
+        108,
+        252,
+        324,
+        612,
+        612
+      ],
+      "random": [
+        108,
+        252,
+        360,
+        540,
+        612
+      ]
+    },
+    "202": {
+      "rsc": [
+        90,
+        234,
+        324,
+        612,
+        648
+      ],
+      "random": [
+        108,
+        234,
+        342,
+        540,
+        648
+      ]
+    }
+  },
+  "strict_4way_2x2_interaction_df2": {
+    "strict_4way_2x2_t1100": {
+      "n": 3,
+      "df": 2,
+      "diffs": [
+        0.2765,
+        0.2233,
+        0.5613
+      ],
+      "mean_diff": 0.3537,
+      "sd_diff": 0.1817,
+      "t_stat": 3.37,
+      "p_val": 0.0779,
+      "ci_lo": -0.0978,
+      "ci_hi": 0.8052,
+      "dz": 1.95,
+      "p_holm": 0.2988
+    },
+    "strict_4way_2x2_early": {
+      "n": 3,
+      "df": 2,
+      "diffs": [
+        0.4277,
+        0.0996,
+        0.3619
+      ],
+      "mean_diff": 0.2964,
+      "sd_diff": 0.1736,
+      "t_stat": 2.96,
+      "p_val": 0.0978,
+      "ci_lo": -0.1348,
+      "ci_hi": 0.7276,
+      "dz": 1.71,
+      "p_holm": 0.2988
+    },
+    "strict_4way_2x2_bwt": {
+      "n": 3,
+      "df": 2,
+      "diffs": [
+        0.3652,
+        0.1101,
+        0.2036
+      ],
+      "mean_diff": 0.2263,
+      "sd_diff": 0.1291,
+      "t_stat": 3.04,
+      "p_val": 0.0935,
+      "ci_lo": -0.0943,
+      "ci_hi": 0.5469,
+      "dz": 1.75,
+      "p_holm": 0.2988
+    },
+    "strict_4way_2x2_core": {
+      "n": 3,
+      "df": 2,
+      "diffs": [
+        0.2405,
+        0.0802,
+        0.1585
+      ],
+      "mean_diff": 0.1597,
+      "sd_diff": 0.0802,
+      "t_stat": 3.45,
+      "p_val": 0.0747,
+      "ci_lo": -0.0394,
+      "ci_hi": 0.3589,
+      "dz": 1.99,
+      "p_holm": 0.2988
+    }
+  },
+  "qwen_5seed_primary_tests_df4": {
+    "qwen_5seed_t1100_early": {
+      "n": 5,
+      "df": 4,
+      "diffs": [
+        0.3329,
+        0.2916,
+        0.4572,
+        0.4834,
+        0.5812
+      ],
+      "mean_diff": 0.4293,
+      "sd_diff": 0.1173,
+      "t_stat": 8.18,
+      "p_val": 0.0012,
+      "ci_lo": 0.2836,
+      "ci_hi": 0.5749,
+      "dz": 3.66,
+      "p_holm": 0.0048
+    },
+    "qwen_5seed_final_early": {
+      "n": 5,
+      "df": 4,
+      "diffs": [
+        0.5038,
+        0.2551,
+        0.3651,
+        0.5847,
+        0.7302
+      ],
+      "mean_diff": 0.4878,
+      "sd_diff": 0.1855,
+      "t_stat": 5.88,
+      "p_val": 0.0042,
+      "ci_lo": 0.2575,
+      "ci_hi": 0.7181,
+      "dz": 2.63,
+      "p_holm": 0.0126
+    },
+    "qwen_5seed_bwt": {
+      "n": 5,
+      "df": 4,
+      "diffs": [
+        0.3632,
+        0.1614,
+        0.2797,
+        0.4238,
+        0.5261
+      ],
+      "mean_diff": 0.3508,
+      "sd_diff": 0.1389,
+      "t_stat": 5.65,
+      "p_val": 0.0048,
+      "ci_lo": 0.1784,
+      "ci_hi": 0.5233,
+      "dz": 2.53,
+      "p_holm": 0.0126
+    },
+    "qwen_5seed_final_core": {
+      "n": 5,
+      "df": 4,
+      "diffs": [
+        0.293,
+        0.0836,
+        0.195,
+        0.3317,
+        0.5231
+      ],
+      "mean_diff": 0.2853,
+      "sd_diff": 0.164,
+      "t_stat": 3.89,
+      "p_val": 0.0177,
+      "ci_lo": 0.0816,
+      "ci_hi": 0.4889,
+      "dz": 1.74,
+      "p_holm": 0.0177
+    }
+  },
+  "cl_baseline_tests_df2": {
+    "sparse_vs_ewc_core": {
+      "n": 3,
+      "df": 2,
+      "diffs": [
+        0.3009,
+        0.1396,
+        0.4811
+      ],
+      "mean_diff": 0.3072,
+      "sd_diff": 0.1708,
+      "t_stat": 3.11,
+      "p_val": 0.0895,
+      "ci_lo": -0.1172,
+      "ci_hi": 0.7316,
+      "dz": 1.8,
+      "p_holm": 0.2685
+    },
+    "sparse_vs_ewc_early": {
+      "n": 3,
+      "df": 2,
+      "diffs": [
+        0.4356,
+        0.1324,
+        0.5745
+      ],
+      "mean_diff": 0.3808,
+      "sd_diff": 0.2261,
+      "t_stat": 2.92,
+      "p_val": 0.1001,
+      "ci_lo": -0.1808,
+      "ci_hi": 0.9424,
+      "dz": 1.68,
+      "p_holm": 0.2685
+    },
+    "sparse_vs_rsc_lora_nq": {
+      "n": 3,
+      "df": 2,
+      "diffs": [
+        0.0666,
+        0.0782,
+        0.0802
+      ],
+      "mean_diff": 0.075,
+      "sd_diff": 0.0073,
+      "t_stat": 17.69,
+      "p_val": 0.0032,
+      "ci_lo": 0.0568,
+      "ci_hi": 0.0932,
+      "dz": 10.21,
+      "p_holm": 0.0128
+    },
+    "sparse_vs_lora_er_nq": {
+      "n": 3,
+      "df": 2,
+      "diffs": [
+        0.016,
+        0.0891,
+        0.0607
+      ],
+      "mean_diff": 0.0553,
+      "sd_diff": 0.0369,
+      "t_stat": 2.6,
+      "p_val": 0.1217,
+      "ci_lo": -0.0363,
+      "ci_hi": 0.1468,
+      "dz": 1.5,
+      "p_holm": 0.2685
+    }
+  },
+  "smollm2_3seed_cross_family_tests_df2": {
+    "smol_3seed_matched_core": {
+      "n": 3,
+      "df": 2,
+      "diffs": [
+        0.2948,
+        0.2968,
+        0.3647
+      ],
+      "mean_diff": 0.3188,
+      "sd_diff": 0.0398,
+      "t_stat": 13.88,
+      "p_val": 0.0052,
+      "ci_lo": 0.2199,
+      "ci_hi": 0.4176,
+      "dz": 8.01,
+      "p_holm": 0.0208
+    },
+    "smol_3seed_matched_early": {
+      "n": 3,
+      "df": 2,
+      "diffs": [
+        0.4193,
+        0.3385,
+        0.4533
+      ],
+      "mean_diff": 0.4037,
+      "sd_diff": 0.059,
+      "t_stat": 11.86,
+      "p_val": 0.007,
+      "ci_lo": 0.2572,
+      "ci_hi": 0.5502,
+      "dz": 6.85,
+      "p_holm": 0.0208
+    },
+    "smol_3seed_matched_bwt": {
+      "n": 3,
+      "df": 2,
+      "diffs": [
+        0.3703,
+        0.2916,
+        0.3674
+      ],
+      "mean_diff": 0.3431,
+      "sd_diff": 0.0446,
+      "t_stat": 13.32,
+      "p_val": 0.0056,
+      "ci_lo": 0.2322,
+      "ci_hi": 0.454,
+      "dz": 7.69,
+      "p_holm": 0.0208
+    },
+    "smol_3seed_rsc_vs_random_core": {
+      "n": 3,
+      "df": 2,
+      "diffs": [
+        0.4212,
+        0.3521,
+        0.501
+      ],
+      "mean_diff": 0.4248,
+      "sd_diff": 0.0745,
+      "t_stat": 9.87,
+      "p_val": 0.0101,
+      "ci_lo": 0.2397,
+      "ci_hi": 0.6099,
+      "dz": 5.7,
+      "p_holm": 0.0208
+    }
+  },
+  "compute_cost_analysis": {
+    "qwen_5seed_mean_grad_steps": 712.8,
+    "rsc_periodic_mean_wall_min": 16.22,
+    "rsc_matched_norep_mean_wall_min": 8.9,
+    "replay_wall_overhead_ratio": 1.82,
+    "extra_wall_min_for_replay": 7.32,
+    "delta_core_pp_per_extra_min": 3.9,
+    "delta_early_pp_per_extra_min": 6.67
+  }
+}

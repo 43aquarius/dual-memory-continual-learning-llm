@@ -1,5 +1,5 @@
 \documentclass[11pt]{article}
-\usepackage[margin=1in]{geometry}
+\usepackage[margin=0.95in]{geometry}
 \usepackage{times}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
@@ -16,7 +16,7 @@
 
 \author{
   Anonymous Authors \\
-  {\small Manuscript v5.4 --- 49-Run Unified Verification: 5-Seed Budget-Matched Controls, Matched 2$\times$2 Synergy \& 3-Seed Cross-Family Replication}
+  {\small Manuscript v5.5 --- 64-Run Unified Verification: 5-Seed Budget-Matched Controls, 4-Way 2$\times$2, CL Baselines \& Cross-Family Replication}
 }
 
 \date{}
@@ -25,16 +25,16 @@
 \maketitle
 
 \begin{abstract}
-Continual learning in deployed large language models (LLMs) requires a coordinated dual-memory system that selectively consolidates persistent facts into sparse parametric memory and rehearses historical knowledge via sleep-interleaved replay. We present a four-layer dual-memory framework combining (1) a fast episodic buffer, (2) a continuous-time \textbf{Refractory-Saturated Consolidation (RSC)} temporal gate with exact spectral and convexity guarantees (Theorems~1--2), (3) parameter-level \textbf{strictly masked sparse key-value memory} ($\text{max inactive slot drift} = 0.0$), and (4) \textbf{sleep-interleaved archive replay} ($30\%$ with a minimum of $4$ historical samples; empirical mean effective ratio $\approx 0.34$). Evaluating 49 unified single-codebase runs across \textbf{5 independent random TriviaQA fact subsets} on \texttt{Qwen2.5-1.5B} and \textbf{3 independent subsets} on a second model family (\texttt{HuggingFaceTB/SmolLM2-1.7B}, Llama architecture), we establish three Holm-significant, budget-controlled findings: (i) \textbf{under bit-exact identical AdamW gradient budgets at every checkpoint} ($810/612/648/756/738$ steps across the 5 Qwen seeds), periodic historical replay outperforms matched no-replay training on new facts by $+42.93$\,pp at mid-stream $t=1100$ ($p_{\mathrm{Holm}}=0.0048$), $+48.78$\,pp final Early-32 F1 ($p_{\mathrm{Holm}}=0.0126$), $+35.08$\,pp $\mathrm{BWT}_{600\to 2500}$ ($p_{\mathrm{Holm}}=0.0126$), and $+28.53$\,pp Core-80 F1 ($p_{\mathrm{Holm}}=0.0177$); (ii) \textbf{under strictly budget-matched $2\times 2$ Gate $\times$ Replay testing}, selective gating and periodic replay exhibit significant super-additive synergy ($+32.45$\,pp Early-32 F1, $p_{\mathrm{Holm}}=0.0100$; $+17.10$\,pp Core-80 F1, $p_{\mathrm{Holm}}=0.0366$); and (iii) \textbf{3-seed cross-family replication on \texttt{SmolLM2-1.7B}} confirms $+31.88$\,pp Core-80 ($p_{\mathrm{Holm}}=0.0208$) and $+40.37$\,pp Early-32 ($p_{\mathrm{Holm}}=0.0208$) over exact budget-matched no-replay ($870/672/708$ steps).
+Continual learning in deployed large language models (LLMs) requires a coordinated dual-memory system that selectively consolidates persistent facts into sparse parametric memory and rehearses historical knowledge via sleep-interleaved replay. We present a four-layer dual-memory framework combining (1) a fast episodic buffer $\mathcal{B}$ with online semantic clustering, (2) a continuous-time \textbf{Refractory-Saturated Consolidation (RSC)} temporal band-pass gate with exact spectral and convexity guarantees (Theorems~1--2), (3) parameter-level \textbf{strictly masked sparse key-value memory} ($\text{max inactive slot drift} = 0.0$), and (4) \textbf{sleep-interleaved archive replay} ($30\%$ with a minimum of $4$ historical samples; empirical mean effective ratio $\approx 0.34$). Evaluating 64 unified single-codebase runs across \textbf{5 independent TriviaQA fact subsets} on \texttt{Qwen2.5-1.5B} and \textbf{3 independent subsets} on \texttt{HuggingFaceTB/SmolLM2-1.7B} (Llama architecture), we report four core findings: (i) \textbf{under bit-exact identical AdamW gradient budgets at every checkpoint} ($810/612/648/756/738$ steps across 5 Qwen subsets, $\mathrm{df}=4$), periodic replay outperforms matched no-replay by $+42.93$\,pp at $t=1100$ ($p_{\mathrm{Holm}}=0.0048$), $+48.78$\,pp Early-32 F1 ($p_{\mathrm{Holm}}=0.0126$), $+35.08$\,pp $\mathrm{BWT}_{600\to 2500}$ ($p_{\mathrm{Holm}}=0.0126$), and $+28.53$\,pp Core-80 F1 ($p_{\mathrm{Holm}}=0.0177$); (ii) \textbf{compared against representative dense LoRA CL baselines}, writing RSC-filtered and sleep-replayed facts into dense LoRA (\texttt{RSC+Sleep+LoRA}) at identical $810/612/648$ steps suffers severe general-QA degradation on NaturalQuestions-512 ($0.0970$ vs.\ $0.1720$ for Sparse KV, $+7.50$\,pp advantage, $p_{\mathrm{Holm}}=0.0128, d_z=10.21$); (iii) \textbf{under a 4-way total-budget-matched $2\times 2$ design} ($810/612/648$ final steps across all 4 cells, $\mathrm{df}=2$), all 3 seeds show positive Gate $\times$ Replay synergy ($+29.64$\,pp Early-32, $d_z=1.71$), though $\mathrm{df}=2$ lacks statistical power for Holm significance ($p_{\mathrm{Holm}}=0.2988$); and (iv) \textbf{3-seed cross-family replication on \texttt{SmolLM2-1.7B}} confirms $+31.88$\,pp Core-80 ($p_{\mathrm{Holm}}=0.0208$) and $+40.37$\,pp Early-32 ($p_{\mathrm{Holm}}=0.0208$).
 \end{abstract}
 
-\section{Introduction: A Four-Layer Dual-Memory Continual Learning System}
+\section{Introduction}
 Large language models deployed in long-horizon interactions must consolidate recurring facts across sessions without overwriting prior knowledge or wasting gradient updates on rapid within-session bursts and stale noise \citep{memory2026survey,agentcl2026survey}. Complementary Learning Systems (CLS) theory \citep{mcclelland1995cls} proposes resolving this stability-plasticity trade-off via coupled fast episodic buffering and slow neocortical consolidation during offline sleep replay.
 
-Whereas non-parametric stores \citep{das2024larimar,sea2026dualmemory,pattichis2026memini} avoid weight updates at the cost of retrieval crowding, parametric continual learning methods---including EWC \citep{kirkpatrick2017ewc}, experience replay \citep{rolnick2019clear}, LoRA/I-LoRA \citep{hu2022lora,ren2024ilora}, neural memory \citep{wang2024memoryllm,wang2025mplus,behrouz2024titans}, and TF-IDF sparse memory finetuning \citep{lin2025sparse}---typically update weights on every observation. We unify temporal filtering and strictly sparse updates into a four-layer \textbf{Dual-Memory Continual Learning System}: (1) a fast episodic buffer $\mathcal{B}$ (with optional \texttt{BAAI/bge-small-en-v1.5} online paraphrase clustering), (2) a continuous-time \textbf{RSC} band-pass temporal gate, (3) parameter-level \textbf{strictly masked sparse key-value memory} at layers $L/2$ and $3L/4$ ($\text{weight\_decay}=0$, zeroed inactive gradients and Adam moments, verbatim inactive-row restoration; verified $0.0$ drift), and (4) \textbf{sleep-interleaved archive replay} ($30\%$ with a minimum of $4$ historical samples).
+Whereas non-parametric stores \citep{das2024larimar,sea2026dualmemory,pattichis2026memini} avoid weight updates at the cost of retrieval crowding, parametric continual learning methods---including Elastic Weight Consolidation (EWC) \citep{kirkpatrick2017ewc}, experience replay \citep{rolnick2019clear}, LoRA/I-LoRA \citep{hu2022lora,ren2024ilora}, neural memory \citep{wang2024memoryllm,wang2025mplus,behrouz2024titans}, and TF-IDF sparse memory finetuning \citep{lin2025sparse}---typically update weights on every observation or lack temporal band-pass filtering. We unify temporal filtering, strictly sparse parameter isolation, and sleep-interleaved replay into a four-layer \textbf{Dual-Memory Continual Learning System}.
 
 \section{Theoretical Analysis: Analytical Proofs vs.\ Numerical Verifications}
-We explicitly distinguish \emph{analytical proofs} (Theorems~1--2 below), \emph{numerical verifications} ($k \ge 3$ unimodality across 192 parameter tuples), and \emph{empirical LLM findings} (Section~3).
+We explicitly separate \emph{analytical proofs} (Theorems~1--2), \emph{numerical verifications} ($k \ge 3$ unimodality across 192 parameter tuples), and \emph{empirical LLM findings} (Section~4).
 
 \subsection{Exact Slow-Mode Ceiling of Symmetric Diffusive Threshold Gating}
 In a two-variable symmetric diffusive system \citep{benna2016synaptic,pattichis2026memini}, $u_f(t)$ and $u_s(t)$ evolve between observations ($I(t)=0$) as:
@@ -76,36 +76,58 @@ Since $1 - \alpha(\Delta)^{k-1} > 0$, $u_s(k;\Delta) > \eta \iff h(\Delta) > 1$ 
   \centering
   \includegraphics[width=\linewidth]{figures/fig1_v4_1_theory_and_stress.pdf}
   \caption{\textbf{Theorem~2 Band-Pass Trajectories and Complete 6-Scenario Gate Stress Suite.} (a) Exact $u_s(k;\Delta)$ for $k \in \{3,5,7\}$. (b) All 6 dynamic stream regimes (5 seeds), transparently showing RSC's gains over one-sided Hard Refractory Counting (B, D, E, F) and its medium-burst failure boundary (Scenario~C, $\Delta \in [8,18]$).}
-  \label{fig:v54_theory}
+  \label{fig:v55_theory}
 \end{figure}
 
-\section{Unified 49-Run Evaluation: 5-Seed Budget-Matched Controls, 2$\times$2 Synergy \& 3-Seed Cross-Family}
+\section{Four-Layer Dual-Memory Architecture \& Experimental Protocol}
 
-All 49 runs execute our unified codebase on Kaggle Tesla T4 using official SQuAD multiset Token F1 (\textbf{Seen-Core-80 / Seen-Early-32}), multi-alias \textbf{NaturalQuestions-512}, and length-normalized sequence log-likelihood \textbf{ARC-Easy-256}. Each seed ($42, 101, 202, 303, 404$) draws an \emph{independent} random 400-fact TriviaQA subset (all 400 indices per seed archived in \texttt{v5\_4\_metadata.json}). Because all 32 Early-cohort facts graduate by $t \le 550 < 600$, $\mathrm{BWT}_{600\to 2500} = F_{\mathrm{early}}(2500) - F_{\mathrm{early}}(600)$ measures post-consolidation Backward Transfer. Crucially, all budget-matched no-replay arms execute the \textbf{bit-exact same AdamW steps at every sleep cycle and checkpoint} as their paired replay arms (Qwen RSC pairs: $810, 612, 648, 756, 738$ steps, mean $712.8$; Qwen Random pairs: $846, 936, 900$ steps, mean $894.0$; SmolLM2 pairs: $870, 672, 708$ steps, mean $750.0$). Tables~\ref{tab:v54_main}--\ref{tab:v54_paired} and Figure~\ref{fig:v54_conv} report all results.
+\subsection{System Overview and Data Flow}
+Our continual learning system processes a non-stationary stream $\{(q_t, a_t)\}_{t=1}^T$ ($T=2500$) through four coupled layers without touching base transformer weights:
+\begin{itemize}
+  \item \textbf{Layer 1 --- Fast Episodic Buffer ($\mathcal{B}$):} Incoming question-answer pairs are indexed in $\mathcal{B}$ either by canonical fact ID (in controlled gate ablations) or via online dense embedding clustering using \texttt{BAAI/bge-small-en-v1.5} ($\cos \ge 0.88$ threshold for oracle-free end-to-end evaluation, achieving $99.98\%$ $B^3$ F1). Each cluster $i$ stores its timestamp $t_{\mathrm{last}}(i)$, hit count, and state $(u_{f,i}, u_{s,i})$.
+  \item \textbf{Layer 2 --- Smooth RSC Band-Pass Temporal Gate:} Upon each observation of cluster $i$ at step $t_n$, Eq.~(2) updates $(u_{f,i}, u_{s,i})$ with $\tau_f = 12.0$, $\tau_s = 450.0$, $\eta = 0.22$ ($\tau_{\mathrm{crit}} = \tau_f/(1-\eta) = 15.38 < 450.0$). Cluster $i$ graduates into the consolidation queue $\mathcal{Q}$ as soon as $u_{s,i}(t_n) \ge \theta_{\mathrm{cons}} = 0.45$, filtering out one-offs ($k=1$), rapid within-session bursts ($\Delta \in [1,4]$), and stale noise ($\Delta \in [480,560]$).
+  \item \textbf{Layer 3 --- Strictly Masked Sparse Key-Value Memory:} Graduated facts are written into parameter-level sparse key-value memory banks attached in parallel to the MLP residual stream at transformer layers $L/2$ and $3L/4$ ($M=2048$ slots per bank, residual scale $0.25$). Given a token hidden state $h \in \mathbb{R}^d$, slot routing computes $s = \mathrm{normalize}(h) K^\top$ over normalized keys $K \in \mathbb{R}^{M \times d}$, selects top-$k=8$ slots weighted by TF-IDF salience ($\text{keep\_ratio}=0.65$, $\text{bg\_power}=1.15$; following \citet{lin2025sparse}), and outputs $0.25 \sum_{j \in \mathrm{TopK}} w_j V_j$. During AdamW updates ($\text{lr}=0.014$ for memory, $\text{weight\_decay}=0.0$), gradients and first/second Adam moments on all inactive slots are zeroed and inactive rows are restored verbatim after each step (unit-tested to $\text{max inactive slot drift} = 0.0$).
+  \item \textbf{Layer 4 --- Sleep-Interleaved Archive Replay:} Every $P=50$ stream steps, if $\mathcal{Q}$ is non-empty, a sleep cycle drains newly graduated facts $\mathcal{Q}$ and mixes in historical archive samples $\mathcal{A}$ at ratio $0.30$ with a minimum floor of $4$ historical samples ($\max(4, \lfloor 0.30 |\mathcal{A}| \rfloor)$), yielding an empirical mean effective replay ratio of $\approx 0.34$ across training. Each mini-batch of size $16$ executes $18$ sparse AdamW steps.
+\end{itemize}
+
+\subsection{Stream Construction, Evaluation Metrics, and Independence Levels}
+Each stream ($T=2500$) interleaves 400 TriviaQA facts: 80 \emph{Core} facts ($\Delta \in [45,105]$), 80 \emph{Burst} facts ($\Delta \in [1,4]$), 80 \emph{Stale} facts ($\Delta \in [480,560]$), and 160 \emph{One-off} facts ($k=1$). Evaluation checkpoints occur at $t \in \{600, 1100, 1600, 2100, 2500\}$ using official SQuAD multiset Token F1 on \textbf{Seen-Core-80} and \textbf{Seen-Early-32} (first 32 Core facts graduating by $t \le 550 < 600$, enabling post-consolidation $\mathrm{BWT}_{600\to 2500} = F_{\mathrm{early}}(2500) - F_{\mathrm{early}}(600)$), multi-alias \textbf{NaturalQuestions-512} (NQ-512), and length-normalized \textbf{ARC-Easy-256}.
+
+We explicitly distinguish three levels of experimental variation: (1) \emph{data-subset variation} across 5 independent random 400-fact TriviaQA subsets (seeds $42, 101, 202, 303, 404$), (2) \emph{optimization/stochasticity} within a fixed subset, and (3) \emph{cross-family architectural variation} between \texttt{Qwen2.5-1.5B} and \texttt{HuggingFaceTB/SmolLM2-1.7B} (Llama architecture).
+
+\subsection{Representative Continual Learning Baselines}
+To benchmark Sparse KV Memory against established parameter-efficient continual learning baselines on \texttt{Qwen2.5-1.5B} (Seeds $42, 101, 202$; LoRA rank $r=16, \alpha=32, \text{lr}=3\times 10^{-5}, \text{weight\_decay}=0.0$), we evaluate: (i) \textbf{Online EWC+LoRA} ($\lambda = 5000.0$ diagonal Fisher penalty updated online), (ii) \textbf{Online LoRA+ER} ($30\%$ experience replay over prior observations), and (iii) \textbf{RSC+Sleep+LoRA}, which executes the \emph{exact same} RSC gate, sleep schedule, and $810/612/648$ gradient steps as \texttt{RSC+Periodic+SparseKV} while writing into dense LoRA adapters instead of Sparse KV slots.
+
+\section{Unified 64-Run Evaluation \& Compute-Cost Analysis}
+Tables~\ref{tab:v55_main}--\ref{tab:v55_paired} and Figure~\ref{fig:v55_conv} summarize all 64 unified single-codebase runs on Kaggle Tesla T4.
 
 \begin{table}[t]
 \centering
-\caption{\textbf{v5.4 Unified 49-Run Dual-Memory Evaluation across Independent TriviaQA Fact Subsets (Kaggle Tesla T4).} Primary Qwen hypothesis spans 5 independent subsets ($\mathrm{df}=4$); Qwen $2\times 2$ and SmolLM2 cross-family span 3 independent subsets ($\mathrm{df}=2$). $^*$Note: \texttt{Hard Refractory (W=15)} triggers $+71\%$ extra sleep steps from 80 stale false positives ($50\%$ precision).}
-\label{tab:v54_main}
+\caption{\textbf{v5.5 Unified 64-Run Dual-Memory \& Baseline Evaluation (Kaggle Tesla T4).} Primary Qwen hypothesis spans 5 independent TriviaQA subsets ($\mathrm{df}=4$); 4-way $2\times 2$, CL baselines, and SmolLM2 span 3 subsets ($\mathrm{df}=2$). $^*$Hard Refractory triggers $+71\%$ extra sleep steps from 80 stale false positives.}
+\label{tab:v55_main}
 \resizebox{\textwidth}{!}{%
-\setlength{\tabcolsep}{2.9pt}
+\setlength{\tabcolsep}{2.7pt}
 \begin{tabular}{llcccccccc}
 \toprule
-Model (Seeds) & Dual-Memory Arm (Unified v5.2--v5.4) & Pure Gate F1 & Seen-Core-80 $\uparrow$ & Seen-Early-32 $\uparrow$ & $\mathrm{BWT}_{600\to 2500}$ & NQ-512 $\uparrow$ & ARC-LL & Grad $\downarrow$ & Time $\downarrow$ \\
+Model (Seeds) & Arm (Unified v5.2--v5.5) & Pure Gate F1 & Seen-Core-80 $\uparrow$ & Seen-Early-32 $\uparrow$ & $\mathrm{BWT}_{600\to 2500}$ & NQ-512 $\uparrow$ & ARC-LL & Grad $\downarrow$ & Time $\downarrow$ \\
 \midrule
-Qwen-1.5B (3s) & Random + 0\% Replay (\textbf{Matched 894 avg st.}) & 20.0\% & 0.3142$\pm$0.0412 & 0.2830$\pm$0.0562 & $-0.0679\pm0.0287$ & 0.1888$\pm$0.0152 & 0.6810 & 894 & 7.6m \\
-Qwen-1.5B (3s) & Random + Periodic 30\% min-4 (894 avg st.) & 20.0\% & 0.3337$\pm$0.0408 & 0.3331$\pm$0.0507 & $-0.0750\pm0.1038$ & 0.1769$\pm$0.0107 & 0.6823 & 894 & 21.8m \\
-Qwen-1.5B (5s) & RSC + 0\% Replay (\textbf{Exact Matched 713 avg st.}) & 100.0\% & 0.5289$\pm$0.1219 & 0.3276$\pm$0.0938 & $-0.1651\pm0.0967$ & 0.1890$\pm$0.0194 & 0.6625 & 713 & 8.9m \\
-Qwen-1.5B (5s) & \textbf{RSC + Periodic 30\% min-4 (713 avg st., Ours)} & 100.0\% & \textbf{0.8142$\pm$0.1131} & \textbf{0.8154$\pm$0.1180} & $+0.1858\pm0.1728$ & 0.1699$\pm$0.0144 & 0.6852 & 713 & 16.2m \\
+Qwen-1.5B (3s) & Random + 0\% Replay (\textbf{4-Way Budget 690 st.}) & 20.0\% & 0.3274$\pm$0.0181 & 0.2872$\pm$0.0703 & $-0.0845\pm0.0387$ & 0.1949$\pm$0.0179 & 0.6979 & 690 & 5.8m \\
+Qwen-1.5B (3s) & Random + Periodic 30\% min-4 (\textbf{4-Way Budget 690 st.}) & 20.0\% & 0.3582$\pm$0.0198 & 0.3655$\pm$0.0545 & $-0.0427\pm0.0635$ & 0.1835$\pm$0.0187 & 0.6823 & 690 & 15.3m \\
+Qwen-1.5B (5s) & RSC + 0\% Replay (\textbf{Matched 713 / 690 st.}) & 100.0\% & 0.5289$\pm$0.1219 & 0.3276$\pm$0.0938 & $-0.1651\pm0.0967$ & 0.1890$\pm$0.0194 & 0.6625 & 713 & 8.9m \\
+Qwen-1.5B (5s) & \textbf{RSC + Periodic 30\% min-4 + Sparse KV (Ours)} & 100.0\% & \textbf{0.8142$\pm$0.1131} & \textbf{0.8154$\pm$0.1180} & $+0.1858\pm0.1728$ & 0.1699$\pm$0.0144 & 0.6852 & 713 & 16.2m \\
 Qwen-1.5B (3s) & RSC + Final 12-Step Sweep Only (End-of-Stream) & 100.0\% & 0.8079$\pm$0.0218 & 0.7515$\pm$0.0949 & $+0.2703\pm0.1188$ & 0.1944$\pm$0.0050 & 0.6836 & 498 & 7.3m \\
 Qwen-1.5B (3s) & \textbf{RSC + Full Replay (Per.\ + Sweep, Ours)} & 100.0\% & \textbf{0.7809$\pm$0.0503} & \textbf{0.7733$\pm$0.0411} & $+0.1147\pm0.1164$ & 0.1736$\pm$0.0122 & 0.6771 & 750 & 18.2m \\
 Qwen-1.5B (3s) & E2E Oracle-Free BGE ($\cos\ge 0.88$) + RSC Full & 100.0\% & 0.7809$\pm$0.0503 & 0.7733$\pm$0.0411 & $+0.1147\pm0.1164$ & 0.1736$\pm$0.0122 & 0.6771 & 750 & 15.7m \\
 Qwen-1.5B (3s) & Band-Pass Hard ($[15,300]$) + Full Replay & 100.0\% & 0.7859$\pm$0.0744 & 0.7959$\pm$0.0470 & $+0.1984\pm0.1620$ & 0.1721$\pm$0.0029 & 0.6862 & 774 & 15.8m \\
 Qwen-1.5B (3s) & Hard Refractory ($W=15$) + Full Replay$^*$ & 66.7\% & 0.8393$\pm$0.0792 & 0.8288$\pm$0.1115 & $+0.2314\pm0.1147$ & 0.1753$\pm$0.0069 & 0.6693 & 1284 & 29.2m \\
 \midrule
+Qwen-1.5B (3s) & Baseline: Online EWC + LoRA ($r=16, \lambda=5000$) & 0.0\% & 0.4392$\pm$0.0975 & 0.3606$\pm$0.1441 & $-0.5113\pm0.1443$ & 0.1761$\pm$0.0077 & 0.7370 & 1006 & 7.2m \\
+Qwen-1.5B (3s) & Baseline: Online LoRA + Experience Replay (30\%) & 0.0\% & 0.5858$\pm$0.2317 & 0.5472$\pm$0.2452 & $-0.2942\pm0.2842$ & 0.1168$\pm$0.0287 & 0.6758 & 1006 & 7.7m \\
+Qwen-1.5B (3s) & Baseline: RSC + Periodic Sleep + Dense LoRA (690 st.) & 100.0\% & 0.6590$\pm$0.1668 & 0.6684$\pm$0.2046 & $-0.1453\pm0.0778$ & 0.0970$\pm$0.0067 & 0.6380 & 690 & 14.3m \\
+\midrule
 SmolLM2-1.7B (3s) & Random Gate + Full Replay (Llama Arch.) & 20.0\% & 0.5001$\pm$0.0634 & 0.5045$\pm$0.0848 & $+0.0516\pm0.0133$ & 0.2103$\pm$0.0077 & 0.7773 & 954 & 22.3m \\
-SmolLM2-1.7B (3s) & RSC + 0\% Replay (\textbf{Exact Matched 750 avg st.}) & 100.0\% & 0.6061$\pm$0.0532 & 0.5421$\pm$0.0590 & $+0.0505\pm0.0111$ & 0.2052$\pm$0.0039 & 0.7630 & 750 & 8.0m \\
-SmolLM2-1.7B (3s) & \textbf{RSC + Full Replay (Llama Arch., 750 avg st.)} & 100.0\% & \textbf{0.9248$\pm$0.0372} & \textbf{0.9458$\pm$0.0244} & $+0.3936\pm0.0486$ & 0.2139$\pm$0.0045 & 0.7734 & 750 & 20.6m \\
+SmolLM2-1.7B (3s) & RSC + 0\% Replay (\textbf{Exact Matched 750 st.}) & 100.0\% & 0.6061$\pm$0.0532 & 0.5421$\pm$0.0590 & $+0.0505\pm0.0111$ & 0.2052$\pm$0.0039 & 0.7630 & 750 & 8.0m \\
+SmolLM2-1.7B (3s) & \textbf{RSC + Full Replay (Llama Arch., 750 st.)} & 100.0\% & \textbf{0.9248$\pm$0.0372} & \textbf{0.9458$\pm$0.0244} & $+0.3936\pm0.0486$ & 0.2139$\pm$0.0045 & 0.7734 & 750 & 20.6m \\
 \bottomrule
 \end{tabular}%
 }
@@ -114,9 +136,9 @@ SmolLM2-1.7B (3s) & \textbf{RSC + Full Replay (Llama Arch., 750 avg st.)} & 100.
 \begin{table}[h]
 \centering
 \caption{\textbf{Pre-Specified Paired $t$-Tests with Paired $t$-Based 95\% CIs and Holm Step-Down Correction.}}
-\label{tab:v54_paired}
+\label{tab:v55_paired}
 \resizebox{\textwidth}{!}{%
-\setlength{\tabcolsep}{3.2pt}
+\setlength{\tabcolsep}{3.0pt}
 \begin{tabular}{lccccccc}
 \toprule
 Pre-Specified Paired Comparison (Independent Fact Subsets) & $\mathrm{df}$ & Mean Diff & $t$-stat & Raw $p$ & Holm $p_{\mathrm{Holm}}$ & Paired $t$-based 95\% CI & Cohen's $d_z$ \\
@@ -126,10 +148,15 @@ Qwen (5s): Final Early-32 (Periodic vs.\ Matched No-Rep) & $\mathrm{df}=4$ & $+0
 Qwen (5s): $\mathrm{BWT}_{600\to 2500}$ (Periodic vs.\ Matched No-Rep) & $\mathrm{df}=4$ & $+0.3508$ & 5.65 & 0.0048 & \textbf{0.0126} & $[+0.1784, +0.5233]$ & 2.53 \\
 Qwen (5s): Final Core-80 (Periodic vs.\ Matched No-Rep) & $\mathrm{df}=4$ & $+0.2853$ & 3.89 & 0.0177 & \textbf{0.0177} & $[+0.0816, +0.4889]$ & 1.74 \\
 \midrule
-Qwen (3s): \textbf{Matched 2$\times$2 Synergy (Final Early-32)} & $\mathrm{df}=2$ & $+0.3245$ & 20.08 & 0.0025 & \textbf{0.0100} & $[+0.2550, +0.3940]$ & 11.59 \\
-Qwen (3s): \textbf{Matched 2$\times$2 Synergy ($\mathrm{BWT}_{600\to 2500}$)} & $\mathrm{df}=2$ & $+0.2752$ & 9.48 & 0.0109 & \textbf{0.0327} & $[+0.1503, +0.4001]$ & 5.47 \\
-Qwen (3s): \textbf{Matched 2$\times$2 Synergy (Final Core-80)} & $\mathrm{df}=2$ & $+0.1710$ & 7.29 & 0.0183 & \textbf{0.0366} & $[+0.0700, +0.2720]$ & 4.21 \\
-Qwen (3s): Matched 2$\times$2 Synergy ($t=1100$ Early) & $\mathrm{df}=2$ & $+0.2784$ & 2.45 & 0.1338 & \textbf{0.1338} & $[-0.2102, +0.7669]$ & 1.42 \\
+Qwen (3s): 4-Way 2$\times$2 Interaction ($t=1100$ Early) & $\mathrm{df}=2$ & $+0.3537$ & 3.37 & 0.0779 & \textbf{0.2988} & $[-0.0978, +0.8052]$ & 1.95 \\
+Qwen (3s): 4-Way 2$\times$2 Interaction (Final Early-32) & $\mathrm{df}=2$ & $+0.2964$ & 2.96 & 0.0978 & \textbf{0.2988} & $[-0.1348, +0.7276]$ & 1.71 \\
+Qwen (3s): 4-Way 2$\times$2 Interaction ($\mathrm{BWT}_{600\to 2500}$) & $\mathrm{df}=2$ & $+0.2263$ & 3.04 & 0.0935 & \textbf{0.2988} & $[-0.0943, +0.5469]$ & 1.75 \\
+Qwen (3s): 4-Way 2$\times$2 Interaction (Final Core-80) & $\mathrm{df}=2$ & $+0.1597$ & 3.45 & 0.0747 & \textbf{0.2988} & $[-0.0394, +0.3589]$ & 1.99 \\
+\midrule
+Qwen (3s): \textbf{Sparse KV vs.\ RSC+Sleep+LoRA (NQ-512)} & $\mathrm{df}=2$ & $+0.0750$ & 17.69 & 0.0032 & \textbf{0.0128} & $[+0.0568, +0.0932]$ & 10.21 \\
+Qwen (3s): Sparse KV vs.\ Online EWC+LoRA (Core-80) & $\mathrm{df}=2$ & $+0.3072$ & 3.11 & 0.0895 & \textbf{0.2685} & $[-0.1172, +0.7316]$ & 1.80 \\
+Qwen (3s): Sparse KV vs.\ Online EWC+LoRA (Early-32) & $\mathrm{df}=2$ & $+0.3808$ & 2.92 & 0.1001 & \textbf{0.2685} & $[-0.1808, +0.9424]$ & 1.68 \\
+Qwen (3s): Sparse KV vs.\ Online LoRA+ER (NQ-512) & $\mathrm{df}=2$ & $+0.0553$ & 2.60 & 0.1217 & \textbf{0.2685} & $[-0.0363, +0.1468]$ & 1.50 \\
 \midrule
 SmolLM2 (3s): Final Core-80 (RSC Full vs.\ Matched No-Rep) & $\mathrm{df}=2$ & $+0.3188$ & 13.88 & 0.0052 & \textbf{0.0208} & $[+0.2199, +0.4176]$ & 8.01 \\
 SmolLM2 (3s): Final Early-32 (RSC Full vs.\ Matched No-Rep) & $\mathrm{df}=2$ & $+0.4037$ & 11.86 & 0.0070 & \textbf{0.0208} & $[+0.2572, +0.5502]$ & 6.85 \\
@@ -142,23 +169,45 @@ SmolLM2 (3s): Final Core-80 (RSC Full vs.\ Random Full) & $\mathrm{df}=2$ & $+0.
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\linewidth]{figures/fig3_v5_4_convergence.pdf}
-  \caption{\textbf{v5.4 Budget-Controlled Retention Curves, Matched 2$\times$2 Synergy, and 3-Seed Cross-Family Replication.} (a) 5-seed Early-cohort retention ($\pm 1\,\text{std}$ bands) on \texttt{Qwen2.5-1.5B}: at identical checkpoint gradient steps ($810/612/648/756/738$), periodic 30\% min-4 replay outperforms matched no-replay by $+42.93$\,pp at $t=1100$ ($p_{\mathrm{Holm}}=0.0048$). (b) Strictly budget-matched $2\times 2$ on Qwen (3 seeds) and 3-seed cross-family replication on \texttt{SmolLM2-1.7B} (Llama architecture, exact $870/672/708$ matched steps).}
-  \label{fig:v54_conv}
+  \includegraphics[width=\linewidth]{figures/fig3_v5_5_final.pdf}
+  \caption{\textbf{v5.5 Retention Curves, 4-Way 2$\times$2, Cross-Family Replication, and CL Baselines.} (a) 5-seed Early-32 retention on \texttt{Qwen2.5-1.5B} at identical checkpoint steps ($810/612/648/756/738$). (b) Total-budget-matched 4-way $2\times 2$ ($810/612/648$ steps) and 3-seed \texttt{SmolLM2-1.7B} replication. (c) CL baselines on \texttt{Qwen2.5-1.5B}: \texttt{RSC+Sleep+SparseKV} preserves NQ-512 general QA ($+7.50$\,pp over \texttt{RSC+Sleep+LoRA}, $p_{\mathrm{Holm}}=0.0128$).}
+  \label{fig:v55_conv}
 \end{figure}
+
+\subsection{Compute-Cost Analysis: Gradient Steps vs.\ Wall-Clock Time}
+Although \texttt{RSC+Periodic} and \texttt{RSC+0\% Replay (Matched)} execute the exact same \textbf{712.8 mean AdamW gradient steps} ($810/612/648/756/738$ per seed), their wall-clock runtimes differ substantially: \textbf{16.22\,min} vs.\ \textbf{8.90\,min} (a \textbf{1.82$\times$} wall-clock ratio, \textbf{$+$7.32\,min} extra). This overhead arises from archive sampling, prompt tokenization/collation, and sleep-batch forward-backward passes over replayed samples. Normalizing retention gains by this extra wall-clock cost yields \textbf{$+$3.90\,pp/min} on Seen-Core-80 and \textbf{$+$6.67\,pp/min} on Seen-Early-32. Meanwhile, dense LoRA baselines run faster per step (\texttt{EWC+LoRA} $7.2$\,m, \texttt{LoRA+ER} $7.7$\,m, \texttt{RSC+Sleep+LoRA} $14.3$\,m) but suffer either lower retention or catastrophic NQ-512 forgetting. Table~\ref{tab:v55_cost} summarizes the compute-cost and general-QA trade-off across architectures and baselines.
+
+\begin{table}[h]
+\centering
+\caption{\textbf{Compute-Cost Breakdown: Gradient Steps vs.\ Wall-Clock Time and Retention Efficiency (Qwen2.5-1.5B).}}
+\label{tab:v55_cost}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+Arm (Seeds) & Mean Grad Steps & Mean Wall Time & Wall Ratio vs.\ NoRep & Core-80 F1 & NQ-512 F1 & Efficiency / Extra Min \\
+\midrule
+\texttt{RSC + 0\% Replay (Matched)} (5s) & 712.8 & 8.90\,m & $1.00\times$ & $0.4611$ & $0.1753$ & Baseline \\
+\texttt{RSC + Periodic + Sparse KV} (5s) & 712.8 & 16.22\,m & \textbf{1.82$\times$} & \textbf{0.7464} & \textbf{0.1720} & \textbf{$+$3.90\,pp Core / $+$6.67\,pp Early} \\
+\texttt{RSC + Sleep + Dense LoRA} (3s) & $690.0$ & $14.28$\,m & $1.60\times$ & $0.6590$ & $0.0970$ & $-7.50$\,pp NQ-512 collapse \\
+\texttt{Online LoRA + ER (30\%)} (3s) & $1006.3$ & $7.71$\,m & $0.87\times$ & $0.5858$ & $0.1168$ & High variance ($\pm 0.231$) \\
+\texttt{Online EWC + LoRA} (3s) & $1006.3$ & $7.16$\,m & $0.80\times$ & $0.4392$ & $0.1761$ & Low plasticity ($0.4392$) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
 
 \section{Discussion, Honest Boundaries, and Conclusions}
 \begin{enumerate}
-  \item \textbf{Budget-Controlled Evidence for Periodic Replay (Holm-Significant across 5 Independent Fact Sets):} Expanding the pre-specified budget-matched comparison to 5 independent TriviaQA fact subsets ($\mathrm{df}=4$) confirms that periodic replay is superior to spending the exact same AdamW steps on newly arrived facts across all four metrics after Holm correction: $t=1100$ Early retention ($+42.93$\,pp, $p_{\mathrm{Holm}}=0.0048$), final Early-32 ($+48.78$\,pp, $p_{\mathrm{Holm}}=0.0126$), $\mathrm{BWT}_{600\to 2500}$ ($+35.08$\,pp, $p_{\mathrm{Holm}}=0.0126$), and Core-80 ($+28.53$\,pp, $p_{\mathrm{Holm}}=0.0177$). Meanwhile, \texttt{Final Sweep Only} remains optimal solely for offline \emph{End-of-Stream Recall} ($0.8079$ Core F1 in $498$ steps) while remaining starved mid-stream.
-  \item \textbf{Strictly Budget-Matched $2\times 2$ Synergy:} When both Random and RSC gates are compared against their own bit-exact matched no-replay controls across 3 independent fact subsets, periodic replay adds only $+5.01$\,pp Early-32 F1 to unfiltered Random writes ($0.2830 \to 0.3331$) versus $+37.47$\,pp to RSC-filtered writes ($0.3667 \to 0.7414$), yielding a Holm-significant super-additive interaction of \textbf{$+32.45$\,pp} ($p_{\mathrm{Holm}}=0.0100, d_z=11.59$; Core-80 synergy $+17.10$\,pp, $p_{\mathrm{Holm}}=0.0366$).
-  \item \textbf{3-Seed Cross-Family Replication (\texttt{SmolLM2-1.7B}, Llama Architecture):} Across 3 independent fact subsets, \texttt{SmolLM2-1.7B} with RSC+Full Replay reaches $0.9248 \pm 0.0372$ Core-80 and $0.9458 \pm 0.0244$ Early-32 ($\mathrm{BWT}=+39.36\%$), beating exact budget-matched No-Replay by $+31.88$\,pp Core ($p_{\mathrm{Holm}}=0.0208$) and $+40.37$\,pp Early ($p_{\mathrm{Holm}}=0.0208$).
-  \item \textbf{Honest Boundaries \& Limitations:} Two-sided \texttt{Band-Pass Hard ($[15,300]$)} statistically ties Smooth RSC on uniform-gap Seen-Core F1 ($p=0.8131$) and outperforms first-order RSC on medium-speed bursts (Scenario~C, Figure~\ref{fig:v54_theory}b); our BGE oracle-free test uses template paraphrases without hard semantic negatives (with embedding latency excluded from LLM timing); and scaling beyond $M=2048$ slots to $>10^4$ conflicting facts remains future work.
+  \item \textbf{Budget-Controlled Evidence for Periodic Replay (5 Independent Fact Subsets, $\mathrm{df}=4$):} At identical checkpoint gradient budgets, periodic replay beats matched no-replay across all four metrics after Holm correction ($+42.93$\,pp at $t=1100$, $p_{\mathrm{Holm}}=0.0048$; $+48.78$\,pp Early-32, $p_{\mathrm{Holm}}=0.0126$; $+35.08$\,pp $\mathrm{BWT}$, $p_{\mathrm{Holm}}=0.0126$; $+28.53$\,pp Core-80, $p_{\mathrm{Holm}}=0.0177$).
+  \item \textbf{Sparse KV vs.\ Dense LoRA under Identical RSC + Sleep Replay:} Writing RSC-filtered + sleep-replayed facts into dense LoRA (\texttt{RSC+Sleep+LoRA}) at identical $810/612/648$ steps collapses NQ-512 general QA to $0.0970 \pm 0.0067$, whereas Sparse KV preserves $0.1720 \pm 0.0136$ ($+7.50$\,pp, $p_{\mathrm{Holm}}=0.0128, d_z=10.21$), isolating the necessity of strictly masked sparse parameter slots.
+  \item \textbf{4-Way Total-Budget-Matched $2\times 2$ Synergy (Honest Power Boundary):} Matching final total steps ($810/612/648$) across all 4 cells of Gate $\times$ Replay yields consistent positive interactions on all 3 seeds ($+35.37$\,pp at $t=1100$, $d_z=1.95$; $+29.64$\,pp Early-32, $d_z=1.71$; $+15.97$\,pp Core-80, $d_z=1.99$), while intermediate checkpoint pacing differed slightly ($\le 72$ steps) and $\mathrm{df}=2$ ($t_{\mathrm{crit}}=4.303$) yields $p_{\mathrm{Holm}}=0.2988$. Expanding the 4-way $2\times 2$ to $\ge 5$ subsets is needed for formal interaction significance.
+  \item \textbf{3-Seed Cross-Family Replication (\texttt{SmolLM2-1.7B}) \& Remaining Limitations:} \texttt{SmolLM2-1.7B} replicates the periodic replay gain ($+31.88$\,pp Core-80, $p_{\mathrm{Holm}}=0.0208$). Two-sided \texttt{Band-Pass Hard} still ties Smooth RSC on uniform-gap Core F1, and scaling Sparse KV beyond $M=2048$ slots to $>10^4$ conflicting facts remains future work.
 \end{enumerate}
 
 \bibliographystyle{plainnat}
 \bibliography{references}
 
 \appendix
-\section{Reproducibility \& Self-Contained Verification}
-All 49 unified runs execute \texttt{h1\_1\_kaggle\_run\_v5\_2/3/4.py} with \texttt{config/v5\_4\_config.json}. Exact HuggingFace commit SHAs (\texttt{v5\_4\_metadata.json}): \texttt{Qwen/Qwen2.5-1.5B} (\texttt{8faed761d45a263340a0528343f099c05c9a4323}), \texttt{HuggingFaceTB/SmolLM2-1.7B} (\texttt{effd688a12921b4cc83e3312b6feb579f70f9c71}). Running \texttt{python3 scripts/verify\_v5\_4\_all.py} inside \texttt{v5.4-audit-package.zip} independently verifies Theorems~1--2, bit-exact checkpoint gradient matching across all 11 pairs, and all Table~\ref{tab:v54_paired} statistics.
+\section{Reproducibility, Hyperparameters \& Self-Contained Verification}
+All 64 unified runs execute \texttt{h1\_1\_kaggle\_run\_v5\_2/3/4/5.py} with \texttt{config/v5\_5\_config.json}. Model commit SHAs: \texttt{Qwen/Qwen2.5-1.5B} (\texttt{8faed761d45a263340a0528343f099c05c9a4323}), \texttt{HuggingFaceTB/SmolLM2-1.7B} (\texttt{effd688a12921b4cc83e3312b6feb579f70f9c71}). Running \texttt{python3 scripts/verify\_v5\_5\_all.py} inside \texttt{v5.5-audit-package.zip} independently verifies Theorems~1--2, total-budget matching ($810/612/648$ steps), and all Table~\ref{tab:v55_paired} statistics.
 \end{document}
