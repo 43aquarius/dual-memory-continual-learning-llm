@@ -136,14 +136,14 @@ wb = 0.36
 bb1 = ax3b.bar(xb - wb/2, core_b, wb, yerr=cstd_b, capsize=2.2, color=cols_b, label="Seen Core-80 F1")
 bb2 = ax3b.bar(xb + wb/2, early_b, wb, yerr=estd_b, capsize=2.2, color="#CBD5E1", hatch="//", edgecolor="#334155", linewidth=0.5, label="Seen Early-32 F1")
 ax3b.axvline(3.5, color="#334155", linestyle="--", linewidth=1.0, alpha=0.6)
-ax3b.text(1.5, 1.07, "Qwen2.5-1.5B (Matched 2x2)", ha="center", fontsize=7.0, fontweight="bold", color="#1E293B")
-ax3b.text(5.0, 1.07, "SmolLM2-1.7B (3-Seed Llama)", ha="center", fontsize=7.0, fontweight="bold", color="#0F766E")
+ax3b.text(1.5, 0.94, "Qwen2.5-1.5B (Matched 2x2)", ha="center", fontsize=6.9, fontweight="bold", color="#1E293B")
+ax3b.text(5.0, 1.05, "SmolLM2-1.7B (3-Seed Llama)", ha="center", fontsize=6.9, fontweight="bold", color="#0F766E")
 for bar, v, sd in zip(bb1, core_b, cstd_b):
     ax3b.text(bar.get_x() + bar.get_width()/2, v + sd + 0.02, f"{v:.2f}", ha="center", va="bottom", fontsize=6.6, fontweight="bold")
 
 ax3b.set_title("(b) Matched 2x2 Synergy & 3-Seed Cross-Family", pad=10)
 ax3b.set_xticks(xb); ax3b.set_xticklabels(labels_b, fontsize=6.9)
-ax3b.set_ylabel("Official SQuAD Multiset Token F1"); ax3b.set_ylim(0.0, 1.18)
+ax3b.set_ylabel("Official SQuAD Multiset Token F1"); ax3b.set_ylim(0.0, 1.22)
 ax3b.legend(loc="upper left", fontsize=6.5)
 
 (ROOT / "paper" / "figures").mkdir(parents=True, exist_ok=True)
