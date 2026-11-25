@@ -19,5 +19,5 @@ subprocess.run(["git", "commit", "-q", "-m", "research(protocol): v2.0 expanded 
 p = subprocess.run(["kaggle", "kernels", "push", "-p", "kaggle_run"], capture_output=True, text=True, env=os.environ)
 print((p.stdout or p.stderr).strip())
 time.sleep(6)
-s = subprocess.run(["kaggle", "kernels", "status", "aquars/h1-1-rectified-benna-fusi-sparse-memory-llm"], capture_output=True, text=True, env=os.environ)
+s = subprocess.run(["kaggle", "kernels", "status", "merivirrat/h1-1-rectified-benna-fusi-sparse-memory-llm"], capture_output=True, text=True, env=os.environ)
 print((s.stdout or s.stderr).strip())
