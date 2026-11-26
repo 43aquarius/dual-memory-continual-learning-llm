@@ -802,7 +802,7 @@ def run_v6_arm(arm_name: str, gate_mode: str, use_periodic: bool, tfidf_keep: fl
                 steps_now = math.ceil(len(comb) / 16) * 18
                 gs = train_sleep_exact_steps(
                     model, tokenizer, [(e.question, e.answer) for e in comb],
-                    optimizer, steps_now, mem_modules, wrappers, device=device, tfidf_keep=tfidf_keep
+                    optimizer, steps_now, mem_modules, wrappers, device=device, top_t_ratio=tfidf_keep
                 )
                 grad_steps += gs
 
