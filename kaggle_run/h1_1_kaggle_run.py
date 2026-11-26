@@ -227,6 +227,30 @@ class UnifiedGateBuffer:
             e.count += 1
             if key_id in self.allowed_random_ids:
                 e.ready = True
+        elif self.gate_mode == "no_gate":
+            e.count += 1
+            e.last_step = step
+            e.ready = True
+        elif self.gate_mode == "count4":
+            e.count += 1
+            e.last_step = step
+            if e.count >= 4:
+                e.ready = True
+        elif self.gate_mode == "hard_ref":
+            if e.last_step < 0 or (step - e.last_step) >= 15:
+                e.count += 1
+                e.last_step = step
+                if e.count >= 4:
+                    e.ready = True
+        elif self.gate_mode == "bandpass_hard":
+            if e.last_step < 0 or (step - e.last_step) >= 15:
+                if e.last_step >= 0 and (step - e.last_step) > 300:
+                    e.count = 1
+                else:
+                    e.count += 1
+                e.last_step = step
+                if e.count >= 4:
+                    e.ready = True
         elif self.gate_mode == "rsc":
             eta, theta = CFG["gates"]["rsc"]["eta"], CFG["gates"]["rsc"]["theta_cons"]
             e.u_slow = e.u_slow + eta * (1.0 - e.u_fast) * (1.0 - e.u_slow)
@@ -697,11 +721,21 @@ def run_cl_baseline_arm(arm_name: str, seed: int, core_qa, step_events, nq_eval,
     return summary
 
 
-def run_sparse_ft_baseline_arm(arm_name: str, use_periodic: bool, seed: int, core_qa, step_events,
-                               nq_eval, arc_items, bg_texts, init_cache: Dict):
-    """Direct Lin et al. (2025) TF-IDF Sparse Memory Finetuning baseline (NO RSC temporal gate):
-       - `sparse_ft_online_no_rsc_no_replay`: updates Sparse KV on every incoming stream observation (no gate, no replay).
-       - `sparse_ft_online_periodic_no_rsc`: updates Sparse KV on every incoming stream observation + 30% periodic archive replay (no gate).
+def make_heldout_paraphrase(q: str, idx: int) -> str:
+    q_clean = q.strip().rstrip("?")
+    templates = [
+        f"Could you answer this question: {q_clean}?",
+        f"Please provide the exact answer to: {q_clean}?",
+        f"Briefly state the answer for the following query: {q_clean}?",
+    ]
+    return templates[idx % len(templates)]
+
+
+def run_v6_arm(arm_name: str, gate_mode: str, use_periodic: bool, tfidf_keep: float, seed: int,
+               core_qa, step_events, nq_eval, arc_items, bg_texts, init_cache: Dict):
+    """Unified v6.0 Single-Codebase Arm:
+       Evaluates Exact-Match Core-80, Held-Out Paraphrase Core-80, Gate Precision/Recall/F1,
+       Initial NQ/ARC/Core values, and natural unmatched no-replay vs. equal-protocol gates.
     """
     set_seed(seed)
     py_rng = random.Random(seed)
@@ -709,7 +743,9 @@ def run_sparse_ft_baseline_arm(arm_name: str, use_periodic: bool, seed: int, cor
     device = "cuda" if torch.cuda.is_available() else "cpu"
     dtype = torch.bfloat16 if (device == "cuda" and torch.cuda.is_bf16_supported()) else torch.float16
     t0 = time.time()
-    print(f"\n=== V5.7 SPARSE MEMORY FINETUNING BASELINE ARM={arm_name} | s={seed} ===", flush=True)
+    print(f"\n=== V6.0 UNIFIED ARM={arm_name} | gate={gate_mode} | rep={use_periodic} | tfidf={tfidf_keep} | s={seed} ===", flush=True)
+
+    core_para_qa = [(make_heldout_paraphrase(q, i), a) for i, (q, a) in enumerate(core_qa)]
 
     tokenizer = AutoTokenizer.from_pretrained(model_name)
     if tokenizer.pad_token is None:
@@ -720,8 +756,9 @@ def run_sparse_ft_baseline_arm(arm_name: str, use_periodic: bool, seed: int, cor
             evaluate_qa_f1(model, tokenizer, nq_eval, device=device),
             evaluate_arc_seq_loglik(model, tokenizer, arc_items, device=device),
             evaluate_qa_f1(model, tokenizer, core_qa, device=device),
+            evaluate_qa_f1(model, tokenizer, core_para_qa, device=device),
         )
-    nq_init, arc_init, core_init = init_cache[seed]
+    nq_init, arc_init, core_init, core_para_init = init_cache[seed]
 
     mem_modules, wrappers = inject_sparse_memory_layers(model)
     for m in mem_modules:
@@ -734,26 +771,40 @@ def run_sparse_ft_baseline_arm(arm_name: str, use_periodic: bool, seed: int, cor
         m.set_bg_calibration(False)
     optimizer = torch.optim.AdamW([m.mem_vals for m in mem_modules], lr=CFG["models"]["primary_qwen"]["memory_lr"], weight_decay=0.0)
 
-    er_buffer: List[Tuple[str, str]] = []
-    grad_steps = 0
+    buf = UnifiedGateBuffer(gate_mode=gate_mode)
+    grad_steps, new_writes, replay_writes = 0, 0, 0
     checkpoints = {600, 1100, 1600, 2100, 2500}
     retention_curve = []
     early_qa, mid_qa, late_qa = core_qa[:32], core_qa[32:56], core_qa[56:80]
 
     for step in range(2500):
-        evs = step_events[step]
-        if evs:
-            cur_qa = [(q, a) for _, _, q, a in evs]
-            if use_periodic and er_buffer:
-                n_rep = min(len(er_buffer), max(1, int(round(len(cur_qa) * 0.30))))
-                batch_qa = cur_qa + py_rng.sample(er_buffer, n_rep)
-            else:
-                batch_qa = cur_qa
-            gs = train_sleep_exact_steps(model, tokenizer, batch_qa, optimizer, 1, mem_modules, wrappers, device=device)
-            grad_steps += gs
-            er_buffer.extend(cur_qa)
-            if len(er_buffer) > 400:
-                er_buffer = er_buffer[-400:]
+        buf.tick(step)
+        for kind, kid, q, a in step_events[step]:
+            buf.observe(step, kid, q, a, true_fid=kid, true_kind=kind)
+
+        if (step + 1) % 50 == 0:
+            new_entries = buf.sleep_cycle()
+            if new_entries:
+                new_writes += len(new_entries)
+                if use_periodic:
+                    new_ids = {e.key_id for e in new_entries}
+                    prior = [e for e in buf.consolidated_archive if e.key_id not in new_ids]
+                    if prior:
+                        n_rep = min(len(prior), max(4, int(round(len(prior) * 0.30))))
+                        rep = py_rng.sample(prior, n_rep)
+                        replay_writes += len(rep)
+                        comb = new_entries + rep
+                    else:
+                        comb = list(new_entries)
+                else:
+                    comb = list(new_entries)
+                py_rng.shuffle(comb)
+                steps_now = math.ceil(len(comb) / 16) * 18
+                gs = train_sleep_exact_steps(
+                    model, tokenizer, [(e.question, e.answer) for e in comb],
+                    optimizer, steps_now, mem_modules, wrappers, device=device, tfidf_keep=tfidf_keep
+                )
+                grad_steps += gs
 
         if (step + 1) in checkpoints:
             retention_curve.append({
@@ -764,23 +815,32 @@ def run_sparse_ft_baseline_arm(arm_name: str, use_periodic: bool, seed: int, cor
                 "grad_steps": grad_steps,
             })
 
+    tp_core_ids = {next(iter(e.true_fact_ids)) for e in buf.consolidated_archive if len(e.true_fact_ids) == 1 and e.true_kinds == {"core"}}
+    gp = len(tp_core_ids) / max(1, len(buf.consolidated_archive))
+    gr = len(tp_core_ids) / max(1, len(core_qa))
+    gf1 = (2 * gp * gr / (gp + gr)) if (gp + gr) > 0 else 0.0
     nq_final = evaluate_qa_f1(model, tokenizer, nq_eval, device=device)
     arc_final = evaluate_arc_seq_loglik(model, tokenizer, arc_items, device=device)
     core_final = evaluate_qa_f1(model, tokenizer, core_qa, device=device)
+    core_para_final = evaluate_qa_f1(model, tokenizer, core_para_qa, device=device)
     early_final = retention_curve[-1]["early_f1"]
+
     summary = {
-        "model": model_name, "dataset": "triviaqa", "arm": arm_name, "seed": seed,
+        "model": model_name, "dataset": "triviaqa", "arm": arm_name, "gate_mode": gate_mode,
+        "use_periodic": use_periodic, "tfidf_keep": tfidf_keep, "seed": seed,
         "nq_init": round(nq_init, 4), "nq_final": round(nq_final, 4),
         "arc_init": round(arc_init, 4), "arc_final": round(arc_final, 4),
         "seen_core_init": round(core_init, 4), "seen_core_final": round(core_final, 4),
+        "seen_core_para_init": round(core_para_init, 4), "seen_core_para_final": round(core_para_final, 4),
         "seen_early_final": round(early_final, 4),
         "bwt_early_600_to_2500": round(early_final - retention_curve[0]["early_f1"], 4),
-        "gate_f1_pure": 0.0,
+        "gate_precision": round(gp, 4), "gate_recall": round(gr, 4), "gate_f1_pure": round(gf1, 4),
+        "num_archived": len(buf.consolidated_archive),
         "grad_steps": grad_steps,
         "wall_min": round((time.time() - t0) / 60.0, 2),
         "retention_curve": retention_curve,
     }
-    print(f"[DONE {arm_name} | s={seed}] Core={core_final:.4f} Early={early_final:.4f} NQ={nq_final:.4f} grad={grad_steps} wall={summary['wall_min']}m", flush=True)
+    print(f"[DONE {arm_name} | s={seed}] GateP={gp:.3f} GateR={gr:.3f} Core={core_final:.4f} Para={core_para_final:.4f} Early={early_final:.4f} NQ={nq_final:.4f} grad={grad_steps} wall={summary['wall_min']}m", flush=True)
     del model
     torch.cuda.empty_cache()
     return summary
@@ -788,58 +848,30 @@ def run_sparse_ft_baseline_arm(arm_name: str, use_periodic: bool, seed: int, cor
 
 def main():
     qa_all, nq_eval, arc_items, bg_texts = load_base_datasets()
-    sciq_ds = load_dataset("allenai/sciq", split="train[:2000]")
-    sciq_all = [(ex["question"], ex["correct_answer"]) for ex in sciq_ds if ex["question"] and ex["correct_answer"]]
-
-    # Save v5.7 metadata with SciQ fingerprint & exact 400-fact indices for seeds 42, 101, 202
-    sciq_indices = {}
-    for s in [42, 101, 202]:
-        rng_idx = list(range(len(sciq_all)))
-        random.Random(s).shuffle(rng_idx)
-        chosen = rng_idx[:400]
-        sciq_indices[str(s)] = {
-            "core_80": chosen[:80],
-            "burst_80": chosen[80:160],
-            "stale_80": chosen[160:240],
-            "oneoff_160": chosen[240:400],
-        }
-    import datasets as hf_datasets
-    import transformers as hf_transformers
-    meta_v57 = {
-        "version": "5.7",
-        "torch": torch.__version__,
-        "transformers": hf_transformers.__version__,
-        "datasets": hf_datasets.__version__,
-        "numpy": np.__version__,
-        "sciq_dataset": {
-            "hf_id": "allenai/sciq",
-            "split": "train[:2000]",
-            "fingerprint": getattr(sciq_ds, "_fingerprint", "unknown"),
-            "num_rows_loaded": len(sciq_ds),
-            "num_valid_qa": len(sciq_all),
-            "seed_fact_indices": sciq_indices,
-        },
-    }
-    with open("v5_7_metadata.json", "w") as f:
-        json.dump(meta_v57, f, indent=2)
-
     init_cache: Dict = {}
     results: List[Dict] = []
 
     def save_now():
-        with open("v5_7_sparse_ft_baselines.json", "w") as f:
+        with open("v6_0_unified_gate_ablation_and_para.json", "w") as f:
             json.dump(results, f, indent=2)
+
+    arms = [
+        ("v6_no_gate_periodic",        "no_gate",       True,  0.65),
+        ("v6_count4_periodic",         "count4",        True,  0.65),
+        ("v6_hard_ref_periodic",       "hard_ref",      True,  0.65),
+        ("v6_bp_hard_periodic",        "bandpass_hard", True,  0.65),
+        ("v6_rsc_periodic",            "rsc",           True,  0.65),
+        ("v6_rsc_unmatched_norep",     "rsc",           False, 0.65),
+        ("v6_rsc_periodic_no_tfidf",   "rsc",           True,  1.00),
+    ]
 
     for seed in [42, 101, 202]:
         core_qa, step_events, _ = build_independent_cohort_stream(qa_all, seed=seed)
-        for arm_name, u_per in [
-            ("sparse_ft_online_no_rsc_no_replay", False),
-            ("sparse_ft_online_periodic_no_rsc",  True),
-        ]:
-            results.append(run_sparse_ft_baseline_arm(arm_name, u_per, seed, core_qa, step_events, nq_eval, arc_items, bg_texts, init_cache))
+        for arm_name, gmode, u_per, tkeep in arms:
+            results.append(run_v6_arm(arm_name, gmode, u_per, tkeep, seed, core_qa, step_events, nq_eval, arc_items, bg_texts, init_cache))
             save_now()
 
-    print("\n=== V5.7 6-RUN SPARSE MEMORY FINETUNING BASELINES COMPLETE ===", flush=True)
+    print("\n=== V6.0 21-RUN UNIFIED GATE ABLATION & HELD-OUT PARAPHRASE SUITE COMPLETE ===", flush=True)
 
 
 if __name__ == "__main__":
