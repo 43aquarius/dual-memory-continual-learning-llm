@@ -1,0 +1,21 @@
+[{"stream_name":"stderr","time":32.170335734,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":37.804814925,"data":"\rGenerating train split:   0%|          | 0/138384 [00:00\u003c?, ? examples/s]\rGenerating train split:   1%|          | 1000/138384 [00:00\u003c00:15, 8795.30 examples/s]\rGenerating train split:  21%|██        | 29000/138384 [00:00\u003c00:00, 158668.88 examples/s]\rGenerating train split:  39%|███▉      | 54000/138384 [00:00\u003c00:00, 197384.57 examples/s]\rGenerating train split:  61%|██████    | 84000/138384 [00:00\u003c00:00, 233790.36 examples/s]\rGenerating train split:  78%|███████▊  | 108000/138384 [00:00\u003c00:00, 232165.14 examples/s]\rGenerating train split: 100%|█████████▉| 138000/138384 [00:00\u003c00:00, 253149.66 examples/s]\rGenerating train split: 100%|██████████| 138384/138384 [00:00\u003c00:00, 218167.08 examples/s]\n"}
+,{"stream_name":"stderr","time":37.884133153,"data":"\rGenerating validation split:   0%|          | 0/17944 [00:00\u003c?, ? examples/s]\rGenerating validation split: 100%|██████████| 17944/17944 [00:00\u003c00:00, 228026.31 examples/s]\n"}
+,{"stream_name":"stderr","time":37.911432775,"data":"\rGenerating test split:   0%|          | 0/17210 [00:00\u003c?, ? examples/s]\rGenerating test split: 100%|██████████| 17210/17210 [00:00\u003c00:00, 644655.16 examples/s]\n"}
+,{"stream_name":"stdout","time":38.7094153,"data":"\n"}
+,{"stream_name":"stdout","time":38.709447191,"data":"=== Exporting All 1,200 Semantic Paraphrases via Qwen/Qwen2.5-1.5B-Instruct@989aa7980e4cf806f80c7fef2b1adb7bc71aa306 ===\n"}
+,{"stream_name":"stderr","time":40.327731386,"data":"[transformers] `torch_dtype` is deprecated! Use `dtype` instead!\n"}
+,{"stream_name":"stderr","time":61.748293113,"data":"\rLoading weights:   0%|          | 0/338 [00:00\u003c?, ?it/s]\rLoading weights:  79%|███████▉  | 267/338 [00:00\u003c00:00, 2640.56it/s]\rLoading weights: 100%|██████████| 338/338 [00:00\u003c00:00, 2687.75it/s]\n"}
+,{"stream_name":"stdout","time":256.960102566,"data":"  Saved semantic_paraphrases/seed_42.json (240 items)\n"}
+,{"stream_name":"stdout","time":449.347975934,"data":"  Saved semantic_paraphrases/seed_101.json (240 items)\n"}
+,{"stream_name":"stdout","time":645.574243573,"data":"  Saved semantic_paraphrases/seed_202.json (240 items)\n"}
+,{"stream_name":"stdout","time":836.422234741,"data":"  Saved semantic_paraphrases/seed_303.json (240 items)\n"}
+,{"stream_name":"stdout","time":1033.936617191,"data":"  Saved semantic_paraphrases/seed_404.json (240 items)\n"}
+,{"stream_name":"stdout","time":1033.93833226,"data":"EXPORTED 1,200 PARAPHRASES | fallback=67/1200 (5.58%)\n"}
+,{"stream_name":"stderr","time":1039.882636765,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":1039.882666879,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":1040.128056194,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":1040.128078705,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":1040.948946692,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":1042.144942197,"data":"[NbConvertApp] Writing 510969 bytes to __results__.html\n"}
+]

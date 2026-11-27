@@ -16,7 +16,7 @@
 
 \author{
   Anonymous Authors \\
-  {\small Manuscript v6.1 --- 5-Seed Semantic Paraphrase Generalization, Slot-Pruning Ablation, and Reproducible Audit Package}
+  {\small Manuscript v6.2 --- 5-Seed Semantic Paraphrase Generalization, Slot-Pruning Ablation, and Reproducible Audit Package}
 }
 
 \date{}
@@ -70,14 +70,14 @@ Each $T=2500$ stream interleaves $80$ Core ($\Delta \in [45,105]$), $80$ Burst (
 \begin{enumerate}
   \item \textbf{Core-80 (Exact)}: Exact-string trivia questions seen in the stream.
   \item \textbf{Prompt-Wrapper Robustness (80)}: Three unseen prefix wrapper templates around the original questions.
-  \item \textbf{Semantic Paraphrase Generalization (240/seed)}: Three genuine syntactic and lexical rewrites per Core-80 question generated via \texttt{Qwen2.5-1.5B-Instruct} (filtered against answer leakage and near-duplicate wording).
+  \item \textbf{LLM-Generated Syntactic/Lexical Paraphrase Benchmark (240/seed)}: An LLM-generated syntactic and lexical paraphrase benchmark ($3$ rewrites per Core-80 question, $1200$ total) produced via pinned \texttt{Qwen/Qwen2.5-1.5B-Instruct} (commit \texttt{989aa7980e4cf806f80c7fef2b1adb7bc71aa306}, greedy decoding), archived in full in \texttt{semantic\_paraphrases/seed\_*.json} ($5.58\%$ deterministic fallback rate, $1.0\%$ answer-substring overlap; a $100$-item manual audit also noted occasional LLM rewrite drift, contributing to lower absolute F1).
 \end{enumerate}
 
 \section{Results: 5-Seed Semantic Paraphrase, Gate Ablation \& Honest Boundaries}
 
 \begin{table}[t]
 \centering
-\caption{\textbf{v6.1 5-Seed Evaluation Across Exact, Prompt-Wrapper, and True Semantic Paraphrase Queries (\texttt{Qwen2.5-1.5B}, Seeds 42/101/202/303/404, $\mathrm{df}=4$).}}
+\caption{\textbf{v6.2 5-Seed Evaluation Across Exact, Prompt-Wrapper, and True Semantic Paraphrase Queries (\texttt{Qwen2.5-1.5B}, Seeds 42/101/202/303/404, $\mathrm{df}=4$).}}
 \label{tab:v61_main}
 \resizebox{\textwidth}{!}{%
 \setlength{\tabcolsep}{2.5pt}
@@ -98,19 +98,19 @@ Band-Pass Hard ($[15,300], \text{keep}=0.65$) & 0.8339$\pm$0.1036 & 0.6387$\pm$0
 
 \begin{table}[h]
 \centering
-\caption{\textbf{v6.1 5-Seed Paired $t$-Tests ($\mathrm{df}=4$): Full-Precision Raw $p$ and Within-Family Holm $p_{\mathrm{Holm}}$.}}
+\caption{\textbf{v6.2 5-Seed Paired $t$-Tests ($\mathrm{df}=4$): Full-Precision Raw $p$ and Within-Family Holm $p_{\mathrm{Holm}}$.}}
 \label{tab:v61_stats}
 \resizebox{\textwidth}{!}{%
 \setlength{\tabcolsep}{2.8pt}
 \begin{tabular}{lccccccc}
 \toprule
-5-Seed Comparison (v6.1, $\mathrm{df}=4$) & $\mathrm{df}$ & Mean Diff & $t$-stat & Raw $p$ & Holm $p_{\mathrm{Holm}}$ & Paired $t$-based 95\% CI & $d_z$ \\
+5-Seed Comparison (v6.2, $\mathrm{df}=4$) & $\mathrm{df}$ & Mean Diff & $t$-stat & Raw $p$ & Holm $p_{\mathrm{Holm}}$ & Paired $t$-based 95\% CI & $d_z$ \\
 \midrule
 No-Pruning ($1.00$) vs.\ Pruned ($0.65$) Prompt-Wrapper & $\mathrm{df}=4$ & $+0.1707$ & 5.44 & 0.0055 & \textbf{0.0277} & $[+0.0836, +0.2577]$ & 2.43 \\
 No-Pruning ($1.00$) vs.\ Pruned ($0.65$) Semantic Para. & $\mathrm{df}=4$ & $+0.0828$ & 3.56 & 0.0237 & \textbf{0.0579} & $[+0.0182, +0.1474]$ & 1.59 \\
 No-Pruning ($1.00$) vs.\ Unmatched No-Rep Semantic Para. & $\mathrm{df}=4$ & $+0.1183$ & 4.23 & 0.0134 & \textbf{0.0534} & $[+0.0407, +0.1960]$ & 1.89 \\
 RSC Periodic vs.\ Unmatched No-Rep Early-32 & $\mathrm{df}=4$ & $+0.4033$ & 3.79 & 0.0193 & \textbf{0.0579} & $[+0.1077, +0.6990]$ & 1.69 \\
-BP-Hard vs.\ Smooth RSC Core-80 (Parity Check) & $\mathrm{df}=4$ & $+0.0349$ & 2.23 & 0.0899 & \textbf{0.0899} & $[-0.0086, +0.0784]$ & 1.00 \\
+BP-Hard vs.\ Smooth RSC Core-80 (No Sig.\ Diff.) & $\mathrm{df}=4$ & $+0.0349$ & 2.23 & 0.0899 & \textbf{0.0899} & $[-0.0086, +0.0784]$ & 1.00 \\
 \bottomrule
 \end{tabular}%
 }
@@ -119,19 +119,19 @@ BP-Hard vs.\ Smooth RSC Core-80 (Parity Check) & $\mathrm{df}=4$ & $+0.0349$ & 2
 \begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{figures/fig3_v6_1_final.pdf}
-  \caption{\textbf{v6.1 5-Seed Generalization Hierarchy, Same-Pipeline Gate Cost, and Cross-Dataset/Cross-Family Validation.} (a) Across 5 seeds, disabling TF-IDF pruning ($\text{keep}=1.00$) improves both Prompt-Wrapper ($0.8001$, $p_{\mathrm{Holm}}=0.0277$) and Semantic Paraphrase ($0.4006$, raw $p=0.0237$) while highlighting the honest gap between exact-string ($0.8740$) and true semantic rewrite recall ($0.4006$). (b) Same-pipeline 3-seed gate ablation: band-pass gating prevents $8\times$ compute bloat and NQ-512 degradation. (c) 3-seed \texttt{allenai/sciq} and \texttt{SmolLM2-1.7B} replication.}
+  \caption{\textbf{v6.2 5-Seed Generalization Hierarchy, Same-Pipeline Gate Cost, and Cross-Dataset/Cross-Family Validation.} (a) Across 5 seeds, disabling TF-IDF pruning ($\text{keep}=1.00$) improves both Prompt-Wrapper ($0.8001$, $p_{\mathrm{Holm}}=0.0277$) and Semantic Paraphrase ($0.4006$, raw $p=0.0237$) while highlighting the honest gap between exact-string ($0.8740$) and true semantic rewrite recall ($0.4006$). (b) Same-pipeline 3-seed gate ablation: band-pass gating prevents $8\times$ compute bloat and NQ-512 degradation. (c) 3-seed \texttt{allenai/sciq} and \texttt{SmolLM2-1.7B} replication.}
   \label{fig:v61_conv}
 \end{figure}
 
 \subsection{Key Findings and Honest Statistical Boundaries}
 \begin{itemize}
   \item \textbf{True Semantic Paraphrase Generalization \& Honest Gap:} All 5 seeds show positive gains over the pre-stream base model ($0.1127$) and over unmatched no-replay ($0.2822$). Disabling extra TF-IDF slot pruning ($\text{keep}=1.00$) yields \textbf{$0.8001$} Prompt-Wrapper F1 ($p_{\mathrm{Holm}}=0.0277$) and \textbf{$0.4006$} Semantic Paraphrase F1 ($+8.28$\,pp over pruned $0.3178$, raw $p=0.0237$, $p_{\mathrm{Holm}}=0.0579$, 95\% CI $[+1.82,+14.74]$\,pp). At the same time, the drop from $0.8740$ (Exact) and $0.8001$ (Wrapper) to $0.4006$ (Semantic Paraphrase) honestly shows that lexical/syntactic rewrites remain substantially harder than surface prompt wrappers.
-  \item \textbf{Same-Pipeline Gate Efficiency \& BP-Hard Parity:} In our 3-seed same-pipeline ablation (Figure~\ref{fig:v61_conv}b), ungated writes inflate compute to $5022$ steps ($100.3$\,m) and drop NQ-512 to $0.1293$ vs.\ $0.1720$ for RSC ($12.5$\,m, $8.0\times$ faster). Across 5 seeds, \texttt{BP-Hard} ($0.8339$ Core, $0.3314$ SemPara) and \texttt{Smooth RSC} ($0.7990$ Core, $0.3178$ SemPara) remain statistically indistinguishable ($p_{\mathrm{Holm}}=0.0899$); Smooth RSC's contribution lies in its continuous-time analytical dynamics rather than empirical superiority over BP-Hard on this controlled stream.
+  \item \textbf{Same-Pipeline Gate Efficiency \& BP-Hard Comparison:} In our 3-seed same-pipeline ablation (Figure~\ref{fig:v61_conv}b), ungated writes inflate compute to $5022$ steps ($100.3$\,m) and drop NQ-512 to $0.1293$ vs.\ $0.1720$ for RSC ($12.5$\,m, $8.0\times$ faster). Across 5 seeds, \texttt{BP-Hard} ($0.8339$ Core, $0.3314$ SemPara) and \texttt{Smooth RSC} ($0.7990$ Core, $0.3178$ SemPara) remain not significantly different ($p_{\mathrm{Holm}}=0.0899$, i.e., no statistically significant difference was detected on the controlled stream); Smooth RSC's contribution lies in its continuous-time analytical dynamics rather than empirical superiority over BP-Hard on this controlled stream.
   \item \textbf{Confirmatory 5-Seed Replay, Cross-Dataset \& Cross-Family Evidence:} Recomputing directly from raw JSONs confirms 5-seed checkpoint-matched replay ($+48.78$\,pp Early-32, $p_{\mathrm{Holm}}=0.0125$) and $2\times 2$ synergy ($+32.92$\,pp at $t=1100$, $p_{\mathrm{Holm}}=0.0055$), 3-seed \texttt{allenai/sciq} ($+12.46$\,pp Core, $p_{\mathrm{Holm}}=0.0201$), and 3-seed \texttt{SmolLM2-1.7B} ($+31.88$\,pp Core, $p_{\mathrm{Holm}}=0.0206$).
 \end{itemize}
 
 \section{Conclusions}
-Under pinned revisions, 5-seed statistical verification, and genuine semantic paraphrase evaluation, band-pass gating prevents $8\times$ compute bloat and general-QA loss, sleep-interleaved replay sustains consolidated facts, and full top-$8$ routed slot updates outperform extra TF-IDF pruning on unseen prompt wrappers and semantic rewrites.
+Under pinned revisions, 5-seed statistical verification, and genuine semantic paraphrase evaluation, band-pass gating prevents $8\times$ compute bloat and general-QA loss, sleep-interleaved replay sustains consolidated facts, and full top-$8$ routed slot updates significantly improve prompt-wrapper robustness ($p_{\mathrm{Holm}}=0.0277$) and show a consistent, though not Holm-significant (raw $p=0.0237$, $p_{\mathrm{Holm}}=0.0579$), improvement trend on LLM-generated syntactic and lexical paraphrase queries.
 
 \bibliographystyle{plainnat}
 \bibliography{references}
