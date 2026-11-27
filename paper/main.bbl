@@ -1,4 +1,4 @@
-\begin{thebibliography}{15}
+\begin{thebibliography}{13}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -18,15 +18,6 @@ Marcus~K Benna and Stefano Fusi.
 \newblock ISSN 1546-1726.
 \newblock \doi{10.1038/nn.4401}.
 \newblock URL \url{http://dx.doi.org/10.1038/nn.4401}.
-
-\bibitem[Das et~al.(2024)Das, Chaudhury, Nelson, Melnyk, Swaminathan, Dai,
-  Lozano, Kollias, Chenthamarakshan, {Jiří}, {Navrátil}, Dan, and
-  Chen]{das2024larimar}
-Payel Das, Subhajit Chaudhury, Elliot Nelson, Igor Melnyk, Sarath Swaminathan,
-  Sihui Dai, Aurélie Lozano, Georgios Kollias, Vijil Chenthamarakshan,
-  {Jiří}, {Navrátil}, Soham Dan, and Pin-Yu Chen.
-\newblock Larimar: Large language models with episodic memory control, 2024.
-\newblock URL \url{https://arxiv.org/abs/2403.11901}.
 
 \bibitem[Hu et~al.(2021)Hu, Shen, Wallis, Allen-Zhu, Li, Wang, Wang, and
   Chen]{hu2022lora}
@@ -49,21 +40,15 @@ James Kirkpatrick, Razvan Pascanu, Neil Rabinowitz, Joel Veness, Guillaume
 \newblock \doi{10.1073/pnas.1611835114}.
 \newblock URL \url{http://dx.doi.org/10.1073/pnas.1611835114}.
 
-\bibitem[Li et~al.(2026{\natexlab{a}})Li, Du, and Guo]{sea2026dualmemory}
-Bingxuan Li, Simo Du, and Yue Guo.
-\newblock Joint optimization of reasoning and dual-memory for self-learning
-  diagnostic agent, 2026{\natexlab{a}}.
-\newblock URL \url{https://arxiv.org/abs/2604.07269}.
-
-\bibitem[Li et~al.(2026{\natexlab{b}})Li, Chen, Jia, Liu, Lu, Deng, Shi, Meng,
-  Zhang, Huang, Li, Wang, Wen, Sun, Tian, Zhang, Wang, Li, Yao, Song, Wang,
-  Wei, Xu, Liu, Li, Hu, Ji, and Zhang]{agentcl2026survey}
+\bibitem[Li et~al.(2026)Li, Chen, Jia, Liu, Lu, Deng, Shi, Meng, Zhang, Huang,
+  Li, Wang, Wen, Sun, Tian, Zhang, Wang, Li, Yao, Song, Wang, Wei, Xu, Liu, Li,
+  Hu, Ji, and Zhang]{agentcl2026survey}
 Dongfang Li, Zhuoen Chen, Bonian Jia, Zixuan Liu, Zhengxuan Lu, Can Deng, Yukun
   Shi, Yuhang Meng, Xin Zhang, Jiahe Huang, Fuhao Li, Junmai Wang, Shunyao Wen,
   Jingjun Sun, Jiaxu Tian, Jiangling Zhang, Zihan Wang, Liangyou Li, Yitong
   Yao, Shuangyong Song, Beilun Wang, Pengxu Wei, Hanlin Xu, Chang Liu,
   Yongxiang Li, Baotian Hu, Xiangyang Ji, and Min Zhang.
-\newblock Memory-centric continual learning for ai agents, 2026{\natexlab{b}}.
+\newblock Memory-centric continual learning for ai agents, 2026.
 \newblock URL \url{https://arxiv.org/abs/2610.29357}.
 
 \bibitem[Lin et~al.(2025)Lin, Zettlemoyer, Ghosh, Yih, Markosyan, Berges, and
