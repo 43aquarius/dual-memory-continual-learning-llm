@@ -40,8 +40,8 @@ from huggingface_hub import HfApi
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 DEFAULT_CONFIG = {
-    "version": "5.5",
-    "models": {"primary_qwen": {"hf_id": "Qwen/Qwen2.5-1.5B", "memory_lr": 0.014, "lora_lr": 3e-5}},
+    "version": "6.1",
+    "models": {"primary_qwen": {"hf_id": "Qwen/Qwen2.5-1.5B", "revision": "8faed761d45a263340a0528343f099c05c9a4323", "memory_lr": 0.014, "lora_lr": 3e-5}},
     "stream": {
         "horizon_T": 2500, "eval_checkpoints": [600, 1100, 1600, 2100, 2500],
         "n_core": 80, "n_burst": 80, "n_stale": 80, "n_oneoff": 160,
@@ -54,7 +54,7 @@ DEFAULT_CONFIG = {
     "lora": {"rank": 16, "alpha": 32.0, "ewc_lambda": 5000.0, "replay_ratio": 0.30, "weight_decay": 0.0},
 }
 
-_cfg_file = Path(__file__).resolve().parent.parent / "config" / "v5_5_config.json"
+_cfg_file = Path(__file__).resolve().parent.parent / "config" / "v6_1_config.json"
 CFG = json.loads(_cfg_file.read_text(encoding="utf-8")) if _cfg_file.exists() else DEFAULT_CONFIG
 
 # Exact per-checkpoint cumulative grad_steps of `rsc_periodic_only` from Version 11 (verified in v5_2_unified_21_results.json)
@@ -721,7 +721,7 @@ def run_cl_baseline_arm(arm_name: str, seed: int, core_qa, step_events, nq_eval,
     return summary
 
 
-def make_heldout_paraphrase(q: str, idx: int) -> str:
+def make_wrapper_paraphrase(q: str, idx: int) -> str:
     q_clean = q.strip().rstrip("?")
     templates = [
         f"Could you answer this question: {q_clean}?",
@@ -731,34 +731,117 @@ def make_heldout_paraphrase(q: str, idx: int) -> str:
     return templates[idx % len(templates)]
 
 
-def run_v6_arm(arm_name: str, gate_mode: str, use_periodic: bool, tfidf_keep: float, seed: int,
-               core_qa, step_events, nq_eval, arc_items, bg_texts, init_cache: Dict):
-    """Unified v6.0 Single-Codebase Arm:
-       Evaluates Exact-Match Core-80, Held-Out Paraphrase Core-80, Gate Precision/Recall/F1,
-       Initial NQ/ARC/Core values, and natural unmatched no-replay vs. equal-protocol gates.
+def fallback_syntactic_rewrites(q: str) -> List[str]:
+    qc = q.strip().rstrip("?")
+    low = qc.lower()
+    rewrites = []
+    if low.startswith("who "):
+        body = qc[4:]
+        rewrites.append(f"Which individual {body}?")
+        rewrites.append(f"Identify the person who {body}.")
+        rewrites.append(f"Name the figure who {body}.")
+    elif low.startswith("what is "):
+        body = qc[8:]
+        rewrites.append(f"How would you identify {body}?")
+        rewrites.append(f"Specify what {body} refers to.")
+        rewrites.append(f"Tell me the identity of {body}.")
+    elif low.startswith("where "):
+        body = qc[6:]
+        rewrites.append(f"In which location {body}?")
+        rewrites.append(f"Identify the place where {body}.")
+        rewrites.append(f"Name the geographic location where {body}.")
+    elif low.startswith("when "):
+        body = qc[5:]
+        rewrites.append(f"In what year or time {body}?")
+        rewrites.append(f"Specify the date or period when {body}.")
+        rewrites.append(f"At what time {body}?")
+    else:
+        rewrites.append(f"Identify the answer for: {qc}.")
+        rewrites.append(f"Which entity satisfies the query: {qc}?")
+        rewrites.append(f"State the factual answer to: {qc}.")
+    return rewrites
+
+
+def build_semantic_paraphrases_cache(core_qa_by_seed: Dict[int, List[Tuple[str, str]]]) -> Dict[int, List[Tuple[str, str]]]:
+    """Generates 3 genuine syntactic/lexical paraphrases per Core-80 question using Qwen2.5-1.5B-Instruct,
+       filtering out answer leakage and near-identical strings, with syntactic fallback.
     """
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    dtype = torch.bfloat16 if (device == "cuda" and torch.cuda.is_bf16_supported()) else torch.float16
+    inst_id = "Qwen/Qwen2.5-1.5B-Instruct"
+    print(f"\n=== Generating Held-Out Semantic Paraphrases via {inst_id} ===", flush=True)
+    tok = AutoTokenizer.from_pretrained(inst_id)
+    if tok.pad_token is None:
+        tok.pad_token = tok.eos_token
+    mdl = AutoModelForCausalLM.from_pretrained(inst_id, torch_dtype=dtype).to(device)
+    mdl.eval()
+
+    out_cache: Dict[int, List[Tuple[str, str]]] = {}
+    for seed, core_qa in core_qa_by_seed.items():
+        para_list: List[Tuple[str, str]] = []
+        for q, a in core_qa:
+            fb = fallback_syntactic_rewrites(q)
+            prompt = (
+                f"Rewrite the following trivia question into 3 distinct English questions with different sentence structure and wording, preserving the exact meaning and without revealing the answer.\n"
+                f"Original: {q}\n"
+                f"Output exactly 3 lines numbered 1., 2., 3.:"
+            )
+            messages = [{"role": "user", "content": prompt}]
+            text = tok.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+            enc = tok(text, return_tensors="pt").to(device)
+            with torch.no_grad():
+                gen = mdl.generate(**enc, max_new_tokens=140, do_sample=False)
+            resp = tok.decode(gen[0][enc["input_ids"].shape[1]:], skip_special_tokens=True)
+            lines = []
+            ans_low = a.strip().lower()
+            orig_words = set(q.lower().split())
+            for ln in resp.splitlines():
+                ln = ln.strip()
+                if len(ln) > 8 and ln[0] in ("1", "2", "3") and ln[1] in (".", ")"):
+                    cand = ln[2:].strip().strip('"')
+                    if ans_low and len(ans_low) > 2 and ans_low in cand.lower():
+                        continue
+                    c_words = set(cand.lower().split())
+                    jacc = len(orig_words & c_words) / max(1, len(orig_words | c_words))
+                    if jacc < 0.85 and len(cand) >= 12:
+                        lines.append(cand)
+            while len(lines) < 3:
+                lines.append(fb[len(lines)])
+            for rw in lines[:3]:
+                para_list.append((rw, a))
+        out_cache[seed] = para_list
+        print(f"  Seed {seed}: generated {len(para_list)} semantic paraphrases (sample: {para_list[0][0]})", flush=True)
+    del mdl
+    torch.cuda.empty_cache()
+    return out_cache
+
+
+def run_v61_arm(arm_name: str, gate_mode: str, use_periodic: bool, tfidf_keep: float, seed: int,
+                core_qa, sem_para_qa, step_events, nq_eval, arc_items, bg_texts, init_cache: Dict):
     set_seed(seed)
     py_rng = random.Random(seed)
     model_name = CFG["models"]["primary_qwen"]["hf_id"]
+    model_rev = CFG["models"]["primary_qwen"].get("revision", "main")
     device = "cuda" if torch.cuda.is_available() else "cpu"
     dtype = torch.bfloat16 if (device == "cuda" and torch.cuda.is_bf16_supported()) else torch.float16
     t0 = time.time()
-    print(f"\n=== V6.0 UNIFIED ARM={arm_name} | gate={gate_mode} | rep={use_periodic} | tfidf={tfidf_keep} | s={seed} ===", flush=True)
+    print(f"\n=== V6.1 ARM={arm_name} | gate={gate_mode} | rep={use_periodic} | tfidf={tfidf_keep} | s={seed} ===", flush=True)
 
-    core_para_qa = [(make_heldout_paraphrase(q, i), a) for i, (q, a) in enumerate(core_qa)]
+    wrapper_qa = [(make_wrapper_paraphrase(q, i), a) for i, (q, a) in enumerate(core_qa)]
 
-    tokenizer = AutoTokenizer.from_pretrained(model_name)
+    tokenizer = AutoTokenizer.from_pretrained(model_name, revision=model_rev)
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
-    model = AutoModelForCausalLM.from_pretrained(model_name, torch_dtype=dtype).to(device)
+    model = AutoModelForCausalLM.from_pretrained(model_name, revision=model_rev, torch_dtype=dtype).to(device)
     if seed not in init_cache:
         init_cache[seed] = (
             evaluate_qa_f1(model, tokenizer, nq_eval, device=device),
             evaluate_arc_seq_loglik(model, tokenizer, arc_items, device=device),
             evaluate_qa_f1(model, tokenizer, core_qa, device=device),
-            evaluate_qa_f1(model, tokenizer, core_para_qa, device=device),
+            evaluate_qa_f1(model, tokenizer, wrapper_qa, device=device),
+            evaluate_qa_f1(model, tokenizer, sem_para_qa, device=device),
         )
-    nq_init, arc_init, core_init, core_para_init = init_cache[seed]
+    nq_init, arc_init, core_init, wrap_init, sem_init = init_cache[seed]
 
     mem_modules, wrappers = inject_sparse_memory_layers(model)
     for m in mem_modules:
@@ -772,7 +855,7 @@ def run_v6_arm(arm_name: str, gate_mode: str, use_periodic: bool, tfidf_keep: fl
     optimizer = torch.optim.AdamW([m.mem_vals for m in mem_modules], lr=CFG["models"]["primary_qwen"]["memory_lr"], weight_decay=0.0)
 
     buf = UnifiedGateBuffer(gate_mode=gate_mode)
-    grad_steps, new_writes, replay_writes = 0, 0, 0
+    grad_steps = 0
     checkpoints = {600, 1100, 1600, 2100, 2500}
     retention_curve = []
     early_qa, mid_qa, late_qa = core_qa[:32], core_qa[32:56], core_qa[56:80]
@@ -785,14 +868,12 @@ def run_v6_arm(arm_name: str, gate_mode: str, use_periodic: bool, tfidf_keep: fl
         if (step + 1) % 50 == 0:
             new_entries = buf.sleep_cycle()
             if new_entries:
-                new_writes += len(new_entries)
                 if use_periodic:
                     new_ids = {e.key_id for e in new_entries}
                     prior = [e for e in buf.consolidated_archive if e.key_id not in new_ids]
                     if prior:
                         n_rep = min(len(prior), max(4, int(round(len(prior) * 0.30))))
                         rep = py_rng.sample(prior, n_rep)
-                        replay_writes += len(rep)
                         comb = new_entries + rep
                     else:
                         comb = list(new_entries)
@@ -822,56 +903,100 @@ def run_v6_arm(arm_name: str, gate_mode: str, use_periodic: bool, tfidf_keep: fl
     nq_final = evaluate_qa_f1(model, tokenizer, nq_eval, device=device)
     arc_final = evaluate_arc_seq_loglik(model, tokenizer, arc_items, device=device)
     core_final = evaluate_qa_f1(model, tokenizer, core_qa, device=device)
-    core_para_final = evaluate_qa_f1(model, tokenizer, core_para_qa, device=device)
+    wrap_final = evaluate_qa_f1(model, tokenizer, wrapper_qa, device=device)
+    sem_final = evaluate_qa_f1(model, tokenizer, sem_para_qa, device=device)
     early_final = retention_curve[-1]["early_f1"]
 
     summary = {
-        "model": model_name, "dataset": "triviaqa", "arm": arm_name, "gate_mode": gate_mode,
-        "use_periodic": use_periodic, "tfidf_keep": tfidf_keep, "seed": seed,
+        "model": model_name, "model_revision": model_rev, "dataset": "triviaqa",
+        "arm": arm_name, "gate_mode": gate_mode, "use_periodic": use_periodic, "tfidf_keep": tfidf_keep, "seed": seed,
         "nq_init": round(nq_init, 4), "nq_final": round(nq_final, 4),
         "arc_init": round(arc_init, 4), "arc_final": round(arc_final, 4),
         "seen_core_init": round(core_init, 4), "seen_core_final": round(core_final, 4),
-        "seen_core_para_init": round(core_para_init, 4), "seen_core_para_final": round(core_para_final, 4),
+        "seen_core_wrapper_init": round(wrap_init, 4), "seen_core_wrapper_final": round(wrap_final, 4),
+        "seen_core_sem_para_init": round(sem_init, 4), "seen_core_sem_para_final": round(sem_final, 4),
         "seen_early_final": round(early_final, 4),
         "bwt_early_600_to_2500": round(early_final - retention_curve[0]["early_f1"], 4),
         "gate_precision": round(gp, 4), "gate_recall": round(gr, 4), "gate_f1_pure": round(gf1, 4),
-        "num_archived": len(buf.consolidated_archive),
-        "grad_steps": grad_steps,
-        "wall_min": round((time.time() - t0) / 60.0, 2),
+        "grad_steps": grad_steps, "wall_min": round((time.time() - t0) / 60.0, 2),
         "retention_curve": retention_curve,
     }
-    print(f"[DONE {arm_name} | s={seed}] GateP={gp:.3f} GateR={gr:.3f} Core={core_final:.4f} Para={core_para_final:.4f} Early={early_final:.4f} NQ={nq_final:.4f} grad={grad_steps} wall={summary['wall_min']}m", flush=True)
+    print(f"[DONE {arm_name} | s={seed}] Core={core_final:.4f} Wrap={wrap_final:.4f} SemPara={sem_final:.4f} Early={early_final:.4f} NQ={nq_final:.4f} wall={summary['wall_min']}m", flush=True)
     del model
     torch.cuda.empty_cache()
     return summary
 
 
 def main():
-    qa_all, nq_eval, arc_items, bg_texts = load_base_datasets()
+    tqa = load_dataset("mandarjoshi/trivia_qa", "rc.nocontext", split="train[:2000]")
+    qa_all = [(ex["question"], ex["answer"]["value"]) for ex in tqa if ex["question"] and ex["answer"]["value"]]
+    nq = load_dataset("google-research-datasets/nq_open", split=f"validation[:{CFG['eval']['nq_samples']}]")
+    nq_eval = [(ex["question"], list(ex["answer"])) for ex in nq if ex["question"] and ex["answer"]]
+    arc = load_dataset("allenai/ai2_arc", "ARC-Easy", split=f"test[:{CFG['eval']['arc_samples']}]")
+    arc_items = []
+    for ex in arc:
+        ch, lbls = ex["choices"]["text"], ex["choices"]["label"]
+        if ex["answerKey"] in lbls:
+            arc_items.append((ex["question"], ch, lbls.index(ex["answerKey"])))
+    wt = load_dataset("Salesforce/wikitext", "wikitext-2-raw-v1", split="validation")
+    bg_texts = [ex["text"] for ex in wt if len(ex["text"].strip()) > 60][:80]
+
+    seeds_5 = [42, 101, 202, 303, 404]
+    streams_by_seed = {}
+    core_qa_by_seed = {}
+    indices_by_seed = {}
+    for s in seeds_5:
+        cqa, evs, _ = build_independent_cohort_stream(qa_all, seed=s)
+        streams_by_seed[s] = (cqa, evs)
+        core_qa_by_seed[s] = cqa
+        rng_idx = list(range(len(qa_all)))
+        random.Random(s).shuffle(rng_idx)
+        chosen = rng_idx[:400]
+        indices_by_seed[str(s)] = {"core": chosen[:80], "burst": chosen[80:160], "stale": chosen[160:240], "oneoff": chosen[240:400]}
+
+    sem_para_by_seed = build_semantic_paraphrases_cache(core_qa_by_seed)
+
+    import datasets as hf_datasets
+    import transformers as hf_transformers
+    meta_v61 = {
+        "version": "6.1",
+        "torch": torch.__version__, "transformers": hf_transformers.__version__,
+        "datasets": hf_datasets.__version__, "numpy": np.__version__,
+        "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu",
+        "hf_model": CFG["models"]["primary_qwen"],
+        "hf_dataset_fingerprints": {
+            "trivia_qa": getattr(tqa, "_fingerprint", "unknown"),
+            "nq_open": getattr(nq, "_fingerprint", "unknown"),
+            "ai2_arc": getattr(arc, "_fingerprint", "unknown"),
+            "wikitext": getattr(wt, "_fingerprint", "unknown"),
+        },
+        "seed_fact_indices": indices_by_seed,
+        "sample_semantic_paraphrases_seed42": [{"orig": core_qa_by_seed[42][i][0], "rewrites": [sem_para_by_seed[42][3*i+j][0] for j in range(3)]} for i in range(5)],
+    }
+    with open("v6_1_metadata.json", "w") as f:
+        json.dump(meta_v61, f, indent=2)
+
     init_cache: Dict = {}
     results: List[Dict] = []
 
     def save_now():
-        with open("v6_0_unified_gate_ablation_and_para.json", "w") as f:
+        with open("v6_1_5seed_semantic_para_and_pruning.json", "w") as f:
             json.dump(results, f, indent=2)
 
     arms = [
-        ("v6_no_gate_periodic",        "no_gate",       True,  0.65),
-        ("v6_count4_periodic",         "count4",        True,  0.65),
-        ("v6_hard_ref_periodic",       "hard_ref",      True,  0.65),
-        ("v6_bp_hard_periodic",        "bandpass_hard", True,  0.65),
-        ("v6_rsc_periodic",            "rsc",           True,  0.65),
-        ("v6_rsc_unmatched_norep",     "rsc",           False, 0.65),
-        ("v6_rsc_periodic_no_tfidf",   "rsc",           True,  1.00),
+        ("v6_bp_hard_periodic",       "bandpass_hard", True,  0.65),
+        ("v6_rsc_periodic",           "rsc",           True,  0.65),
+        ("v6_rsc_periodic_no_tfidf",  "rsc",           True,  1.00),
+        ("v6_rsc_unmatched_norep",    "rsc",           False, 0.65),
     ]
 
-    for seed in [42, 101, 202]:
-        core_qa, step_events, _ = build_independent_cohort_stream(qa_all, seed=seed)
+    for s in seeds_5:
+        cqa, evs = streams_by_seed[s]
         for arm_name, gmode, u_per, tkeep in arms:
-            results.append(run_v6_arm(arm_name, gmode, u_per, tkeep, seed, core_qa, step_events, nq_eval, arc_items, bg_texts, init_cache))
+            results.append(run_v61_arm(arm_name, gmode, u_per, tkeep, s, cqa, sem_para_by_seed[s], evs, nq_eval, arc_items, bg_texts, init_cache))
             save_now()
 
-    print("\n=== V6.0 21-RUN UNIFIED GATE ABLATION & HELD-OUT PARAPHRASE SUITE COMPLETE ===", flush=True)
+    print("\n=== V6.1 20-RUN 5-SEED SEMANTIC PARAPHRASE & PRUNING SUITE COMPLETE ===", flush=True)
 
 
 if __name__ == "__main__":
