@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.24 (TeX Live 2022/Debian) (preloaded format=pdflatex 2026.10.30)  27 NOV 2026 01:22
+This is pdfTeX, Version 3.141592653-2.6-1.40.24 (TeX Live 2022/Debian) (preloaded format=pdflatex 2026.10.30)  27 NOV 2026 07:29
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -514,7 +514,7 @@ File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 (/usr/share/texlive/texmf-dist/tex/latex/microtype/mt-msb.cfg
 File: mt-msb.cfg 2005/06/01 v1.0 microtype config. file: AMS symbols (b) (RS)
 )
-Overfull \hbox (74.23558pt too wide) in paragraph at lines 26--26
+Overfull \hbox (16.697pt too wide) in paragraph at lines 26--26
  [][] 
  []
 
@@ -527,10 +527,8 @@ Package microtype Info: Loading generic protrusion settings for font family
 (microtype)             `pcr' (encoding: OT1).
 (microtype)             For optimal results, create family-specific settings.
 (microtype)             See the microtype manual for details.
- [1
 
-{/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}]
-Overfull \hbox (55.5237pt too wide) detected at line 56
+Overfull \hbox (55.5237pt too wide) detected at line 54
 [][][]\OML/cmm/m/it/10.95 u[]\OT1/cmr/m/n/10.95 (\OML/cmm/m/it/10.95 t[]\OT1/cm
 r/m/n/10.95 ) = \OML/cmm/m/it/10.95 u[]\OT1/cmr/m/n/10.95 (\OML/cmm/m/it/10.95 
 t[]\OT1/cmr/m/n/10.95 )\OML/cmm/m/it/10.95 e[];  u[]\OT1/cmr/m/n/10.95 (\OML/cm
@@ -545,37 +543,45 @@ S/cmsy/m/n/10.95 ^^@ \OML/cmm/m/it/10.95 u[]\OT1/cmr/m/n/10.95 (\OML/cmm/m/it/1
 L/cmm/m/it/10.95 t[]\OT1/cmr/m/n/10.95 ) = 1\OML/cmm/m/it/10.95 :
  []
 
-<figures/fig1_v4_1_theory_and_stress.pdf, id=87, 587.60342pt x 266.34482pt>
+[1
+
+{/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}]
+<figures/fig1_v4_1_theory_and_stress.pdf, id=86, 587.60342pt x 266.34482pt>
 File: figures/fig1_v4_1_theory_and_stress.pdf Graphic file (type pdf)
 <use figures/fig1_v4_1_theory_and_stress.pdf>
 Package pdftex.def Info: figures/fig1_v4_1_theory_and_stress.pdf  used on input
- line 63.
+ line 61.
 (pdftex.def)             Requested size: 481.31847pt x 218.16844pt.
+
+Overfull \hbox (48.1056pt too wide) in paragraph at lines 67--68
+\OT1/ptm/m/n/10.95 (-20) Our sys-tem freezes \OT1/pcr/m/n/10.95 Qwen/Qwen2.5-1.
+5B \OT1/ptm/m/n/10.95 (-20) (pinned com-mit \OT1/pcr/m/n/10.95 8faed761d45a2633
+40a0528343f099c05c9a4323
+ []
+
 [2 <./figures/fig1_v4_1_theory_and_stress.pdf>]
-LaTeX Font Info:    Trying to load font information for TS1+ptm on input line 7
-8.
+<figures/fig3_v6_1_final.pdf, id=222, 854.1423pt x 269.77715pt>
+File: figures/fig3_v6_1_final.pdf Graphic file (type pdf)
+<use figures/fig3_v6_1_final.pdf>
+Package pdftex.def Info: figures/fig3_v6_1_final.pdf  used on input line 121.
+(pdftex.def)             Requested size: 481.31847pt x 152.02095pt.
+LaTeX Font Info:    Trying to load font information for TS1+ptm on input line 1
+28.
 
 (/usr/share/texlive/texmf-dist/tex/latex/psnfss/ts1ptm.fd
 File: ts1ptm.fd 2001/06/04 font definitions for TS1/ptm.
-)
-<figures/fig3_v6_0_final.pdf, id=227, 854.1423pt x 276.52736pt>
-File: figures/fig3_v6_0_final.pdf Graphic file (type pdf)
-<use figures/fig3_v6_0_final.pdf>
-Package pdftex.def Info: figures/fig3_v6_0_final.pdf  used on input line 153.
-(pdftex.def)             Requested size: 481.31847pt x 155.82474pt.
- [3] (./main.bbl
-[4 <./figures/fig3_v6_0_final.pdf>]) [5] (./main.aux)
+) [3 <./figures/fig3_v6_1_final.pdf>] (./main.bbl [4]) [5] (./main.aux)
 Package rerunfilecheck Info: File `main.out' has not changed.
-(rerunfilecheck)             Checksum: B16BF198DC31325141BA7CF8E6E26945;2086.
+(rerunfilecheck)             Checksum: 616B2FCDA79CE21CDD2BA1A5203FEC08;1625.
  ) 
 Here is how much of TeX's memory you used:
- 13421 strings out of 478051
- 208334 string characters out of 5840942
- 1876330 words of memory out of 5000000
- 33103 multiletter control sequences out of 15000+600000
- 546532 words of font info for 223 fonts, out of 8000000 for 9000
+ 13423 strings out of 478051
+ 208419 string characters out of 5840942
+ 1869330 words of memory out of 5000000
+ 33111 multiletter control sequences out of 15000+600000
+ 548350 words of font info for 220 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
- 75i,14n,76p,1390b,573s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 75i,13n,76p,1332b,579s stack positions out of 10000i,1000n,20000p,200000b,200000s
 {/usr/share/texlive/texmf-dist/fonts/enc/dvips/base/8r.enc}</usr/share/texliv
 e/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></usr/share/texlive/texm
 f-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/share/texlive/texmf-dist
@@ -586,14 +592,15 @@ msfonts/cm/cmr6.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/
 cm/cmr7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.
 pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></
 usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb></usr/sha
-re/texlive/texmf-dist/fonts/type1/urw/courier/ucrr8a.pfb></usr/share/texlive/te
-xmf-dist/fonts/type1/urw/times/utmb8a.pfb></usr/share/texlive/texmf-dist/fonts/
-type1/urw/times/utmr8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times
-/utmri8a.pfb>
-Output written on main.pdf (5 pages, 266588 bytes).
+re/texlive/texmf-dist/fonts/type1/urw/courier/ucrb8a.pfb></usr/share/texlive/te
+xmf-dist/fonts/type1/urw/courier/ucrr8a.pfb></usr/share/texlive/texmf-dist/font
+s/type1/urw/times/utmb8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/tim
+es/utmr8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmri8a.pfb>
+
+Output written on main.pdf (5 pages, 269202 bytes).
 PDF statistics:
- 443 PDF objects out of 1000 (max. 8388607)
- 193 compressed objects within 2 object streams
- 36 named destinations out of 1000 (max. 500000)
- 51779 words of extra memory for PDF output out of 61914 (max. 10000000)
+ 444 PDF objects out of 1000 (max. 8388607)
+ 194 compressed objects within 2 object streams
+ 37 named destinations out of 1000 (max. 500000)
+ 60475 words of extra memory for PDF output out of 61914 (max. 10000000)
 

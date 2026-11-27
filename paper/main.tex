@@ -16,7 +16,7 @@
 
 \author{
   Anonymous Authors \\
-  {\small Manuscript v6.0 --- Unified Same-Pipeline Gate Ablation, Held-Out Paraphrase Evaluation, and Cross-Dataset/Cross-Family Validation}
+  {\small Manuscript v6.1 --- 5-Seed Semantic Paraphrase Generalization, Slot-Pruning Ablation, and Reproducible Audit Package}
 }
 
 \date{}
@@ -25,13 +25,11 @@
 \maketitle
 
 \begin{abstract}
-Continual fact learning in large language models (LLMs) requires both filtering out transient stream noise and rehearsing consolidated knowledge without degrading general capabilities. We combine a continuous-time \textbf{Refractory-Saturated Consolidation (RSC)} temporal band-pass gate with strictly masked sparse key-value memory ($M=2048$ slots at layers $L/2$ and $3L/4$) and sleep-interleaved archive replay. Under an identical same-pipeline protocol on \texttt{Qwen2.5-1.5B}, band-pass gating (\texttt{RSC} / \texttt{BP-Hard}) achieves $100\%$ precision and recall on persistent facts while reducing compute by \textbf{$8.0\times$ wall-clock time} ($12.5$\,m vs.\ $100.3$\,m) and preserving general QA (\textbf{$+4.27$\,pp NQ-512}, $0.1720$ vs.\ $0.1293$) compared to ungated Sparse KV writes. Across 5 independent TriviaQA subsets, sleep-interleaved replay outperforms checkpoint-matched no-replay by \textbf{$+48.78$\,pp Early-32 F1} ($p_{\mathrm{Holm}}=0.0125$) and generalizes to unseen held-out paraphrases ($0.6046$ vs.\ $0.4315$ unmatched no-replay). Finally, ablating TF-IDF slot pruning reveals that updating all top-$8$ routed slots improves held-out paraphrase F1 to \textbf{$0.7791$} ($+17.45$\,pp over pruned updates) with zero general-QA loss ($0.1719$ vs.\ $0.1709$ initial NQ-512).
+Continual fact learning in large language models (LLMs) requires filtering out transient stream noise while rehearsing consolidated knowledge without degrading general capabilities. We combine a continuous-time \textbf{Refractory-Saturated Consolidation (RSC)} temporal band-pass gate with strictly masked sparse key-value memory ($M=2048$ slots at layers $L/2$ and $3L/4$) and sleep-interleaved archive replay. Across 5 independent TriviaQA subsets on \texttt{Qwen2.5-1.5B} ($\mathrm{df}=4$), band-pass gating reduces wall-clock training cost by \textbf{$8.0\times$} ($12.5$\,m vs.\ $100.3$\,m ungated) while preserving general QA ($0.1728$ vs.\ $0.1709$ initial NQ-512). Sleep-interleaved replay improves Early-32 retention by \textbf{$+48.78$\,pp} over checkpoint-matched no-replay ($p_{\mathrm{Holm}}=0.0125$) and $+40.33$\,pp over unmatched no-replay (raw $p=0.0193$). Finally, across all 5 seeds, disabling extra TF-IDF slot pruning ($\text{keep}=1.00$ vs.\ $0.65$) improves unseen prompt-wrapper F1 by \textbf{$+17.07$\,pp} ($0.8001$ vs.\ $0.6294$, $p_{\mathrm{Holm}}=0.0277$) and genuine syntactic/lexical semantic paraphrase F1 from $0.1127$ (base) and $0.3178$ (pruned) to \textbf{$0.4006$} (raw $p=0.0237$, $p_{\mathrm{Holm}}=0.0579$).
 \end{abstract}
 
 \section{Introduction}
-Large language models deployed over long interaction streams must consolidate recurring facts without overwriting prior knowledge or wasting capacity on within-session bursts and stale noise \citep{memory2026survey,agentcl2026survey}. Complementary Learning Systems (CLS) theory \citep{mcclelland1995cls} couples fast episodic buffering with slow consolidation during offline sleep replay.
-
-Prior parametric continual learning methods---including EWC \citep{kirkpatrick2017ewc}, experience replay \citep{rolnick2019clear}, LoRA \citep{hu2022lora,ren2024ilora}, neural memory \citep{wang2024memoryllm,wang2025mplus,behrouz2024titans}, and TF-IDF sparse memory finetuning \citep{lin2025sparse}---typically update weights on every incoming observation without temporal filtering. We study how temporal band-pass gating, sparse key-value parameter isolation, and sleep-interleaved replay interact within a unified continual learning pipeline, and we evaluate each component under strict same-pipeline ablations, held-out paraphrase queries, and honest failure boundaries.
+Large language models deployed over long interaction streams must consolidate recurring facts without overwriting prior knowledge or wasting capacity on within-session bursts and stale noise \citep{memory2026survey,agentcl2026survey}. Complementary Learning Systems (CLS) theory \citep{mcclelland1995cls} couples fast episodic buffering with slow consolidation during offline sleep replay. Prior parametric continual learning methods---including EWC \citep{kirkpatrick2017ewc}, experience replay \citep{rolnick2019clear}, LoRA \citep{hu2022lora,ren2024ilora}, neural memory \citep{wang2024memoryllm,wang2025mplus,behrouz2024titans}, and TF-IDF sparse memory finetuning \citep{lin2025sparse}---typically update weights on every incoming observation without temporal band-pass filtering. We isolate each layer's contribution under same-pipeline ablations, true semantic paraphrase queries, and locked revision metadata.
 
 \section{Theoretical Analysis of Band-Pass Consolidation}
 In a two-variable symmetric diffusive system \citep{benna2016synaptic,pattichis2026memini}, $u_f(t)$ and $u_s(t)$ decay between observations as:
@@ -47,7 +45,7 @@ In a two-variable symmetric diffusive system \citep{benna2016synaptic,pattichis2
 During $I(t)=0$, Eq.~(1) admits slow eigenvalue $-\lambda_- < 0$ with $\tau_{\mathrm{eff}} = \lambda_-^{-1}$ ($20.1967$ steps at $\tau_f=4,\tau_s=300,c=0.06$), bounded above as $\tau_s\to\infty$ by $\tau_{\mathrm{eff},\infty} = \tau_f + \frac{1}{2c} + \sqrt{\tau_f^2 + \frac{1}{4c^2}}$ ($21.5770$ steps).
 \end{theorem}
 
-To enable refractory burst suppression without discrete counters, \textbf{Refractory-Saturated Consolidation (RSC)} updates $(u_f, u_s)$ at hit $n$ separated by $\Delta = t_n - t_{n-1} > 0$ via:
+\textbf{Refractory-Saturated Consolidation (RSC)} updates $(u_f, u_s)$ at hit $n$ separated by $\Delta = t_n - t_{n-1} > 0$ via:
 \begin{equation}
   u_f^{-}(t_n) = u_f(t_{n-1})e^{-\Delta/\tau_f}, \quad
   u_s^{-}(t_n) = u_s(t_{n-1})e^{-\Delta/\tau_s}, \quad
@@ -61,45 +59,38 @@ With $u_f(0)=u_s(0)=0$, $\beta(\Delta) = \eta(1 - e^{-\Delta/\tau_f})$, and $\al
 \begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{figures/fig1_v4_1_theory_and_stress.pdf}
-  \caption{\textbf{RSC Band-Pass Trajectories and 6-Scenario Gate Stress Suite.} (a) $u_s(k;\Delta)$ for $k \in \{3,5,7\}$. (b) Six stream regimes (5 seeds), showing RSC's gains over Hard Refractory (B, D, E, F) and its medium-burst boundary (Scenario~C, $\Delta \in [8,18]$).}
-  \label{fig:v60_theory}
+  \caption{\textbf{RSC Band-Pass Trajectories and 6-Scenario Gate Stress Suite.} (a) $u_s(k;\Delta)$ for $k \in \{3,5,7\}$. (b) Six dynamic stream regimes (5 seeds), showing RSC's gains over Hard Refractory (B, D, E, F) and its medium-burst failure boundary (Scenario~C, $\Delta \in [8,18]$).}
+  \label{fig:v61_theory}
 \end{figure}
 
-\section{Unified Dual-Memory Architecture \& Experimental Design}
-Our system freezes the base LLM and attaches sparse key-value memory banks ($M=2048$ slots, top-$k=8$ routing, residual scale $0.25$) in parallel to the MLP at layers $L/2$ and $3L/4$, updated via AdamW ($\mathrm{lr}=0.014, \text{weight\_decay}=0.0$) with inactive gradients/moments zeroed and inactive rows restored verbatim. Every $P=50$ steps, graduated facts from the gate queue $\mathcal{Q}$ are trained with $30\%$ ($\min 4$) historical archive replay in $16$-item mini-batches ($18$ steps/batch).
+\section{Unified Architecture, Revision Pinning \& Semantic Paraphrase Protocol}
+Our system freezes \texttt{Qwen/Qwen2.5-1.5B} (pinned commit \texttt{8faed761d45a263340a0528343f099c05c9a4323} in \texttt{config/v6\_1\_config.json}) and attaches sparse key-value memory banks ($M=2048$ slots, top-$k=8$ routing, residual scale $0.25$) in parallel to the MLP at layers $L/2$ and $3L/4$, updated via AdamW ($\mathrm{lr}=0.014, \text{weight\_decay}=0.0$) with inactive gradients/moments zeroed and inactive rows restored verbatim. Every $P=50$ steps, graduated facts are trained with $30\%$ ($\min 4$) historical archive replay in $16$-item mini-batches ($18$ steps/batch).
 
-Each $T=2500$ stream interleaves $80$ Core ($\Delta \in [45,105]$), $80$ Burst ($\Delta \in [1,4]$), $80$ Stale ($\Delta \in [480,560]$), and $160$ One-off facts ($k=1$). Crucially, in addition to exact-string \textbf{Core-80}, \textbf{Early-32}, \textbf{NQ-512}, and \textbf{ARC-Easy-256}, we evaluate \textbf{Held-Out Paraphrase Core-80} using unseen question templates that never appear during training, and we report pre-stream initial values alongside final scores.
+Each $T=2500$ stream interleaves $80$ Core ($\Delta \in [45,105]$), $80$ Burst ($\Delta \in [1,4]$), $80$ Stale ($\Delta \in [480,560]$), and $160$ One-off facts ($k=1$). Five seeds ($42,101,202,303,404$) draw random 400-fact subsets with partial cross-seed overlap ($73$--$91/400$ facts across pairs; archived in \texttt{v6\_1\_metadata.json}). Crucially, we separate three evaluation tiers:
+\begin{enumerate}
+  \item \textbf{Core-80 (Exact)}: Exact-string trivia questions seen in the stream.
+  \item \textbf{Prompt-Wrapper Robustness (80)}: Three unseen prefix wrapper templates around the original questions.
+  \item \textbf{Semantic Paraphrase Generalization (240/seed)}: Three genuine syntactic and lexical rewrites per Core-80 question generated via \texttt{Qwen2.5-1.5B-Instruct} (filtered against answer leakage and near-duplicate wording).
+\end{enumerate}
 
-\section{Results: Same-Pipeline Ablations, Replay Trade-Offs \& Replication}
-
-\subsection{Same-Pipeline Gate \& TF-IDF Pruning Ablation (v6.0, 21 Unified Runs)}
-Table~\ref{tab:v60_gate} and Figure~\ref{fig:v60_conv}(a) compare five gates and TF-IDF slot pruning under the \emph{exact same} $18$-step/batch periodic sleep pipeline across 3 TriviaQA subsets (Seeds $42,101,202$):
-\begin{itemize}
-  \item \textbf{Band-Pass Gating vs.\ Ungated / Count-Only:} Removing the gate (\texttt{No Gate}) writes all $400$ facts, inflating compute to $5022$ steps ($100.3$\,m), degrading Core-80 ($0.5781$), and dropping NQ-512 by $-4.16$\,pp below the initial model ($0.1293$ vs.\ $0.1709$). Simple counting (\texttt{Count $\ge 4$}) still incurs $2418$ steps ($45.2$\,m) and $-2.07$\,pp NQ-512 loss ($0.1502$). Both \texttt{BP-Hard} and \texttt{Smooth RSC} achieve $100\%$ precision/recall in $\sim 12.5$\,m while keeping NQ-512 flat at its initial level ($0.1719$--$0.1720$ vs.\ $0.1709$ initial).
-  \item \textbf{Honest Comparison of Smooth RSC vs.\ Band-Pass Hard:} On this stream, \texttt{BP-Hard ($[15,300], k\ge 4$)} ($0.7658$ Core, $0.6092$ Held-Out Para) performs comparably to \texttt{Smooth RSC} ($0.7464$ Core, $0.6046$ Para). Table~\ref{tab:v60_sweep} characterizes their passband difference: RSC rejects short bursts of length $k=5$ at $\Delta \le 4$ (requiring $k \ge 7$ at $\Delta=4$, $k \ge 12$ at $\Delta=2$, $k \ge 23$ at $\Delta=1$) via smooth exponential saturation without hard window cutoffs.
-  \item \textbf{Negative Result for TF-IDF Slot Pruning:} Setting \texttt{tfidf\_keep=1.00} (updating all top-$8$ active slots instead of pruning $35\%$) improves Core-80 from $0.7464$ to \textbf{$0.8255$} ($+7.91$\,pp) and Held-Out Paraphrase F1 from $0.6046$ to \textbf{$0.7791$} ($+17.45$\,pp, $\pm 0.0107$) at identical $690$ steps and $0.1719$ NQ-512. Because top-$k=8$ routing already updates only $0.39\%$ of slots per token, extra TF-IDF pruning hurts paraphrase generalization.
-\end{itemize}
+\section{Results: 5-Seed Semantic Paraphrase, Gate Ablation \& Honest Boundaries}
 
 \begin{table}[t]
 \centering
-\caption{\textbf{v6.0 Unified Same-Pipeline Gate, TF-IDF Pruning, and Unmatched No-Replay Evaluation (Qwen2.5-1.5B, Seeds 42/101/202).} Held-Out Para evaluates unseen paraphrase templates.}
-\label{tab:v60_gate}
+\caption{\textbf{v6.1 5-Seed Evaluation Across Exact, Prompt-Wrapper, and True Semantic Paraphrase Queries (\texttt{Qwen2.5-1.5B}, Seeds 42/101/202/303/404, $\mathrm{df}=4$).}}
+\label{tab:v61_main}
 \resizebox{\textwidth}{!}{%
-\setlength{\tabcolsep}{2.7pt}
+\setlength{\tabcolsep}{2.5pt}
 \begin{tabular}{lcccccccc}
 \toprule
-Arm (18 steps/batch, Sparse KV) & Gate P/R/F1 (\%) & Core-80 (Exact) & Core-80 (Held-Out Para) & Early-32 & NQ-512 & ARC-LL & Grad & Wall \\
+Arm (18 steps/batch, Sparse KV) & Core-80 (Exact) & Prompt-Wrapper (80) & Semantic Para.\ (240) & Early-32 & NQ-512 & ARC-LL & Grad & Wall \\
 \midrule
-Initial Base Model (Pre-Stream) & --- & 0.1625 & 0.1292 & --- & 0.1709 & 0.6875 & 0 & --- \\
+Initial Base Model (Pre-Stream) & 0.1625 & 0.1292 & 0.1127 & --- & 0.1709 & 0.5947 & 0 & --- \\
 \midrule
-No Gate (All 400 Graduate) + Periodic & 20.0/100.0/33.3 & 0.5781$\pm$0.1272 & 0.4898$\pm$0.1066 & 0.5842 & 0.1293 & 0.6680 & 5022 & 100.3m \\
-Count $\ge 4$ + Periodic & 33.3/100.0/50.0 & 0.6789$\pm$0.1293 & 0.5216$\pm$0.0413 & 0.6612 & 0.1502 & 0.6484 & 2418 & 45.2m \\
-Hard Refractory ($W=15, k\ge 4$) + Periodic & 50.0/100.0/66.7 & 0.7937$\pm$0.1157 & 0.6285$\pm$0.0855 & 0.7667 & 0.1768 & 0.6771 & 1164 & 22.2m \\
-Band-Pass Hard ($[15,300], k\ge 4$) + Periodic & 100.0/100.0/100.0 & 0.7658$\pm$0.0998 & 0.6092$\pm$0.1138 & 0.7708 & 0.1719 & 0.6680 & 714 & 12.6m \\
-\textbf{Smooth RSC ($\tau_f=12, \tau_s=450$) + Periodic} & 100.0/100.0/100.0 & \textbf{0.7464$\pm$0.0767} & \textbf{0.6046$\pm$0.0956} & 0.7414 & 0.1720 & 0.6784 & 690 & 12.5m \\
-\textbf{Smooth RSC + Periodic (No TF-IDF Pruning)} & 100.0/100.0/100.0 & \textbf{0.8255$\pm$0.1335} & \textbf{0.7791$\pm$0.0107} & 0.8184 & 0.1719 & 0.6875 & 690 & 12.4m \\
-\midrule
-Smooth RSC + Unmatched 0\% Replay & 100.0/100.0/100.0 & 0.5975$\pm$0.0496 & 0.4315$\pm$0.0291 & 0.4654 & 0.1981 & 0.6797 & 438 & 5.5m \\
+Smooth RSC + Unmatched 0\% Replay & 0.5515$\pm$0.0875 & 0.4258$\pm$0.0355 & 0.2822$\pm$0.0318 & 0.3901 & 0.1957 & 0.6016 & 450 & 6.0m \\
+Smooth RSC + Periodic ($\text{keep}=0.65$) & 0.7990$\pm$0.1236 & 0.6294$\pm$0.0848 & 0.3178$\pm$0.0420 & 0.7935 & 0.1728 & 0.5938 & 713 & 13.4m \\
+Band-Pass Hard ($[15,300], \text{keep}=0.65$) & 0.8339$\pm$0.1036 & 0.6387$\pm$0.0605 & 0.3314$\pm$0.0452 & 0.8000 & 0.1722 & 0.5930 & 709 & 16.1m \\
+\textbf{Smooth RSC + Periodic ($\text{keep}=1.00$, No Pruning)} & \textbf{0.8740$\pm$0.1159} & \textbf{0.8001$\pm$0.0354} & \textbf{0.4006$\pm$0.0513} & 0.8621 & 0.1742 & 0.5953 & 713 & 13.3m \\
 \bottomrule
 \end{tabular}%
 }
@@ -107,59 +98,40 @@ Smooth RSC + Unmatched 0\% Replay & 100.0/100.0/100.0 & 0.5975$\pm$0.0496 & 0.43
 
 \begin{table}[h]
 \centering
-\begin{minipage}{0.46\textwidth}
-\centering
-\caption{\textbf{Burst-Length Sensitivity ($k_{\min}$ to Graduate at $\theta=0.45$).}}
-\label{tab:v60_sweep}
+\caption{\textbf{v6.1 5-Seed Paired $t$-Tests ($\mathrm{df}=4$): Full-Precision Raw $p$ and Within-Family Holm $p_{\mathrm{Holm}}$.}}
+\label{tab:v61_stats}
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{lcc}
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{lccccccc}
 \toprule
-Burst Gap $\Delta$ & Smooth RSC $k_{\min}$ & BP-Hard ($[15,300]$) $k_{\min}$ \\
+5-Seed Comparison (v6.1, $\mathrm{df}=4$) & $\mathrm{df}$ & Mean Diff & $t$-stat & Raw $p$ & Holm $p_{\mathrm{Holm}}$ & Paired $t$-based 95\% CI & $d_z$ \\
 \midrule
-$\Delta = 1$ & 23 & Never \\
-$\Delta = 2$ & 12 & 25 \\
-$\Delta = 4$ & 7 & 13 \\
-$\Delta = 6$ & 6 & 10 \\
-$\Delta = 8$ & 5 & 7 \\
-$\Delta = 10$ & 4 & 7 \\
-$\Delta = 12$ & 4 & 7 \\
-$\Delta = 15$ & 4 & 4 \\
-$\Delta = 20$ & 3 & 4 \\
+No-Pruning ($1.00$) vs.\ Pruned ($0.65$) Prompt-Wrapper & $\mathrm{df}=4$ & $+0.1707$ & 5.44 & 0.0055 & \textbf{0.0277} & $[+0.0836, +0.2577]$ & 2.43 \\
+No-Pruning ($1.00$) vs.\ Pruned ($0.65$) Semantic Para. & $\mathrm{df}=4$ & $+0.0828$ & 3.56 & 0.0237 & \textbf{0.0579} & $[+0.0182, +0.1474]$ & 1.59 \\
+No-Pruning ($1.00$) vs.\ Unmatched No-Rep Semantic Para. & $\mathrm{df}=4$ & $+0.1183$ & 4.23 & 0.0134 & \textbf{0.0534} & $[+0.0407, +0.1960]$ & 1.89 \\
+RSC Periodic vs.\ Unmatched No-Rep Early-32 & $\mathrm{df}=4$ & $+0.4033$ & 3.79 & 0.0193 & \textbf{0.0579} & $[+0.1077, +0.6990]$ & 1.69 \\
+BP-Hard vs.\ Smooth RSC Core-80 (Parity Check) & $\mathrm{df}=4$ & $+0.0349$ & 2.23 & 0.0899 & \textbf{0.0899} & $[-0.0086, +0.0784]$ & 1.00 \\
 \bottomrule
 \end{tabular}%
 }
-\end{minipage}\hfill
-\begin{minipage}{0.51\textwidth}
-\centering
-\caption{\textbf{Multi-Seed, Cross-Dataset (SciQ) \& Cross-Family Summary.}}
-\label{tab:v60_rep}
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{lccc}
-\toprule
-Comparison (Independent Fact Subsets) & Mean Diff & Family $p_{\mathrm{Holm}}$ & $d_z$ \\
-\midrule
-Qwen TQA 5s ($\mathrm{df}=4$): Early-32 (Per.\ vs.\ Matched NoRep) & $+48.78$\,pp & \textbf{0.0125} & $2.63$ \\
-Qwen TQA 5s ($\mathrm{df}=4$): $2\times 2$ $t=1100$ Synergy & $+32.92$\,pp & \textbf{0.0055} & $3.54$ \\
-Qwen SciQ 3s ($\mathrm{df}=2$): Core-80 (Per.\ vs.\ Matched NoRep) & $+12.46$\,pp & \textbf{0.0201} & $7.01$ \\
-SmolLM2 3s ($\mathrm{df}=2$): Core-80 (Full vs.\ Matched NoRep) & $+31.88$\,pp & \textbf{0.0206} & $8.01$ \\
-\bottomrule
-\end{tabular}%
-}
-\end{minipage}
 \end{table}
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\linewidth]{figures/fig3_v6_0_final.pdf}
-  \caption{\textbf{v6.0 Same-Pipeline Gate/TF-IDF Ablations, Replay Schedules, and Cross-Dataset/Cross-Family Replication.} (a) Band-pass gating prevents NQ-512 degradation ($0.172$ vs.\ $0.171$ init, $0.129$ ungated), while disabling TF-IDF pruning (\texttt{RSC NoTF}) boosts Held-Out Paraphrase F1 to $0.7791$. (b) Periodic sleep excels mid-stream ($t=1100$), whereas \texttt{Final Sweep} is cheaper for offline end-of-stream recall. (c) Cross-dataset (\texttt{allenai/sciq}) and cross-family (\texttt{SmolLM2-1.7B}) gains.}
-  \label{fig:v60_conv}
+  \includegraphics[width=\linewidth]{figures/fig3_v6_1_final.pdf}
+  \caption{\textbf{v6.1 5-Seed Generalization Hierarchy, Same-Pipeline Gate Cost, and Cross-Dataset/Cross-Family Validation.} (a) Across 5 seeds, disabling TF-IDF pruning ($\text{keep}=1.00$) improves both Prompt-Wrapper ($0.8001$, $p_{\mathrm{Holm}}=0.0277$) and Semantic Paraphrase ($0.4006$, raw $p=0.0237$) while highlighting the honest gap between exact-string ($0.8740$) and true semantic rewrite recall ($0.4006$). (b) Same-pipeline 3-seed gate ablation: band-pass gating prevents $8\times$ compute bloat and NQ-512 degradation. (c) 3-seed \texttt{allenai/sciq} and \texttt{SmolLM2-1.7B} replication.}
+  \label{fig:v61_conv}
 \end{figure}
 
-\subsection{Unmatched No-Replay, Final Sweep vs.\ Periodic Sleep, and NQ Format Bias}
-Comparing \texttt{RSC + Periodic} against \emph{unmatched} no-replay (\texttt{v6\_rsc\_unmatched\_norep}, $438$ steps, $5.5$\,m; without stuffing extra replay steps onto new facts) still shows substantial gains: $+14.89$\,pp Core-80 ($0.7464$ vs.\ $0.5975$), $+17.31$\,pp Held-Out Para ($0.6046$ vs.\ $0.4315$), and $+27.60$\,pp Early-32 ($0.7414$ vs.\ $0.4654$). Moreover, relative to the pre-stream NQ-512 baseline ($0.1709$), \texttt{RSC + Periodic} ($0.1720$) exhibits \emph{zero general-QA forgetting}, whereas \texttt{Unmatched No-Replay} ($0.1981$) rises above the initial model due to short-answer formatting bias. Finally, Figure~\ref{fig:v60_conv}(b) clarifies the trade-off between \texttt{Periodic Sleep} and \texttt{Final 12-Step Sweep Only} ($0.8079$ Core, $498$ steps, $7.3$\,m): periodic sleep is superior when \emph{mid-stream anytime recall} is required ($t=1100$: $0.903$ vs.\ $0.44$), whereas a single final sweep is cheaper and stronger when only offline end-of-stream recall matters.
+\subsection{Key Findings and Honest Statistical Boundaries}
+\begin{itemize}
+  \item \textbf{True Semantic Paraphrase Generalization \& Honest Gap:} All 5 seeds show positive gains over the pre-stream base model ($0.1127$) and over unmatched no-replay ($0.2822$). Disabling extra TF-IDF slot pruning ($\text{keep}=1.00$) yields \textbf{$0.8001$} Prompt-Wrapper F1 ($p_{\mathrm{Holm}}=0.0277$) and \textbf{$0.4006$} Semantic Paraphrase F1 ($+8.28$\,pp over pruned $0.3178$, raw $p=0.0237$, $p_{\mathrm{Holm}}=0.0579$, 95\% CI $[+1.82,+14.74]$\,pp). At the same time, the drop from $0.8740$ (Exact) and $0.8001$ (Wrapper) to $0.4006$ (Semantic Paraphrase) honestly shows that lexical/syntactic rewrites remain substantially harder than surface prompt wrappers.
+  \item \textbf{Same-Pipeline Gate Efficiency \& BP-Hard Parity:} In our 3-seed same-pipeline ablation (Figure~\ref{fig:v61_conv}b), ungated writes inflate compute to $5022$ steps ($100.3$\,m) and drop NQ-512 to $0.1293$ vs.\ $0.1720$ for RSC ($12.5$\,m, $8.0\times$ faster). Across 5 seeds, \texttt{BP-Hard} ($0.8339$ Core, $0.3314$ SemPara) and \texttt{Smooth RSC} ($0.7990$ Core, $0.3178$ SemPara) remain statistically indistinguishable ($p_{\mathrm{Holm}}=0.0899$); Smooth RSC's contribution lies in its continuous-time analytical dynamics rather than empirical superiority over BP-Hard on this controlled stream.
+  \item \textbf{Confirmatory 5-Seed Replay, Cross-Dataset \& Cross-Family Evidence:} Recomputing directly from raw JSONs confirms 5-seed checkpoint-matched replay ($+48.78$\,pp Early-32, $p_{\mathrm{Holm}}=0.0125$) and $2\times 2$ synergy ($+32.92$\,pp at $t=1100$, $p_{\mathrm{Holm}}=0.0055$), 3-seed \texttt{allenai/sciq} ($+12.46$\,pp Core, $p_{\mathrm{Holm}}=0.0201$), and 3-seed \texttt{SmolLM2-1.7B} ($+31.88$\,pp Core, $p_{\mathrm{Holm}}=0.0206$).
+\end{itemize}
 
 \section{Conclusions}
-Under unified same-pipeline ablations, held-out paraphrase evaluation, and cross-dataset/cross-family replication, we find that (1) band-pass temporal gating is essential to prevent $8\times$ compute bloat and general-QA degradation relative to ungated Sparse KV updates, (2) sleep-interleaved replay substantially improves mid-stream retention and unseen paraphrase generalization over unmatched no-replay, and (3) updating all top-$8$ routed sparse slots outperforms TF-IDF slot pruning on held-out paraphrases.
+Under pinned revisions, 5-seed statistical verification, and genuine semantic paraphrase evaluation, band-pass gating prevents $8\times$ compute bloat and general-QA loss, sleep-interleaved replay sustains consolidated facts, and full top-$8$ routed slot updates outperform extra TF-IDF pruning on unseen prompt wrappers and semantic rewrites.
 
 \bibliographystyle{plainnat}
 \bibliography{references}
