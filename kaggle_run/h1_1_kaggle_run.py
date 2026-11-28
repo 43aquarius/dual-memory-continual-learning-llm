@@ -40,7 +40,7 @@ from huggingface_hub import HfApi
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 DEFAULT_CONFIG = {
-    "version": "6.1",
+    "version": "6.3",
     "models": {"primary_qwen": {"hf_id": "Qwen/Qwen2.5-1.5B", "revision": "8faed761d45a263340a0528343f099c05c9a4323", "memory_lr": 0.014, "lora_lr": 3e-5}},
     "stream": {
         "horizon_T": 2500, "eval_checkpoints": [600, 1100, 1600, 2100, 2500],
@@ -54,7 +54,7 @@ DEFAULT_CONFIG = {
     "lora": {"rank": 16, "alpha": 32.0, "ewc_lambda": 5000.0, "replay_ratio": 0.30, "weight_decay": 0.0},
 }
 
-_cfg_file = Path(__file__).resolve().parent.parent / "config" / "v6_1_config.json"
+_cfg_file = Path(__file__).resolve().parent.parent / "config" / "v6_3_config.json"
 CFG = json.loads(_cfg_file.read_text(encoding="utf-8")) if _cfg_file.exists() else DEFAULT_CONFIG
 
 # Exact per-checkpoint cumulative grad_steps of `rsc_periodic_only` from Version 11 (verified in v5_2_unified_21_results.json)
@@ -762,113 +762,200 @@ def fallback_syntactic_rewrites(q: str) -> List[str]:
     return rewrites
 
 
-def build_semantic_paraphrases_and_audit(core_qa_by_seed: Dict[int, List[Tuple[str, str]]]):
-    """Re-runs exact greedy (do_sample=False) Qwen2.5-1.5B-Instruct generation at pinned SHA
-       989aa7980e4cf806f80c7fef2b1adb7bc71aa306 and exports ALL 1,200 semantic paraphrases + fallback stats.
-    """
+EXPECTED_PARAPHRASE_SHA256 = {"seed_42.json": "fb2ecbdc78f0e322ac41df27d1ae4d85636bb0c396570b556cd758b16b8cf459", "seed_101.json": "e1fc288581b6132dfbe813b8b29beebbe0edcc655e0990675845198595dd0514", "seed_202.json": "71dce6498cf6eda521a608d2ea5db5679705dffdaf25eb1428b8e49b5095a662", "seed_303.json": "0eef1cc40e591681bdb79e9ab5f1fe1b01379329612c0f1857a2b5aa867762c9", "seed_404.json": "bbcdbb917d929251ad6282562ca6590ae0c1bc91c0d943d4a69dec8af57342cc"}
+
+
+def load_verified_clean_paraphrases() -> Dict[int, List[Tuple[str, str]]]:
+    import hashlib, urllib.request
+    base_url = "https://raw.githubusercontent.com/43aquarius/dual-memory-continual-learning-llm/main/kaggle_out_v6_3/semantic_paraphrases_clean"
+    out = {}
+    for s in [42, 101, 202, 303, 404]:
+        fname = f"seed_{s}.json"
+        raw = urllib.request.urlopen(f"{base_url}/{fname}", timeout=30).read()
+        got_sha = hashlib.sha256(raw).hexdigest()
+        assert got_sha == EXPECTED_PARAPHRASE_SHA256[fname], f"SHA256 mismatch for {fname}: {got_sha}"
+        items = json.loads(raw.decode("utf-8"))
+        out[s] = [(x["paraphrase"], x["answer"]) for x in items]
+        print(f"Verified {fname}: {len(out[s])} clean paraphrases | sha256={got_sha[:16]}...", flush=True)
+    return out
+
+
+def evaluate_qa_f1_with_preds(model, tokenizer, qa_items, device="cuda"):
+    model.eval()
+    f1s, preds = [], []
+    with torch.no_grad():
+        for q, golds in qa_items:
+            prompt = format_qa(q)
+            enc = tokenizer(prompt, return_tensors="pt").to(device)
+            gen = model.generate(**enc, max_new_tokens=16, do_sample=False, pad_token_id=tokenizer.pad_token_id)
+            pred = tokenizer.decode(gen[0][enc["input_ids"].shape[1]:], skip_special_tokens=True).split("\n")[0].strip()
+            g_list = golds if isinstance(golds, list) else [golds]
+            sc = max(squad_f1(pred, g) for g in g_list)
+            f1s.append(sc)
+            preds.append({"question": q, "gold": g_list[0], "pred": pred, "f1": round(sc, 4)})
+    return float(np.mean(f1s)) if f1s else 0.0, preds
+
+
+def run_v63_arm(arm_name: str, gate_mode: str, use_periodic: bool, tfidf_keep: float, seed: int,
+                core_qa, sem_para_qa, step_events, nq_eval, arc_items, bg_texts, init_cache: Dict):
+    set_seed(seed)
+    py_rng = random.Random(seed)
+    model_name = CFG["models"]["primary_qwen"]["hf_id"]
+    model_rev = CFG["models"]["primary_qwen"].get("revision", "main")
     device = "cuda" if torch.cuda.is_available() else "cpu"
     dtype = torch.bfloat16 if (device == "cuda" and torch.cuda.is_bf16_supported()) else torch.float16
-    inst_id = "Qwen/Qwen2.5-1.5B-Instruct"
-    inst_rev = "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
-    print(f"\n=== Exporting All 1,200 Semantic Paraphrases via {inst_id}@{inst_rev} ===", flush=True)
-    tok = AutoTokenizer.from_pretrained(inst_id, revision=inst_rev)
-    if tok.pad_token is None:
-        tok.pad_token = tok.eos_token
-    mdl = AutoModelForCausalLM.from_pretrained(inst_id, revision=inst_rev, torch_dtype=dtype).to(device)
-    mdl.eval()
+    t0 = time.time()
+    print(f"\n=== V6.3 ARM={arm_name} | gate={gate_mode} | rep={use_periodic} | tfidf={tfidf_keep} | s={seed} ===", flush=True)
 
-    Path("semantic_paraphrases").mkdir(exist_ok=True)
-    total_items, total_fallback = 0, 0
-    all_records = []
+    wrapper_qa = [(make_wrapper_paraphrase(q, i), a) for i, (q, a) in enumerate(core_qa)]
+    tokenizer = AutoTokenizer.from_pretrained(model_name, revision=model_rev)
+    if tokenizer.pad_token is None:
+        tokenizer.pad_token = tokenizer.eos_token
+    model = AutoModelForCausalLM.from_pretrained(model_name, revision=model_rev, torch_dtype=dtype).to(device)
+    if seed not in init_cache:
+        sem_init, _ = evaluate_qa_f1_with_preds(model, tokenizer, sem_para_qa, device=device)
+        init_cache[seed] = (
+            evaluate_qa_f1(model, tokenizer, nq_eval, device=device),
+            evaluate_arc_seq_loglik(model, tokenizer, arc_items, device=device),
+            evaluate_qa_f1(model, tokenizer, core_qa, device=device),
+            evaluate_qa_f1(model, tokenizer, wrapper_qa, device=device),
+            sem_init,
+        )
+    nq_init, arc_init, core_init, wrap_init, sem_init = init_cache[seed]
 
-    for seed, core_qa in core_qa_by_seed.items():
-        seed_records = []
-        for idx, (q, a) in enumerate(core_qa):
-            fb = fallback_syntactic_rewrites(q)
-            prompt = (
-                f"Rewrite the following trivia question into 3 distinct English questions with different sentence structure and wording, preserving the exact meaning and without revealing the answer.\n"
-                f"Original: {q}\n"
-                f"Output exactly 3 lines numbered 1., 2., 3.:"
-            )
-            messages = [{"role": "user", "content": prompt}]
-            text = tok.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
-            enc = tok(text, return_tensors="pt").to(device)
-            with torch.no_grad():
-                gen = mdl.generate(**enc, max_new_tokens=140, do_sample=False)
-            resp = tok.decode(gen[0][enc["input_ids"].shape[1]:], skip_special_tokens=True)
+    mem_modules, wrappers = inject_sparse_memory_layers(model)
+    for m in mem_modules:
+        m.set_bg_calibration(True)
+    model.eval()
+    with torch.no_grad():
+        for txt in bg_texts:
+            _ = model(**tokenizer(txt, return_tensors="pt", truncation=True, max_length=192).to(device))
+    for m in mem_modules:
+        m.set_bg_calibration(False)
+    optimizer = torch.optim.AdamW([m.mem_vals for m in mem_modules], lr=CFG["models"]["primary_qwen"]["memory_lr"], weight_decay=0.0)
 
-            accepted = []
-            rejected_reasons = []
-            ans_low = a.strip().lower()
-            orig_words = set(q.lower().split())
-            for ln in resp.splitlines():
-                ln = ln.strip()
-                if len(ln) > 8 and ln[0] in ("1", "2", "3") and ln[1] in (".", ")"):
-                    cand = ln[2:].strip().strip('"')
-                    c_words = set(cand.lower().split())
-                    jacc = len(orig_words & c_words) / max(1, len(orig_words | c_words))
-                    if ans_low and len(ans_low) > 2 and ans_low in cand.lower():
-                        rejected_reasons.append("answer_leakage")
-                    elif jacc >= 0.85:
-                        rejected_reasons.append("high_jaccard")
-                    elif len(cand) < 12:
-                        rejected_reasons.append("too_short")
+    buf = UnifiedGateBuffer(gate_mode=gate_mode)
+    grad_steps = 0
+    checkpoints = {600, 1100, 1600, 2100, 2500}
+    retention_curve = []
+    early_qa, mid_qa, late_qa = core_qa[:32], core_qa[32:56], core_qa[56:80]
+
+    for step in range(2500):
+        buf.tick(step)
+        for kind, kid, q, a in step_events[step]:
+            buf.observe(step, kid, q, a, true_fid=kid, true_kind=kind)
+
+        if (step + 1) % 50 == 0:
+            new_entries = buf.sleep_cycle()
+            if new_entries:
+                if use_periodic:
+                    new_ids = {e.key_id for e in new_entries}
+                    prior = [e for e in buf.consolidated_archive if e.key_id not in new_ids]
+                    if prior:
+                        n_rep = min(len(prior), max(4, int(round(len(prior) * 0.30))))
+                        rep = py_rng.sample(prior, n_rep)
+                        comb = new_entries + rep
                     else:
-                        accepted.append((cand, round(jacc, 4), False, "accepted"))
+                        comb = list(new_entries)
+                else:
+                    comb = list(new_entries)
+                py_rng.shuffle(comb)
+                steps_now = math.ceil(len(comb) / 16) * 18
+                gs = train_sleep_exact_steps(
+                    model, tokenizer, [(e.question, e.answer) for e in comb],
+                    optimizer, steps_now, mem_modules, wrappers, device=device, top_t_ratio=tfidf_keep
+                )
+                grad_steps += gs
 
-            while len(accepted) < 3:
-                fb_q = fb[len(accepted)]
-                c_words = set(fb_q.lower().split())
-                jacc = len(orig_words & c_words) / max(1, len(orig_words | c_words))
-                accepted.append((fb_q, round(jacc, 4), True, ",".join(rejected_reasons) if rejected_reasons else "insufficient_lines"))
+        if (step + 1) in checkpoints:
+            retention_curve.append({
+                "step": step + 1,
+                "early_f1": round(evaluate_qa_f1(model, tokenizer, early_qa, device=device), 4),
+                "mid_f1": round(evaluate_qa_f1(model, tokenizer, mid_qa, device=device), 4),
+                "late_f1": round(evaluate_qa_f1(model, tokenizer, late_qa, device=device), 4),
+                "grad_steps": grad_steps,
+            })
 
-            for k_idx, (rw, jacc, used_fb, reason) in enumerate(accepted[:3]):
-                rec = {
-                    "seed": seed,
-                    "fact_idx_in_core": idx,
-                    "rewrite_idx": k_idx,
-                    "orig_question": q,
-                    "paraphrase": rw,
-                    "answer": a,
-                    "instruct_model": inst_id,
-                    "instruct_revision": inst_rev,
-                    "jaccard_overlap": jacc,
-                    "used_fallback": used_fb,
-                    "filter_reason": reason,
-                }
-                seed_records.append(rec)
-                all_records.append(rec)
-                total_items += 1
-                if used_fb:
-                    total_fallback += 1
+    nq_final = evaluate_qa_f1(model, tokenizer, nq_eval, device=device)
+    arc_final = evaluate_arc_seq_loglik(model, tokenizer, arc_items, device=device)
+    core_final = evaluate_qa_f1(model, tokenizer, core_qa, device=device)
+    wrap_final = evaluate_qa_f1(model, tokenizer, wrapper_qa, device=device)
+    sem_final, sem_preds = evaluate_qa_f1_with_preds(model, tokenizer, sem_para_qa, device=device)
+    early_final = retention_curve[-1]["early_f1"]
 
-        with open(f"semantic_paraphrases/seed_{seed}.json", "w") as f:
-            json.dump(seed_records, f, indent=2)
-        print(f"  Saved semantic_paraphrases/seed_{seed}.json ({len(seed_records)} items)", flush=True)
-
-    rng_audit = random.Random(2026)
-    sample_100 = rng_audit.sample(all_records, min(100, len(all_records)))
     summary = {
-        "instruct_model": inst_id,
-        "instruct_revision": inst_rev,
-        "total_paraphrases": total_items,
-        "total_fallback": total_fallback,
-        "fallback_rate": round(total_fallback / max(1, total_items), 4),
-        "audit_sample_100": sample_100,
+        "model": model_name, "model_revision": model_rev, "dataset": "triviaqa",
+        "arm": arm_name, "gate_mode": gate_mode, "use_periodic": use_periodic, "tfidf_keep": tfidf_keep, "seed": seed,
+        "nq_init": round(nq_init, 4), "nq_final": round(nq_final, 4),
+        "arc_init": round(arc_init, 4), "arc_final": round(arc_final, 4),
+        "seen_core_init": round(core_init, 4), "seen_core_final": round(core_final, 4),
+        "seen_core_wrapper_init": round(wrap_init, 4), "seen_core_wrapper_final": round(wrap_final, 4),
+        "seen_core_sem_para_init": round(sem_init, 4), "seen_core_sem_para_final": round(sem_final, 4),
+        "n_clean_sem_para": len(sem_para_qa),
+        "seen_early_final": round(early_final, 4),
+        "bwt_early_600_to_2500": round(early_final - retention_curve[0]["early_f1"], 4),
+        "grad_steps": grad_steps, "wall_min": round((time.time() - t0) / 60.0, 2),
+        "retention_curve": retention_curve,
     }
-    with open("v6_2_paraphrase_audit_summary.json", "w") as f:
-        json.dump(summary, f, indent=2)
-    print(f"EXPORTED 1,200 PARAPHRASES | fallback={total_fallback}/{total_items} ({summary['fallback_rate']*100:.2f}%)", flush=True)
+    print(f"[DONE {arm_name} | s={seed}] Core={core_final:.4f} Wrap={wrap_final:.4f} CleanSemPara={sem_final:.4f} Early={early_final:.4f} NQ={nq_final:.4f} wall={summary['wall_min']}m", flush=True)
+    del model
+    torch.cuda.empty_cache()
+    return summary, sem_preds
 
 
 def main():
     tqa = load_dataset("mandarjoshi/trivia_qa", "rc.nocontext", split="train[:2000]")
     qa_all = [(ex["question"], ex["answer"]["value"]) for ex in tqa if ex["question"] and ex["answer"]["value"]]
-    core_qa_by_seed = {}
-    for s in [42, 101, 202, 303, 404]:
-        cqa, _, _, perm_idx = build_independent_cohort_stream(qa_all, seed=s)
-        core_qa_by_seed[s] = cqa
-    build_semantic_paraphrases_and_audit(core_qa_by_seed)
+    nq = load_dataset("google-research-datasets/nq_open", split=f"validation[:{CFG['eval']['nq_samples']}]")
+    nq_eval = [(ex["question"], list(ex["answer"])) for ex in nq if ex["question"] and ex["answer"]]
+    arc = load_dataset("allenai/ai2_arc", "ARC-Easy", split=f"test[:{CFG['eval']['arc_samples']}]")
+    arc_items = []
+    for ex in arc:
+        ch, lbls = ex["choices"]["text"], ex["choices"]["label"]
+        if ex["answerKey"] in lbls:
+            arc_items.append((ex["question"], ch, lbls.index(ex["answerKey"])))
+    wt = load_dataset("Salesforce/wikitext", "wikitext-2-raw-v1", split="validation")
+    bg_texts = [ex["text"] for ex in wt if len(ex["text"].strip()) > 60][:80]
+
+    sem_para_by_seed = load_verified_clean_paraphrases()
+    seeds_5 = [42, 101, 202, 303, 404]
+    streams_by_seed = {}
+    triviaqa_400 = {}
+    indices_by_seed = {}
+    for s in seeds_5:
+        cqa, evs, _, perm_idx = build_independent_cohort_stream(qa_all, seed=s)
+        streams_by_seed[s] = (cqa, evs)
+        indices_by_seed[str(s)] = {"core": perm_idx[:80], "burst": perm_idx[80:160], "stale": perm_idx[160:240], "oneoff": perm_idx[240:400]}
+        triviaqa_400[str(s)] = [{"idx": i, "q": qa_all[i][0], "a": qa_all[i][1]} for i in perm_idx]
+
+    with open("triviaqa_400_by_seed.json", "w") as f:
+        json.dump(triviaqa_400, f, indent=2)
+
+    init_cache: Dict = {}
+    results: List[Dict] = []
+    all_preds: Dict = {}
+
+    def save_now():
+        with open("v6_3_results.json", "w") as f:
+            json.dump(results, f, indent=2)
+        with open("v6_3_per_question_predictions.json", "w") as f:
+            json.dump(all_preds, f, indent=2)
+
+    arms = [
+        ("v6_rsc_periodic",           "rsc", True,  0.65),
+        ("v6_rsc_periodic_no_tfidf",  "rsc", True,  1.00),
+        ("v6_rsc_unmatched_norep",    "rsc", False, 0.65),
+    ]
+
+    for s in seeds_5:
+        cqa, evs = streams_by_seed[s]
+        for arm_name, gmode, u_per, tkeep in arms:
+            res, preds = run_v63_arm(arm_name, gmode, u_per, tkeep, s, cqa, sem_para_by_seed[s], evs, nq_eval, arc_items, bg_texts, init_cache)
+            results.append(res)
+            all_preds[f"{arm_name}_s{s}"] = preds
+            save_now()
+
+    print("\n=== V6.3 15-RUN SHA256-VERIFIED CLEAN PARAPHRASE & PER-QUESTION PREDICTION SUITE COMPLETE ===", flush=True)
 
 
 if __name__ == "__main__":
