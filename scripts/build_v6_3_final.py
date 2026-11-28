@@ -359,6 +359,7 @@ pack_list = [
     ("kaggle_out_v6_3/semantic_paraphrases_clean/seed_202.json", ROOT / "kaggle_out_v6_3" / "semantic_paraphrases_clean" / "seed_202.json"),
     ("kaggle_out_v6_3/semantic_paraphrases_clean/seed_303.json", ROOT / "kaggle_out_v6_3" / "semantic_paraphrases_clean" / "seed_303.json"),
     ("kaggle_out_v6_3/semantic_paraphrases_clean/seed_404.json", ROOT / "kaggle_out_v6_3" / "semantic_paraphrases_clean" / "seed_404.json"),
+    ("data/v6_1_verified_stats.json", ROOT / "data" / "v6_1_verified_stats.json"),
     ("data/v6_3_verified_stats.json", ROOT / "data" / "v6_3_verified_stats.json"),
     ("logs/kaggle_v18_v6_1_20runs.log", ROOT / "kaggle_out_v6_3" / "h1-1-rectified-benna-fusi-sparse-memory-llm.log"),
     ("paper/main.tex", ROOT / "paper" / "main.tex"),
