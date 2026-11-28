@@ -790,7 +790,7 @@ def evaluate_qa_f1_with_preds(model, tokenizer, qa_items, device="cuda"):
             gen = model.generate(**enc, max_new_tokens=16, do_sample=False, pad_token_id=tokenizer.pad_token_id)
             pred = tokenizer.decode(gen[0][enc["input_ids"].shape[1]:], skip_special_tokens=True).split("\n")[0].strip()
             g_list = golds if isinstance(golds, list) else [golds]
-            sc = max(squad_f1(pred, g) for g in g_list)
+            sc = max(squad_token_f1(pred, g) for g in g_list)
             f1s.append(sc)
             preds.append({"question": q, "gold": g_list[0], "pred": pred, "f1": round(sc, 4)})
     return float(np.mean(f1s)) if f1s else 0.0, preds
