@@ -77,3 +77,8 @@ Author Identity for Git Commits: `43aquarius`
   1. Distinguished continuous real-gap analytical continuation $\Delta \in (0,\infty)$ from implemented integer steps $\Delta \in \mathbb{N}^+$ (sufficient on $\mathbb{N}^+$, not claimed necessary on $\mathbb{N}^+$).
   2. Corrected burst threshold discussion on $\Delta \in [1,4]$: $k=3,5$ stay below $0.45$, whereas $k=7$ crosses $0.45$ at $\Delta \approx 3.8611$ ($0.4557$ at $\Delta=4$).
   3. Corrected peak positions ($\Delta^*(3)=39.4115, \Delta^*(5)=32.1716, \Delta^*(7)=27.2638 \approx 27$–$39$ steps) relative to Core $[45, 105]$ (located past the peaks).
+
+## Phase 5.4 Final Consistency Revision (Pending Independent Review)
+- Updated `paper_kais/sec5_theoretical_analysis.tex` and `paper_kais/PHASE5_4_THEORY_AUDIT.md`:
+  1. Explicitly restricted $u_s(k;\Delta) > \eta \iff \tau_s \ge \tau_f/(1-\eta)$ in `PHASE5_4_THEORY_AUDIT.md` Section B to the continuous domain $\Delta \in (0,\infty)$, noting sufficiency (without claiming necessity) on $\mathbb{N}^+$.
+  2. Clarified that $\Delta \approx 3.8611$ ($k=7$ crossing) and $\Delta^*(3)=39.4115, \Delta^*(5)=32.1716, \Delta^*(7)=27.2638$ are points on the continuous analytical-continuation curves $\Delta \in (0,\infty)$, whereas the actual discrete implementation only executes integer steps $\Delta \in \mathbb{N}^+$ ($\Delta=3$ below threshold, $\Delta=4$ crossing with $u_s(7;4)=0.4557$).
