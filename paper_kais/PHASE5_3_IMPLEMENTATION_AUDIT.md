@@ -24,3 +24,7 @@
 ## C. 编译与冻结检查
 - **编译验证**：在 `/tmp/test_kais_p5_3_fix` 联合 Section 1–4 执行 `pdflatex + bibtex + pdflatex + pdflatex` 编译成功，无新警告或错误（仅剩预期向前引用 `sec:theory` 与 `sec:setup`）。
 - **v6.6 冻结检查**：`git diff master -- paper/ data/ config/ README_AUDIT.md` 输出 `0` 行。
+
+## D. 最后一轮最小修订（对应 `db9291b` 审核意见）
+1. **临时隐状态空间**：`train_sleep_exact_steps` (L462–469) 在每个 `MemoryAugmentedMLPWrapper` 上同时保存 `w.last_token_states` ($S \times d$)，故 $L_m$ 层共占 $O(L_m S d)$，与临时路由相似度合并写为 $O(L_m S M + L_m S d)$。
+2. **Buffer/Archive 无界 payload 表达**：计入 `EpisodicEntry` 的 `true_fact_ids` 与 `true_kinds` 两个集合（L198–199），不作单元素假设，写为 $O\big(\sum_{e \in \mathcal{B}_t \cup \mathcal{A}_{\mathrm{arch}}} (1 + |e.q| + |e.a| + |e.\mathrm{id}| + \sum_{s \in e.\mathrm{true\_fact\_ids}} |s| + \sum_{s \in e.\mathrm{true\_kinds}} |s|)\big)$（外加 $\mathcal{I}_{\mathrm{cons}}$ 标识符）。

@@ -61,3 +61,8 @@ Author Identity for Git Commits: `43aquarius`
   - Clarified `strict_sparse_adam_step` executes 5 dense-tensor $O(L_m M d)$ operations (not hardware-sparse gather/scatter).
   - Added bounded-length assumption vs. explicit string payload bound for $\mathcal{B}_t \cup \mathcal{A}_{\mathrm{arch}}$.
   - Introduced $n_{\mathrm{mb}}(t)$ distinct from $B_{\mathrm{sub}}$ and implementation-dependent $T_{\mathrm{topk}}(\cdot)$.
+
+## Phase 5.3 Final Minimal Revision (Pending User Review)
+- Updated `paper_kais/sec4_methodology.tex` §4.7 Space Complexity:
+  1. Corrected transient hidden-state capture across all $L_m$ `MemoryAugmentedMLPWrapper` instances to $O(L_m S d)$ (totaling $O(L_m S M + L_m S d)$).
+  2. Added `true_fact_ids` and `true_kinds` provenance sets (without cardinality=1 assumption) and $\mathcal{I}_{\mathrm{cons}}$ to the unbounded CPU payload expression.
