@@ -257,7 +257,7 @@ In a two-variable symmetric diffusive system \citep{benna2016synaptic,pattichis2
   \qquad \tau_s \gg \tau_f > 0,\; c > 0.
 \end{equation}
 \begin{theorem}[Autonomous Ceiling --- Analytical]
-During $I(t)=0$, Eq.~(1) admits slow eigenvalue $-\lambda_- < 0$ with $\tau_{\mathrm{eff}} = \lambda_-^{-1}$ ($20.1967$ steps at $\tau_f=4,\tau_s=300,c=0.06$), bounded above as $\tau_s\to\infty$ by $\tau_{\mathrm{eff},\infty} = \tau_f + \frac{1}{2c} + \sqrt{\tau_f^2 + \frac{1}{4c^2}}$ ($21.5770$ steps).
+During $I(t)=0$, Eq.~(1) admits slow eigenvalue $-\lambda_- < 0$ with $\tau_{\mathrm{eff}} = \lambda_-^{-1}$ ($""" + f"{stats['theorems']['th1_tau_eff_finite']:.4f}" + r"""$ steps at $\tau_f=4,\tau_s=300,c=0.06$), bounded above as $\tau_s\to\infty$ by $\tau_{\mathrm{eff},\infty} = \tau_f + \frac{1}{2c} + \sqrt{\tau_f^2 + \frac{1}{4c^2}}$ ($""" + f"{stats['theorems']['th1_tau_eff_inf']:.4f}" + r"""$ steps).
 \end{theorem}
 
 \textbf{Refractory-Saturated Consolidation (RSC)} updates $(u_f, u_s)$ at hit $n$ separated by $\Delta = t_n - t_{n-1} > 0$ via:
@@ -365,7 +365,7 @@ Hence both eigenvalues $-\lambda_\pm$ of $A$ are real and strictly negative, sat
 \[
   \lambda_\pm = \frac{1}{2}\left[\tau_f^{-1} + \tau_s^{-1} + 2c \pm \sqrt{\big(\tau_f^{-1} - \tau_s^{-1}\big)^2 + 4c^2}\right],
 \]
-where the discriminant simplifies via $(\tau_f^{-1} + \tau_s^{-1} + 2c)^2 - 4\det(A) = (\tau_f^{-1} - \tau_s^{-1})^2 + 4c^2 > 0$. The slow mode decays with effective time constant $\tau_{\mathrm{eff}} = \lambda_-^{-1}$. At $\tau_f=4,\tau_s=300,c=0.06$, direct evaluation gives $\tau_{\mathrm{eff}} = 20.1967$ steps. Taking $\tau_s \to \infty$ ($\tau_s^{-1} \to 0$) yields
+where the discriminant simplifies via $(\tau_f^{-1} + \tau_s^{-1} + 2c)^2 - 4\det(A) = (\tau_f^{-1} - \tau_s^{-1})^2 + 4c^2 > 0$. The slow mode decays with effective time constant $\tau_{\mathrm{eff}} = \lambda_-^{-1}$. At $\tau_f=4,\tau_s=300,c=0.06$, direct evaluation gives $\tau_{\mathrm{eff}} = """ + f"{stats['theorems']['th1_tau_eff_finite']:.4f}" + r"""$ steps. Taking $\tau_s \to \infty$ ($\tau_s^{-1} \to 0$) yields
 \[
   \lambda_{-,\infty} = \frac{1}{2}\left(\tau_f^{-1} + 2c - \sqrt{\tau_f^{-2} + 4c^2}\right).
 \]
@@ -373,7 +373,7 @@ Rationalizing the numerator using $(\tau_f^{-1} + 2c)^2 - (\tau_f^{-2} + 4c^2) =
 \[
   \tau_{\mathrm{eff},\infty} = \frac{1}{\lambda_{-,\infty}} = \frac{\tau_f^{-1} + 2c + \sqrt{\tau_f^{-2} + 4c^2}}{2c\tau_f^{-1}} = \tau_f + \frac{1}{2c} + \sqrt{\tau_f^2 + \frac{1}{4c^2}},
 \]
-which evaluates to $21.5770$ steps at $\tau_f=4, c=0.06$. Since $\partial\lambda_-/\partial(\tau_s^{-1}) > 0$, $\tau_{\mathrm{eff}} < \tau_{\mathrm{eff},\infty}$ for all finite $\tau_s > 0$.
+which evaluates to $""" + f"{stats['theorems']['th1_tau_eff_inf']:.4f}" + r"""$ steps at $\tau_f=4, c=0.06$. Since $\partial\lambda_-/\partial(\tau_s^{-1}) > 0$, $\tau_{\mathrm{eff}} < \tau_{\mathrm{eff},\infty}$ for all finite $\tau_s > 0$.
 \end{proof}
 
 \begin{proof}[Proof of Theorem 2]
