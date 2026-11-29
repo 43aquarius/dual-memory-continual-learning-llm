@@ -66,3 +66,8 @@ Author Identity for Git Commits: `43aquarius`
 - Updated `paper_kais/sec4_methodology.tex` §4.7 Space Complexity:
   1. Corrected transient hidden-state capture across all $L_m$ `MemoryAugmentedMLPWrapper` instances to $O(L_m S d)$ (totaling $O(L_m S M + L_m S d)$).
   2. Added `true_fact_ids` and `true_kinds` provenance sets (without cardinality=1 assumption) and $\mathcal{I}_{\mathrm{cons}}$ to the unbounded CPU payload expression.
+
+## Phase 5.4: Theoretical Analysis & Appendix Proofs (Pending User Review)
+- Added `paper_kais/sec5_theoretical_analysis.tex` (§5.1 Continuous-Time Autonomous Motivation / Theorem 1, §5.2 Discrete Hit-Update Dynamics & Band-Pass Condition / Theorem 2, §5.3 Theoretical Scope & Failure Boundaries / Scenario C) and `paper_kais/appendix_proofs.tex` (complete proofs of Theorems 1–2).
+- Copied `fig1_v4_1_theory_and_stress.pdf` into `paper_kais/figures/` without modifying `paper/`.
+- Documented strict analytical vs. numerical boundaries in `paper_kais/PHASE5_4_THEORY_AUDIT.md`.

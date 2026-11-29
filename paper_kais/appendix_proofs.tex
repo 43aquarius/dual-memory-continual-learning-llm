@@ -1,0 +1,54 @@
+% Phase 5.4 Deliverable: Appendix A Proofs of Theorems 1 and 2 (KAIS Submission)
+% Branch: kais-submission (v6.6 original files remain untouched)
+
+\appendix
+\section{Proofs of Theorems 1 and 2}
+\label{app:proofs}
+
+\begin{proof}[Proof of Theorem~\ref{thm:autonomous}]
+Let $A = \begin{pmatrix} -\tau_f^{-1} - c & c \\ c & -\tau_s^{-1} - c \end{pmatrix}$ denote the autonomous drift matrix in Eq.~\eqref{eq:diffusive_ode} with $\tau_s \gg \tau_f > 0$ and $c > 0$. Its trace and determinant are
+\[
+  \mathrm{tr}(A) = -\big(\tau_f^{-1} + \tau_s^{-1} + 2c\big) < 0, \qquad
+  \det(A) = \big(\tau_f^{-1} + c\big)\big(\tau_s^{-1} + c\big) - c^2 = \tau_f^{-1}\tau_s^{-1} + c\big(\tau_f^{-1} + \tau_s^{-1}\big) > 0.
+\]
+Hence both eigenvalues $-\lambda_\pm$ of $A$ are real and strictly negative, satisfying
+\[
+  \lambda_\pm = \frac{1}{2}\left[\tau_f^{-1} + \tau_s^{-1} + 2c \pm \sqrt{\big(\tau_f^{-1} - \tau_s^{-1}\big)^2 + 4c^2}\right],
+\]
+where the discriminant simplifies via $(\tau_f^{-1} + \tau_s^{-1} + 2c)^2 - 4\det(A) = (\tau_f^{-1} - \tau_s^{-1})^2 + 4c^2 > 0$. The slow mode decays with effective time constant $\tau_{\mathrm{eff}} = \lambda_-^{-1}$. At $\tau_f=4,\tau_s=300,c=0.06$, direct evaluation gives $\tau_{\mathrm{eff}} = 20.1967$ steps. Taking $\tau_s \to \infty$ ($\tau_s^{-1} \to 0$) yields
+\[
+  \lambda_{-,\infty} = \frac{1}{2}\left(\tau_f^{-1} + 2c - \sqrt{\tau_f^{-2} + 4c^2}\right).
+\]
+Rationalizing the numerator using $(\tau_f^{-1} + 2c)^2 - (\tau_f^{-2} + 4c^2) = 4c\tau_f^{-1}$ gives
+\[
+  \tau_{\mathrm{eff},\infty} = \frac{1}{\lambda_{-,\infty}} = \frac{\tau_f^{-1} + 2c + \sqrt{\tau_f^{-2} + 4c^2}}{2c\tau_f^{-1}} = \tau_f + \frac{1}{2c} + \sqrt{\tau_f^2 + \frac{1}{4c^2}},
+\]
+which evaluates to $21.5769$ steps at $\tau_f=4, c=0.06$. Since $\partial\lambda_-/\partial(\tau_s^{-1}) > 0$, $\tau_{\mathrm{eff}} < \tau_{\mathrm{eff},\infty}$ for all finite $\tau_s > 0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:bandpass}]
+With initial state $u_f(0)=u_s(0)=0$, the first hit ($n=1$) sets $u_s(1;\Delta) = \eta$ and $u_f(1;\Delta) = 1$. For every subsequent uniform hit $n \ge 2$ separated by $\Delta > 0$, $u_f^{-}(t_n) = e^{-\Delta/\tau_f}$ and $u_s^{-}(t_n) = e^{-\Delta/\tau_s} u_s(n-1;\Delta)$, so Eq.~\eqref{eq:rsc_hit} becomes the first-order affine recurrence
+\[
+  u_s(n;\Delta) = \alpha(\Delta)\,u_s(n-1;\Delta) + \beta(\Delta), \qquad
+  \beta(\Delta) = \eta(1 - e^{-\Delta/\tau_f}), \quad \alpha(\Delta) = e^{-\Delta/\tau_s}\big(1 - \beta(\Delta)\big).
+\]
+Since $0 < \alpha(\Delta) < 1$ for $\Delta > 0$, unrolling $k-1$ steps from $u_s(1;\Delta)=\eta$ yields Eq.~\eqref{eq:rsc_closed}:
+\[
+  u_s(k;\Delta) = \alpha(\Delta)^{k-1}\eta + \beta(\Delta)\frac{1 - \alpha(\Delta)^{k-1}}{1 - \alpha(\Delta)} = \eta + \left(\frac{\beta(\Delta)}{1 - \alpha(\Delta)} - \eta\right)\big(1 - \alpha(\Delta)^{k-1}\big).
+\]
+Because $1 - \alpha(\Delta)^{k-1} > 0$ for all $k \ge 2$ and $\Delta > 0$, we have $u_s(k;\Delta) > \eta$ if and only if $\beta(\Delta) - \eta(1-\alpha(\Delta)) > 0$. Expanding and multiplying by $e^{\Delta/\tau_f + \Delta/\tau_s} > 0$ gives the equivalent condition
+\[
+  f(\Delta) := (1-\eta)e^{\Delta/\tau_f} + \eta - e^{\Delta/\tau_s} > 0.
+\]
+Note that $f(0) = 0$ and $f'(\Delta) = \frac{1-\eta}{\tau_f}e^{\Delta/\tau_f} - \frac{1}{\tau_s}e^{\Delta/\tau_s}$. If $\tau_s \ge \tau_f/(1-\eta)$, then $\frac{1-\eta}{\tau_f} \ge \frac{1}{\tau_s}$ and $\tau_s > \tau_f$ (since $\eta \in (0,1)$), so $e^{\Delta/\tau_f} > e^{\Delta/\tau_s}$ implies $f'(\Delta) > 0$ and hence $f(\Delta) > 0$ for all $\Delta \in (0,\infty)$. Conversely, if $\tau_s < \tau_f/(1-\eta)$, then $f'(0) < 0$, so $f(\Delta) < 0$ for sufficiently small $\Delta > 0$.
+
+Finally, assume $\tau_s > \tau_f/(1-\eta)$ (so $\tau_s > \tau_f > 0$). Substituting $u_s(2;\Delta) = \eta + \eta e^{-\Delta(\tau_f^{-1}+\tau_s^{-1})}f(\Delta)$ and differentiating with respect to $\Delta$, setting $\frac{d}{d\Delta}u_s(2;\Delta) = 0$ and multiplying by $\frac{1}{\eta}e^{\Delta(\tau_f^{-1}+\tau_s^{-1})} > 0$ yields the equivalent stationarity equation $g(\Delta) = 0$, where
+\[
+  g(\Delta) := \frac{1}{\tau_f}e^{\Delta/\tau_s} - \frac{1-\eta}{\tau_s}e^{\Delta/\tau_f} - \eta\left(\frac{1}{\tau_f} + \frac{1}{\tau_s}\right).
+\]
+At $\Delta = 0$, $g(0) = \frac{1-\eta}{\tau_f} - \frac{1}{\tau_s} > 0$; as $\Delta \to \infty$, $\tau_f^{-1} > \tau_s^{-1}$ implies $g(\Delta) \to -\infty$. Differentiating $g(\Delta)$ gives
+\[
+  g'(\Delta) = \frac{1}{\tau_f\tau_s}e^{\Delta/\tau_s}\Big[1 - (1-\eta)e^{\Delta(\tau_f^{-1} - \tau_s^{-1})}\Big].
+\]
+Since $\tau_f^{-1} - \tau_s^{-1} > 0$, the bracketed factor decreases strictly from $\eta > 0$ at $\Delta=0$ to $-\infty$ as $\Delta\to\infty$, vanishing at the unique point $\Delta_c = \frac{\ln(1/(1-\eta))}{\tau_f^{-1} - \tau_s^{-1}} > 0$. Thus $g(\Delta)$ increases strictly on $(0,\Delta_c)$ (remaining $> g(0) > 0$) and decreases strictly on $(\Delta_c,\infty)$ to $-\infty$. Consequently, $g(\Delta)$ has no zeros on $[0,\Delta_c]$ and a unique zero $\Delta^*(2) \in (\Delta_c,\infty)$, where $\frac{d}{d\Delta}u_s(2;\Delta)$ changes sign from $+$ to $-$, establishing $\Delta^*(2)$ as the unique positive global maximizer.
+\end{proof}

@@ -1,0 +1,71 @@
+% Phase 5.4 Deliverable: Theoretical Analysis (KAIS Submission)
+% Branch: kais-submission (v6.6 original files remain untouched)
+
+\section{Theoretical Analysis of Band-Pass Consolidation}
+\label{sec:theory}
+
+This section analyzes the temporal dynamics of the RSC admission gate. We explicitly separate (1) the continuous-time autonomous decay model that motivates two-timescale filtering (Theorem~1), (2) the analytical properties of the discrete hit-update RSC algorithm actually executed in \texttt{UnifiedGateBuffer} (Theorem~2), and (3) finite-parameter numerical checks and operational failure boundaries.
+
+\subsection{Continuous-Time Autonomous Decay Motivation (Theorem 1)}
+\label{subsec:theo_autonomous}
+Following two-variable symmetric diffusive models of synaptic consolidation \citep{benna2016synaptic,pattichis2026memini}, consider fast and slow consolidation variables $u_f(t), u_s(t)$ evolving between observations ($I(t)=0$) under symmetric coupling $c > 0$:
+\begin{equation}
+  \frac{d}{dt}
+  \begin{pmatrix} u_f \\ u_s \end{pmatrix}
+  =
+  \begin{pmatrix} -\tau_f^{-1} - c & c \\ c & -\tau_s^{-1} - c \end{pmatrix}
+  \begin{pmatrix} u_f \\ u_s \end{pmatrix},
+  \qquad \tau_s \gg \tau_f > 0,\; c > 0.
+  \label{eq:diffusive_ode}
+\end{equation}
+\begin{theorem}[Autonomous Ceiling --- Analytical]
+\label{thm:autonomous}
+During $I(t)=0$, Eq.~\eqref{eq:diffusive_ode} admits a slow eigenvalue $-\lambda_- < 0$ with effective decay time constant $\tau_{\mathrm{eff}} = \lambda_-^{-1}$ ($20.1967$ steps at $\tau_f=4, \tau_s=300, c=0.06$), strictly bounded above as $\tau_s \to \infty$ by
+\begin{equation}
+  \tau_{\mathrm{eff},\infty} = \tau_f + \frac{1}{2c} + \sqrt{\tau_f^2 + \frac{1}{4c^2}}
+  \label{eq:tau_eff_inf}
+\end{equation}
+($21.5769$ steps at $\tau_f=4, c=0.06$; proof in Appendix~\ref{app:proofs}).
+\end{theorem}
+
+\paragraph{Scope Distinction.}
+Theorem~\ref{thm:autonomous} characterizes the autonomous ceiling of the linear coupled ODE~\eqref{eq:diffusive_ode} in the absence of inputs; it serves as a theoretical motivation for decoupling fast and slow timescales. In contrast, the implemented algorithm in \texttt{UnifiedGateBuffer} replaces symmetric diffusive coupling ($c > 0$) with per-step exponential decay (\texttt{tick}, Eq.~\ref{eq:rsc_tick}) and discrete refractory-saturated hit updates (\texttt{observe}, Eq.~\ref{eq:rsc_hit}). Consequently, Theorem~\ref{thm:autonomous} does not constitute a global convergence or retention guarantee for the full four-layer continual learning system.
+
+\subsection{Discrete Hit-Update Dynamics and Band-Pass Condition (Theorem 2)}
+\label{subsec:theo_bandpass}
+We now analyze the exact discrete hit-update dynamics executed by \texttt{UnifiedGateBuffer} (Eqs.~\ref{eq:rsc_tick}--\ref{eq:rsc_hit}) for a single fact arriving $k \ge 2$ times at uniform inter-arrival gaps $\Delta = t_n - t_{n-1} > 0$, starting from zero initial state $u_f(0) = u_s(0) = 0$.
+
+\begin{theorem}[Closed-Form Trajectory, Band-Pass Condition, and $k=2$ Unimodality]
+\label{thm:bandpass}
+With $u_f(0) = u_s(0) = 0$, $\beta(\Delta) = \eta(1 - e^{-\Delta/\tau_f})$, and $\alpha(\Delta) = e^{-\Delta/\tau_s}(1 - \beta(\Delta))$ for $\eta \in (0, 1)$, $k \ge 2$ uniform hits with gap $\Delta > 0$ yield the closed-form slow state:
+\begin{equation}
+  u_s(k; \Delta) = \eta + \left(\frac{\beta(\Delta)}{1 - \alpha(\Delta)} - \eta\right)\big(1 - \alpha(\Delta)^{k-1}\big).
+  \label{eq:rsc_closed}
+\end{equation}
+Furthermore, the following properties hold analytically (proof in Appendix~\ref{app:proofs}):
+\begin{enumerate}
+  \item \textbf{Sharp Band-Pass Condition:} $u_s(k; \Delta) > \eta$ for all $\Delta \in (0, \infty)$ and $k \ge 2$ if and only if
+  \begin{equation}
+    \tau_s \ge \frac{\tau_f}{1 - \eta}.
+    \label{eq:bandpass_cond}
+  \end{equation}
+  At the experimental configuration $(\tau_f = 12.0, \eta = 0.22)$, the critical threshold is $\tau_{\mathrm{crit}} = \tau_f/(1-\eta) = 15.384615$, which is satisfied by $\tau_s = 450.0 \gg \tau_{\mathrm{crit}}$. When $\tau_s < \tau_{\mathrm{crit}}$, $u_s(k;\Delta) < \eta$ for sufficiently small $\Delta > 0$.
+  \item \textbf{Unique Positive Maximizer for $k = 2$:} Whenever $\tau_s > \tau_f/(1 - \eta)$, $u_s(2; \Delta)$ admits a unique positive global maximizer $\Delta^*(2) \in (\Delta_c, \infty)$, where $\Delta_c = \frac{\ln(1/(1-\eta))}{\tau_f^{-1} - \tau_s^{-1}} > 0$ ($\Delta^*(2) = 44.9277$ steps at $\tau_f = 12.0, \tau_s = 450.0, \eta = 0.22$).
+\end{enumerate}
+\end{theorem}
+
+\paragraph{Analytical Proof vs.\ Numerical Verification Boundary.}
+In Theorem~\ref{thm:bandpass}, the closed-form trajectory~\eqref{eq:rsc_closed}, the necessary and sufficient condition~\eqref{eq:bandpass_cond}, and the uniqueness of the positive maximizer $\Delta^*(2)$ for $k=2$ are established \emph{analytically}. For higher repetition counts $k \in \{3, \dots, 10\}$, unimodality of $u_s(k;\Delta)$ is \emph{numerically checked} across $192$ parameter tuples (and verified at the experimental parameters $\tau_f=12.0, \tau_s=450.0, \eta=0.22$), rather than proved analytically for arbitrary $k \ge 3$.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig1_v4_1_theory_and_stress.pdf}
+  \caption{\textbf{RSC Band-Pass Trajectories and Standalone 6-Scenario Gate Stress Simulation.} (a) Closed-form slow-state curves $u_s(k;\Delta)$ for $k \in \{3,5,7\}$, illustrating suppression at short burst gaps ($\Delta \ll \tau_f$) and long stale gaps ($\Delta \gg \tau_s$). (b) Standalone gate-only synthetic stress suite across six dynamic regimes (5 seeds, distinct from the LLM QA stream), showing RSC's gains over Hard Refractory (Scenarios B, D, E, F) and its medium-burst failure boundary in Scenario~C ($\Delta \in [8, 18]$).}
+  \label{fig:v61_theory}
+\end{figure}
+
+\subsection{Theoretical Scope and Operational Failure Boundaries}
+\label{subsec:theo_scope}
+Figure~\ref{fig:v61_theory}(a) plots $u_s(k;\Delta)$ from Eq.~\eqref{eq:rsc_closed} for $k \in \{3,5,7\}$, confirming that the discrete hit-update gate peaks at intermediate inter-arrival gaps aligned with the Core regime ($\Delta \in [45, 105]$) while remaining below $\theta_{\mathrm{cons}} = 0.45$ for both rapid bursts ($\Delta \in [1,4]$) and stale arrivals ($\Delta \in [480,560]$).
+
+However, Theorem~\ref{thm:bandpass} is strictly a single-fact, uniform-gap characterization of the gate variable $u_s$. It does not prove global convergence of the sparse parametric memory optimization, nor does it establish universal superiority over alternative band-pass gates such as hard-window counting (\texttt{BP-Hard}). In particular, Figure~\ref{fig:v61_theory}(b) highlights an explicit failure boundary in the standalone gate-only stress simulation: in \textbf{Scenario~C} (medium-burst arrivals with $\Delta \in [8, 18]$), smooth exponential recovery of $(1 - u_f^-)$ allows intermediate-fast bursts to accumulate $u_s$ above $\theta_{\mathrm{cons}}$, degrading gate precision relative to a strict hard-window cutoff.
