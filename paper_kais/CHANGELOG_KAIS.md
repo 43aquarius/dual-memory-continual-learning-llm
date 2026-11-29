@@ -71,3 +71,9 @@ Author Identity for Git Commits: `43aquarius`
 - Added `paper_kais/sec5_theoretical_analysis.tex` (§5.1 Continuous-Time Autonomous Motivation / Theorem 1, §5.2 Discrete Hit-Update Dynamics & Band-Pass Condition / Theorem 2, §5.3 Theoretical Scope & Failure Boundaries / Scenario C) and `paper_kais/appendix_proofs.tex` (complete proofs of Theorems 1–2).
 - Copied `fig1_v4_1_theory_and_stress.pdf` into `paper_kais/figures/` without modifying `paper/`.
 - Documented strict analytical vs. numerical boundaries in `paper_kais/PHASE5_4_THEORY_AUDIT.md`.
+
+## Phase 5.4 Minimal Theory Revision (Pending Independent Review)
+- Updated `paper_kais/sec5_theoretical_analysis.tex`, `paper_kais/appendix_proofs.tex`, and `paper_kais/PHASE5_4_THEORY_AUDIT.md`:
+  1. Distinguished continuous real-gap analytical continuation $\Delta \in (0,\infty)$ from implemented integer steps $\Delta \in \mathbb{N}^+$ (sufficient on $\mathbb{N}^+$, not claimed necessary on $\mathbb{N}^+$).
+  2. Corrected burst threshold discussion on $\Delta \in [1,4]$: $k=3,5$ stay below $0.45$, whereas $k=7$ crosses $0.45$ at $\Delta \approx 3.8611$ ($0.4557$ at $\Delta=4$).
+  3. Corrected peak positions ($\Delta^*(3)=39.4115, \Delta^*(5)=32.1716, \Delta^*(7)=27.2638 \approx 27$–$39$ steps) relative to Core $[45, 105]$ (located past the peaks).

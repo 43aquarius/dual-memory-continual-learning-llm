@@ -1,4 +1,4 @@
-% Phase 5.4 Deliverable: Appendix A Proofs of Theorems 1 and 2 (KAIS Submission)
+% Phase 5.4 Minimal Revision: Appendix A Proofs of Theorems 1 and 2 (KAIS Submission)
 % Branch: kais-submission (v6.6 original files remain untouched)
 
 \appendix
@@ -27,7 +27,7 @@ which evaluates to $21.5769$ steps at $\tau_f=4, c=0.06$. Since $\partial\lambda
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:bandpass}]
-With initial state $u_f(0)=u_s(0)=0$, the first hit ($n=1$) sets $u_s(1;\Delta) = \eta$ and $u_f(1;\Delta) = 1$. For every subsequent uniform hit $n \ge 2$ separated by $\Delta > 0$, $u_f^{-}(t_n) = e^{-\Delta/\tau_f}$ and $u_s^{-}(t_n) = e^{-\Delta/\tau_s} u_s(n-1;\Delta)$, so Eq.~\eqref{eq:rsc_hit} becomes the first-order affine recurrence
+We analyze the analytical continuation of the discrete-step recurrence~\eqref{eq:rsc_hit} over the continuous positive real-gap domain $\Delta \in (0, \infty)$; as noted in Section~\ref{subsec:theo_bandpass}, the implemented program restricts $\Delta$ to integer steps $\mathbb{N}^+ \subset (0, \infty)$. With initial state $u_f(0)=u_s(0)=0$, the first hit ($n=1$) sets $u_s(1;\Delta) = \eta$ and $u_f(1;\Delta) = 1$. For every subsequent uniform hit $n \ge 2$ separated by $\Delta > 0$, $u_f^{-}(t_n) = e^{-\Delta/\tau_f}$ and $u_s^{-}(t_n) = e^{-\Delta/\tau_s} u_s(n-1;\Delta)$, so Eq.~\eqref{eq:rsc_hit} becomes the first-order affine recurrence
 \[
   u_s(n;\Delta) = \alpha(\Delta)\,u_s(n-1;\Delta) + \beta(\Delta), \qquad
   \beta(\Delta) = \eta(1 - e^{-\Delta/\tau_f}), \quad \alpha(\Delta) = e^{-\Delta/\tau_s}\big(1 - \beta(\Delta)\big).
@@ -40,9 +40,9 @@ Because $1 - \alpha(\Delta)^{k-1} > 0$ for all $k \ge 2$ and $\Delta > 0$, we ha
 \[
   f(\Delta) := (1-\eta)e^{\Delta/\tau_f} + \eta - e^{\Delta/\tau_s} > 0.
 \]
-Note that $f(0) = 0$ and $f'(\Delta) = \frac{1-\eta}{\tau_f}e^{\Delta/\tau_f} - \frac{1}{\tau_s}e^{\Delta/\tau_s}$. If $\tau_s \ge \tau_f/(1-\eta)$, then $\frac{1-\eta}{\tau_f} \ge \frac{1}{\tau_s}$ and $\tau_s > \tau_f$ (since $\eta \in (0,1)$), so $e^{\Delta/\tau_f} > e^{\Delta/\tau_s}$ implies $f'(\Delta) > 0$ and hence $f(\Delta) > 0$ for all $\Delta \in (0,\infty)$. Conversely, if $\tau_s < \tau_f/(1-\eta)$, then $f'(0) < 0$, so $f(\Delta) < 0$ for sufficiently small $\Delta > 0$.
+Note that $f(0) = 0$ and $f'(\Delta) = \frac{1-\eta}{\tau_f}e^{\Delta/\tau_f} - \frac{1}{\tau_s}e^{\Delta/\tau_s}$. If $\tau_s \ge \tau_f/(1-\eta)$, then $\frac{1-\eta}{\tau_f} \ge \frac{1}{\tau_s}$ and $\tau_s > \tau_f$ (since $\eta \in (0,1)$), so $e^{\Delta/\tau_f} > e^{\Delta/\tau_s}$ implies $f'(\Delta) > 0$ and hence $f(\Delta) > 0$ for all $\Delta \in (0,\infty)$ (and therefore, by restriction, for all integer steps $\Delta \in \mathbb{N}^+$). Conversely, on the continuous domain $\Delta \in (0,\infty)$, if $\tau_s < \tau_f/(1-\eta)$, then $f'(0) < 0$, so $f(\Delta) < 0$ for sufficiently small real $\Delta > 0$; this continuous-domain necessity does not automatically imply a violation at integer steps $\Delta \ge 1$.
 
-Finally, assume $\tau_s > \tau_f/(1-\eta)$ (so $\tau_s > \tau_f > 0$). Substituting $u_s(2;\Delta) = \eta + \eta e^{-\Delta(\tau_f^{-1}+\tau_s^{-1})}f(\Delta)$ and differentiating with respect to $\Delta$, setting $\frac{d}{d\Delta}u_s(2;\Delta) = 0$ and multiplying by $\frac{1}{\eta}e^{\Delta(\tau_f^{-1}+\tau_s^{-1})} > 0$ yields the equivalent stationarity equation $g(\Delta) = 0$, where
+Finally, assume $\tau_s > \tau_f/(1-\eta)$ (so $\tau_s > \tau_f > 0$). Substituting $u_s(2;\Delta) = \eta + \eta e^{-\Delta(\tau_f^{-1}+\tau_s^{-1})}f(\Delta)$ and differentiating with respect to $\Delta$, setting $\frac{d}{d\Delta}u_s(2;\Delta) = 0$ and multiplying by $\frac{1}{\eta}e^{\Delta(\tau_f^{-1}+\tau_s^{-1})} > 0$ yields the equivalent stationarity equation $g(\Delta) = 0$ on $(0,\infty)$, where
 \[
   g(\Delta) := \frac{1}{\tau_f}e^{\Delta/\tau_s} - \frac{1-\eta}{\tau_s}e^{\Delta/\tau_f} - \eta\left(\frac{1}{\tau_f} + \frac{1}{\tau_s}\right).
 \]
@@ -50,5 +50,5 @@ At $\Delta = 0$, $g(0) = \frac{1-\eta}{\tau_f} - \frac{1}{\tau_s} > 0$; as $\Del
 \[
   g'(\Delta) = \frac{1}{\tau_f\tau_s}e^{\Delta/\tau_s}\Big[1 - (1-\eta)e^{\Delta(\tau_f^{-1} - \tau_s^{-1})}\Big].
 \]
-Since $\tau_f^{-1} - \tau_s^{-1} > 0$, the bracketed factor decreases strictly from $\eta > 0$ at $\Delta=0$ to $-\infty$ as $\Delta\to\infty$, vanishing at the unique point $\Delta_c = \frac{\ln(1/(1-\eta))}{\tau_f^{-1} - \tau_s^{-1}} > 0$. Thus $g(\Delta)$ increases strictly on $(0,\Delta_c)$ (remaining $> g(0) > 0$) and decreases strictly on $(\Delta_c,\infty)$ to $-\infty$. Consequently, $g(\Delta)$ has no zeros on $[0,\Delta_c]$ and a unique zero $\Delta^*(2) \in (\Delta_c,\infty)$, where $\frac{d}{d\Delta}u_s(2;\Delta)$ changes sign from $+$ to $-$, establishing $\Delta^*(2)$ as the unique positive global maximizer.
+Since $\tau_f^{-1} - \tau_s^{-1} > 0$, the bracketed factor decreases strictly from $\eta > 0$ at $\Delta=0$ to $-\infty$ as $\Delta\to\infty$, vanishing at the unique point $\Delta_c = \frac{\ln(1/(1-\eta))}{\tau_f^{-1} - \tau_s^{-1}} > 0$. Thus $g(\Delta)$ increases strictly on $(0,\Delta_c)$ (remaining $> g(0) > 0$) and decreases strictly on $(\Delta_c,\infty)$ to $-\infty$. Consequently, $g(\Delta)$ has no zeros on $[0,\Delta_c]$ and a unique zero $\Delta^*(2) \in (\Delta_c,\infty)$, where $\frac{d}{d\Delta}u_s(2;\Delta)$ changes sign from $+$ to $-$, establishing $\Delta^*(2)$ as the unique positive global maximizer on $(0,\infty)$.
 \end{proof}
