@@ -1,0 +1,40 @@
+% Phase 6 Deliverable: Section 8 — Discussion (KAIS Submission)
+% Branch: kais-submission (v6.6 original files remain untouched)
+
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Interpretation of the Main Findings}
+\label{subsec:disc_main}
+
+Our empirical results support a clear functional separation across the four layers of the proposed architecture. First, the RSC temporal gate acts as a pre-update admission filter: by requiring sustained intermediate-gap recurrence ($\tau_f=12.0, \tau_s=450.0, \eta=0.22, \theta_{\mathrm{cons}}=0.45$), it prevents transient within-session bursts ($\Delta \in [1,4]$) and low-frequency stale mentions ($\Delta \in [480, 560]$) from triggering parametric gradient updates. Second, strictly masked sparse key-value memory localizes parametric writes to routed slots while keeping the backbone weights frozen, preserving general QA (NQ-512) and reasoning (ARC-256) when irrelevant updates are filtered out. Third, sleep-interleaved archive replay consolidates admitted facts over the $T=2500$ horizon, converting negative backward transfer ($-0.1651$ without replay) into positive retention ($+0.1858$ BWT).
+
+\subsection{Why Replay and Gating Matter}
+\label{subsec:disc_synergy}
+
+The $5$-seed checkpoint-matched $2\times 2$ factorial experiment (Section~\ref{subsec:res_2x2}) demonstrates that neither selective gating alone nor replay alone suffices. Without replay, RSC-admitted facts are written only once upon crossing $\theta_{\mathrm{cons}}$ and are subsequently eroded by interference from later Core writes, yielding $0.3276$ Early-32 F1. Conversely, replaying randomly admitted observations (\texttt{Random+Replay}) wastes the identical $712.8$-step gradient budget on ephemeral Burst, Stale, and One-off items, stalling at $0.3613$ Early-32 F1. Only the combination of selective admission and periodic rehearsal achieves $0.8154$ Early-32 F1, reflected in the $+32.92$\,pp interaction at $t=1100$ ($p_{\mathrm{Holm}}=0.0055$). Within the scope of this $2\times 2$ design, gating determines \emph{what} enters the rehearsal archive, while replay determines \emph{whether} early admitted facts survive long-horizon interference.
+
+\subsection{Memory Efficiency and Computational Trade-offs}
+\label{subsec:disc_efficiency}
+
+Comparing \texttt{No-Gate} ($100.34$\,min, $5022$ gradient steps) against \texttt{Smooth RSC} ($12.45$\,min, $690$ gradient steps) in the $3$-seed \texttt{v6.0} ablation highlights the cost of indiscriminate updates: admitting noisy arrivals multiplies gradient steps by $7.28\times$ and wall-clock time by $8.06\times$ while degrading NQ-512 ($0.1293$ vs.\ $0.1720$). Meanwhile, the $5$-seed \texttt{v6.3} TF-IDF ablation reveals an important trade-off inside sparse slot routing. Retaining all top-$k_{\mathrm{top}}=8$ active slots ($\rho_{\mathrm{keep}}=1.00$) rather than pruning to $\rho_{\mathrm{keep}}=0.65$ improves Prompt-Wrapper F1 by $+17.07$\,pp ($p_{\mathrm{Holm}}=0.0221$) and reduces wall-clock time ($15.11$\,m vs.\ $19.24$\,m), because extra per-step TF-IDF sorting is avoided and distributed slot representations generalize better across surface prompt variations. Thus, within a fixed $M=2048, k_{\mathrm{top}}=8$ routing budget, aggressive secondary slot pruning harms surface-form robustness without saving compute.
+
+\subsection{Limitations}
+\label{subsec:disc_limitations}
+
+We identify eight concrete limitations of the present study:
+\begin{enumerate}
+  \item \textbf{Backbone Scale:} Our experiments are restricted to $1.5$B--$1.7$B parameter models (\texttt{Qwen2.5-1.5B} and \texttt{SmolLM2-1.7B}); behavior on $7$B--$70$B+ backbones remains untested.
+  \item \textbf{Three-Seed Statistical Power:} While primary $2\times 2$ and generalization suites use $5$ seeds ($\mathrm{df}=4$), the unified gate ablation (\texttt{v6.0}), \texttt{SciQ}, and \texttt{SmolLM2-1.7B} replications use $3$ seeds ($\mathrm{df}=2$), limiting statistical power and precluding broad generalization claims.
+  \item \textbf{Semantic Paraphrase Generalization Gap:} Even in our best configuration ($\rho_{\mathrm{keep}}=1.00$), Clean Semantic Paraphrase F1 ($0.4064$) lags far behind Core Exact F1 ($0.8740$), and the $+8.04$\,pp gain over $\rho_{\mathrm{keep}}=0.65$ is not Holm-significant ($p_{\mathrm{Holm}}=0.0579$). Sparse MLP key-value writes appear to anchor partially to lexical/syntactic question patterns rather than purely abstract fact representations.
+  \item \textbf{No Advantage Over Hard-Window Band-Pass (\texttt{BP-Hard}):} In the $3$-seed same-pipeline comparison, \texttt{Smooth RSC} ($0.7464$) and \texttt{BP-Hard} ($0.7658$) show no statistically significant difference ($p=0.3110$). On clean, disjoint Core/Burst/Stale regimes, a simple hard inter-arrival window matches RSC's empirical performance, and RSC's smooth dynamics remain vulnerable to medium-burst accumulation (Scenario~C, $\Delta \in [8, 18]$).
+  \item \textbf{Conflicting Knowledge and Factual Correction:} Our stream assumes stationary, non-contradictory facts. The current buffer and archive do not implement contradiction detection, belief revision, or targeted unlearning when a previously consolidated fact is superseded or corrected.
+  \item \textbf{Imperfect Human Annotation Agreement:} Dual-annotator agreement on the $100$-item paraphrase audit is substantial but imperfect ($\kappa=0.6583$ three-class, $\kappa=0.7506$ binary), and auditing $100$ sampled items cannot guarantee zero leakage or drift across all $765$ candidates.
+  \item \textbf{Scope of Theoretical Guarantees:} Theorems~1--2 analyze single-fact, uniform-gap gate dynamics ($u_s$) rather than global convergence of non-convex sparse parametric optimization or multi-fact slot interference.
+  \item \textbf{Synthetic Stress vs.\ Real QA Streams:} The $6$-scenario gate-only stress simulation isolates buffer dynamics and cannot be equated directly with end-to-end LLM QA stream performance.
+\end{enumerate}
+
+\subsection{Practical Implications and Future Directions}
+\label{subsec:disc_future}
+
+For continual knowledge systems operating over noisy event streams, our findings suggest two practical design principles: (1) decoupling temporal admission from parametric updates substantially reduces wasted compute and protects general capabilities, and (2) selective admission should be paired with periodic rehearsal rather than one-shot consolidation. Three concrete directions remain for future work: developing semantic-invariant routing or multi-paraphrase consolidation to close the $0.4064$ vs.\ $0.8740$ paraphrase gap; integrating contradiction-aware key-value overwriting for non-stationary fact updates; and validating band-pass selective consolidation on larger backbones ($7$B+) and realistic, non-disjoint arrival streams.

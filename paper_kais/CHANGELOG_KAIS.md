@@ -82,3 +82,10 @@ Author Identity for Git Commits: `43aquarius`
 - Updated `paper_kais/sec5_theoretical_analysis.tex` and `paper_kais/PHASE5_4_THEORY_AUDIT.md`:
   1. Explicitly restricted $u_s(k;\Delta) > \eta \iff \tau_s \ge \tau_f/(1-\eta)$ in `PHASE5_4_THEORY_AUDIT.md` Section B to the continuous domain $\Delta \in (0,\infty)$, noting sufficiency (without claiming necessity) on $\mathbb{N}^+$.
   2. Clarified that $\Delta \approx 3.8611$ ($k=7$ crossing) and $\Delta^*(3)=39.4115, \Delta^*(5)=32.1716, \Delta^*(7)=27.2638$ are points on the continuous analytical-continuation curves $\Delta \in (0,\infty)$, whereas the actual discrete implementation only executes integer steps $\Delta \in \mathbb{N}^+$ ($\Delta=3$ below threshold, $\Delta=4$ crossing with $u_s(7;4)=0.4557$).
+
+## Phase 6: Experimental Setup, Results & Discussion (Pending Independent Review)
+- Added `paper_kais/sec6_experimental_setup.tex` (Section 6: Backbone Models & Datasets, Continual Stream Construction, Baselines & Ablations, Metrics & Statistical Protocol, Implementation & Config Provenance).
+- Added `paper_kais/sec7_experimental_results.tex` (Section 7: §7.1 Main Results, §7.2 Replay Effects, §7.3 Gate×Replay $2\times 2$ Interaction, §7.4 Pruning Ablation, §7.5 Computational Efficiency, §7.6 BP-Hard Comparison, §7.7 Exploratory Transfer, §7.8 Human Annotation Audit).
+- Added `paper_kais/sec8_discussion.tex` (Section 8: Interpretation, Gate×Replay Synergy, Efficiency Trade-offs, 8 Explicit Limitations, Practical Implications & Future Directions).
+- Verified all statistics directly against raw JSONs and `scripts/verify_v6_6_all.py` in `paper_kais/PHASE6_IMPLEMENTATION_AUDIT.md`.
+- Verified full compilation (`sec1`–`sec8` + Appendix A + Bibliography): 26 pages, exit code 0, zero LaTeX/BibTeX warnings, zero duplicate labels/keys, and zero changes to `v6.6` frozen files.

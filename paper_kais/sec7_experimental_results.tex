@@ -1,0 +1,129 @@
+% Phase 6 Deliverable: Section 7 — Experimental Results (KAIS Submission)
+% Branch: kais-submission (v6.6 original files remain untouched)
+
+\section{Experimental Results}
+\label{sec:results}
+
+We organize our empirical findings by research question, strictly separating $5$-seed confirmatory experiments, $3$-seed same-pipeline ablations, and $3$-seed exploratory transfer replications.
+
+\subsection{Main Continual Learning Performance}
+\label{subsec:res_main}
+
+Table~\ref{tab:v63_main} summarizes the $5$-seed \texttt{v6.3} generalization suite on \texttt{Qwen2.5-1.5B} over $T=2500$ TriviaQA steps. Before streaming, the frozen base model achieves $0.1900 \pm 0.0254$ Core Exact F1, $0.2697 \pm 0.0284$ Prompt-Wrapper F1, $0.1151 \pm 0.0121$ Clean Semantic Paraphrase F1, $0.1709$ NQ-512, and $0.6016$ ARC-256. With RSC gating, sleep replay, and extra TF-IDF slot pruning ($\rho_{\mathrm{keep}}=0.65$), Core Exact F1 rises to $0.7990 \pm 0.1236$ and Prompt-Wrapper F1 to $0.6294 \pm 0.0848$, while NQ-512 ($0.1728 \pm 0.0100$) and ARC-256 ($0.5938 \pm 0.0056$) remain close to pre-stream levels. Removing extra TF-IDF slot pruning ($\rho_{\mathrm{keep}}=1.00$) yields the strongest overall accuracy: $0.8740 \pm 0.1159$ Core Exact F1, $0.8001 \pm 0.0354$ Prompt-Wrapper F1, and $0.4064 \pm 0.0589$ Clean Semantic Paraphrase F1, while maintaining NQ-512 ($0.1742 \pm 0.0121$) and ARC-256 ($0.5953 \pm 0.0167$). Across all arms, semantic paraphrase F1 remains substantially lower than exact-question F1, highlighting a clear generalization gap under lexical and syntactic rephrasing.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{5-Seed Main Generalization Results (\texttt{v6.3}, \texttt{Qwen2.5-1.5B}, TriviaQA, $T=2500$).} Mean $\pm$ SD across seeds $\{42, 101, 202, 303, 404\}$. Pre-stream base: Core $0.1900 \pm 0.0254$, Wrapper $0.2697 \pm 0.0284$, SemPara $0.1151 \pm 0.0121$, NQ-512 $0.1709$, ARC-256 $0.6016$.}
+\label{tab:v63_main}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccccc}
+\toprule
+\textbf{Arm} & \textbf{Core Exact} & \textbf{Wrapper} & \textbf{Clean SemPara} & \textbf{Early-32} & \textbf{NQ-512} & \textbf{ARC-256} & \textbf{Grad} & \textbf{Wall (m)} \\
+\midrule
+\texttt{RSC + No-Replay (unmatched)} & $0.5515 \pm 0.0875$ & $0.4258 \pm 0.0355$ & $0.2929 \pm 0.0339$ & $0.3901 \pm 0.1107$ & $0.1957 \pm 0.0107$ & $0.6016 \pm 0.0039$ & $450.0$ & $7.06 \pm 0.33$ \\
+\texttt{RSC + Replay} ($\rho_{\mathrm{keep}}=0.65$) & $0.7990 \pm 0.1236$ & $0.6294 \pm 0.0848$ & $0.3259 \pm 0.0489$ & $0.7935 \pm 0.1401$ & $0.1728 \pm 0.0100$ & $0.5938 \pm 0.0056$ & $712.8$ & $19.24 \pm 1.40$ \\
+\texttt{RSC + Replay} ($\rho_{\mathrm{keep}}=1.00$) & $0.8740 \pm 0.1159$ & $0.8001 \pm 0.0354$ & $0.4064 \pm 0.0589$ & $0.8621 \pm 0.1290$ & $0.1742 \pm 0.0121$ & $0.5953 \pm 0.0167$ & $712.8$ & $15.11 \pm 1.25$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Effects of Sleep-Interleaved Replay}
+\label{subsec:res_replay}
+
+To isolate the causal effect of sleep-interleaved archive replay under identical gradient update counts, we compare \texttt{RSC+Replay} against checkpoint-matched \texttt{RSC+NoReplay} across the $5$ primary seeds ($\mathrm{df}=4$, $712.8$ mean gradient steps; Table~\ref{tab:2x2_5seed}). Periodic archive replay produces statistically significant gains across all retention metrics: Early-32 F1 improves by $+48.78$ percentage points ($0.8154$ vs.\ $0.3276$, $t=5.88$, $95\%$ CI $[0.2575, 0.7181]$, $d_z=2.63$, $p_{\mathrm{Holm}}=0.0125$); mid-stream Early-32 at $t=1100$ improves by $+42.93$\,pp ($0.9028$ vs.\ $0.4736$, $t=8.18$, $p_{\mathrm{Holm}}=0.0049$); BWT improves by $+35.08$\,pp ($+0.1858$ vs.\ $-0.1651$, $t=5.65$, $p_{\mathrm{Holm}}=0.0125$); and final Core Exact F1 improves by $+28.53$\,pp ($0.8142$ vs.\ $0.5289$, $t=3.89$, $p_{\mathrm{Holm}}=0.0177$). Thus, under matched gradient budgets, sleep replay prevents the negative backward transfer observed when facts are written only once at consolidation time.
+
+\subsection{Gate \texorpdfstring{$\times$}{x} Replay Interaction (\texorpdfstring{$2\times 2$}{2x2} Disentanglement)}
+\label{subsec:res_2x2}
+
+Table~\ref{tab:2x2_5seed} reports the full $5$-seed, checkpoint-matched $2\times 2$ factorial design crossing admission gate (\texttt{RSC} vs.\ \texttt{Random}) with replay (\texttt{Replay} vs.\ \texttt{NoReplay}). Adding replay to \texttt{Random} yields only modest gains ($0.3613$ vs.\ $0.2314$ Early-32), whereas adding replay to \texttt{RSC} yields large gains ($0.8154$ vs.\ $0.3276$ Early-32). The paired difference-of-differences interaction $(\text{RSC+Replay} - \text{RSC+NoReplay}) - (\text{Random+Replay} - \text{Random+NoReplay})$ is statistically significant across all four endpoints ($\mathrm{df}=4$): $+32.92$\,pp at $t=1100$ Early ($t=7.91$, $95\%$ CI $[0.2137, 0.4447]$, $d_z=3.54$, $p_{\mathrm{Holm}}=0.0055$), $+35.79$\,pp on final Early-32 ($t=5.17$, $p_{\mathrm{Holm}}=0.0133$), $+29.33$\,pp on BWT ($t=6.07$, $p_{\mathrm{Holm}}=0.0111$), and $+18.69$\,pp on Core Exact F1 ($t=2.99$, $p_{\mathrm{Holm}}=0.0403$). These interaction tests demonstrate that temporal selectivity and archive replay act synergistically rather than as independent additive effects.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{5-Seed Checkpoint-Matched $2\times 2$ Gate $\times$ Replay Disentanglement (\texttt{Qwen2.5-1.5B}, TriviaQA, $712.8$ mean grad steps).} Mean $\pm$ SD across $5$ seeds ($\mathrm{df}=4$). Interaction row reports $(\text{RSC}_{\text{Rep}}-\text{RSC}_{\text{NoRep}})-(\text{Rand}_{\text{Rep}}-\text{Rand}_{\text{NoRep}})$ with Holm-adjusted $p_{\mathrm{Holm}}$.}
+\label{tab:2x2_5seed}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{Cell} & \textbf{$t=1100$ Early} & \textbf{Core Exact} & \textbf{Early-32} & \textbf{BWT} & \textbf{NQ-512} & \textbf{ARC-256} & \textbf{Wall (m)} \\
+\midrule
+\texttt{RSC + Replay} & $0.9028 \pm 0.0191$ & $0.8142 \pm 0.1131$ & $0.8154 \pm 0.1180$ & $+0.1858 \pm 0.1728$ & $0.1699 \pm 0.0144$ & $0.6852 \pm 0.0105$ & $16.22 \pm 2.83$ \\
+\texttt{RSC + NoReplay} & $0.4736 \pm 0.1247$ & $0.5289 \pm 0.1219$ & $0.3276 \pm 0.0938$ & $-0.1651 \pm 0.0967$ & $0.1890 \pm 0.0194$ & $0.6625 \pm 0.0213$ & $8.90 \pm 1.33$ \\
+\texttt{Random + Replay} & $0.3962 \pm 0.0599$ & $0.3786 \pm 0.0219$ & $0.3613 \pm 0.0470$ & $-0.0243 \pm 0.0823$ & $0.1772 \pm 0.0143$ & $0.6852 \pm 0.0283$ & $17.95 \pm 2.27$ \\
+\texttt{Random + NoReplay} & $0.2962 \pm 0.0680$ & $0.2802 \pm 0.0772$ & $0.2314 \pm 0.0944$ & $-0.0818 \pm 0.0563$ & $0.1885 \pm 0.0150$ & $0.6953 \pm 0.0373$ & $6.48 \pm 0.31$ \\
+\midrule
+\textbf{Interaction ($\Delta$)} & $+32.92$\,pp & $+18.69$\,pp & $+35.79$\,pp & $+29.33$\,pp & --- & --- & --- \\
+\textbf{$p_{\mathrm{Holm}}$} & $0.0055$ & $0.0403$ & $0.0133$ & $0.0111$ & --- & --- & --- \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Sparse Memory Pruning Ablation}
+\label{subsec:res_pruning}
+
+In the $5$-seed \texttt{v6.3} suite (Table~\ref{tab:v63_main}), disabling extra TF-IDF slot pruning ($\rho_{\mathrm{keep}}=1.00$ vs.\ $\rho_{\mathrm{keep}}=0.65$) keeps all top-$k_{\mathrm{top}}=8$ active slots per forward token eligible for gradient updates while using the exact same $712.8$ gradient steps. This yields a statistically significant $+17.07$\,pp improvement on Prompt-Wrapper F1 ($0.8001$ vs.\ $0.6294$, $t=5.44$, $95\%$ CI $[0.0836, 0.2577]$, $d_z=2.43$, $p_{\mathrm{Holm}}=0.0221$). On Clean Semantic Paraphrase F1, disabling pruning produces a $+8.04$\,pp directional increase ($0.4064$ vs.\ $0.3259$, $t=3.35$, $95\%$ CI $[0.0137, 0.1472]$, $d_z=1.50$, raw $p=0.0287$), which \textbf{does not survive Holm--Bonferroni correction} ($p_{\mathrm{Holm}}=0.0579 > 0.05$) and therefore cannot be claimed as statistically significant. Notably, $\rho_{\mathrm{keep}}=1.00$ also lowers wall-clock time ($15.11$\,m vs.\ $19.24$\,m) by eliminating per-step TF-IDF slot sorting overhead while leaving NQ-512 ($0.1742$ vs.\ $0.1728$) and ARC-256 ($0.5953$ vs.\ $0.5938$) virtually unchanged.
+
+\subsection{Computational Efficiency}
+\label{subsec:res_efficiency}
+
+Table~\ref{tab:v60_ablation} presents the $3$-seed unified \texttt{v6.0} gate ablation ($\{42, 101, 202\}$). Removing the admission gate (\texttt{No-Gate}) updates on every incoming observation, requiring $5022.0$ gradient steps and $100.34 \pm 12.52$ minutes per stream (gate precision $0.200$). In contrast, \texttt{Smooth RSC} achieves $1.000$ gate precision and $1.000$ gate recall with $690.0$ gradient steps and $12.45 \pm 1.32$ minutes—an \textbf{$8.06\times$ ($\approx 8.1\times$) wall-clock speedup} under this experimental setup. Simultaneously, \texttt{No-Gate} degrades NQ-512 from $0.1709$ pre-stream to $0.1293 \pm 0.0111$, whereas \texttt{Smooth RSC} preserves NQ-512 at $0.1720 \pm 0.0136$ ($+4.27$\,pp over \texttt{No-Gate}, $t=4.51$, raw $p=0.0459$, $p_{\mathrm{Holm}}=0.0917$ across the $2$-test \texttt{v6.0} family). Intermediate filters (\texttt{Count-4}: $45.17$\,m; \texttt{Hard-Ref}: $22.17$\,m) trade off partial runtime savings against lower gate precision ($0.333$ and $0.500$). We emphasize that this $8.1\times$ ratio reflects gate-ablation training time in our T4 setup rather than overall LLM inference acceleration or a hardware-independent speedup guarantee.
+
+\subsection{Comparison with BP-Hard}
+\label{subsec:res_bphard}
+
+Within the same $3$-seed \texttt{v6.0} pipeline (Table~\ref{tab:v60_ablation}), both \texttt{BP-Hard} and \texttt{Smooth RSC} achieve $1.000$ gate precision and $1.000$ gate recall on the disjoint Core/Burst/Stale stream. \texttt{BP-Hard} records $0.7658 \pm 0.0998$ Core Exact F1, $0.1719 \pm 0.0030$ NQ-512, $714.0$ gradient steps, and $12.57 \pm 0.89$\,min wall time, compared to $0.7464 \pm 0.0767$ Core Exact F1, $0.1720 \pm 0.0136$ NQ-512, $690.0$ gradient steps, and $12.45 \pm 1.32$\,min for \texttt{Smooth RSC}. A paired $t$-test on Core Exact F1 ($\mathrm{df}=2$) yields a mean difference of $+0.0194$ (\texttt{BP-Hard} minus \texttt{Smooth RSC}, $t=1.34$, raw $p=0.3110$). Thus, no statistically significant difference is observed between \texttt{BP-Hard} and \texttt{Smooth RSC} in the controlled same-pipeline evaluation.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{3-Seed Same-Pipeline Gate \& Efficiency Ablation (\texttt{v6.0}, \texttt{Qwen2.5-1.5B}, TriviaQA, seeds $\{42, 101, 202\}$).} Mean $\pm$ SD ($\mathrm{df}=2$). \texttt{BP-Hard} vs.\ \texttt{Smooth RSC} Core Exact F1: $\Delta=+0.0194$, $t=1.34$, $p=0.3110$ (not significant).}
+\label{tab:v60_ablation}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{Gate Arm} & \textbf{Gate Prec.} & \textbf{Core Exact} & \textbf{Early-32} & \textbf{NQ-512} & \textbf{ARC-256} & \textbf{Grad} & \textbf{Wall (m)} \\
+\midrule
+\texttt{No-Gate} & $0.200$ & $0.5781 \pm 0.1272$ & $0.5842 \pm 0.1165$ & $0.1293 \pm 0.0111$ & $0.6680 \pm 0.0179$ & $5022.0$ & $100.34 \pm 12.52$ \\
+\texttt{Count-4} & $0.333$ & $0.6789 \pm 0.1293$ & $0.6612 \pm 0.1407$ & $0.1502 \pm 0.0115$ & $0.6484 \pm 0.0039$ & $2418.0$ & $45.17 \pm 6.88$ \\
+\texttt{Hard-Ref} & $0.500$ & $0.7937 \pm 0.1157$ & $0.7667 \pm 0.1686$ & $0.1768 \pm 0.0091$ & $0.6771 \pm 0.0176$ & $1164.0$ & $22.17 \pm 1.85$ \\
+\texttt{BP-Hard} & $1.000$ & $0.7658 \pm 0.0998$ & $0.7708 \pm 0.0945$ & $0.1719 \pm 0.0030$ & $0.6680 \pm 0.0135$ & $714.0$ & $12.57 \pm 0.89$ \\
+\texttt{Smooth RSC} & $1.000$ & $0.7464 \pm 0.0767$ & $0.7414 \pm 0.0857$ & $0.1720 \pm 0.0136$ & $0.6784 \pm 0.0060$ & $690.0$ & $12.45 \pm 1.32$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Exploratory Transfer Experiments}
+\label{subsec:res_transfer}
+
+Table~\ref{tab:exploratory_transfer} summarizes our two exploratory $3$-seed ($\mathrm{df}=2$) replications:
+\begin{itemize}
+  \item \textbf{SciQ Cross-Dataset (\texttt{Qwen2.5-1.5B}):} \texttt{RSC+Replay} improves Core Exact F1 by $+12.46$\,pp over checkpoint-matched \texttt{RSC+NoReplay} ($0.8411$ vs.\ $0.7165$, $t=12.14$, $p_{\mathrm{Holm}}=0.0201$), Early-32 by $+30.22$\,pp ($p_{\mathrm{Holm}}=0.0246$), and BWT by $+20.95$\,pp ($p_{\mathrm{Holm}}=0.0381$).
+  \item \textbf{SmolLM2-1.7B Cross-Family (TriviaQA):} \texttt{RSC+Replay} improves Core Exact F1 by $+31.88$\,pp over checkpoint-matched \texttt{RSC+NoReplay} ($0.9248$ vs.\ $0.6061$, $t=13.88$, $p_{\mathrm{Holm}}=0.0206$), Early-32 by $+40.37$\,pp ($p_{\mathrm{Holm}}=0.0206$), and $+42.48$\,pp over \texttt{Random+Replay} ($p_{\mathrm{Holm}}=0.0206$).
+\end{itemize}
+Because each suite relies on only $3$ random seeds, statistical power is limited (for example, under a $20$-test global Holm correction across all families, these $3$-seed tests yield $p_{\mathrm{Holm,global}} \in [0.0677, 0.1524]$) and we interpret them strictly as directional support.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Exploratory 3-Seed Cross-Dataset (SciQ) and Cross-Family (\texttt{SmolLM2-1.7B}) Replications.} Mean $\pm$ SD across seeds $\{42, 101, 202\}$ ($\mathrm{df}=2$). Within-family $p_{\mathrm{Holm}}$ is reported relative to matched \texttt{RSC+NoReplay}.}
+\label{tab:exploratory_transfer}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llccccc}
+\toprule
+\textbf{Suite} & \textbf{Arm} & \textbf{Core Exact} & \textbf{Early-32} & \textbf{BWT} & \textbf{NQ-512} & \textbf{ARC-256} \\
+\midrule
+\textbf{SciQ} (\texttt{Qwen2.5-1.5B}) & \texttt{RSC+Replay} & $0.8411 \pm 0.0125$ & $0.8579 \pm 0.0206$ & $+0.1350 \pm 0.0834$ & $0.1830 \pm 0.0087$ & $0.7253 \pm 0.0236$ \\
+ & \texttt{RSC+NoReplay} & $0.7165 \pm 0.0290$ & $0.5557 \pm 0.0393$ & $-0.0745 \pm 0.0351$ & $0.1877 \pm 0.0061$ & $0.7448 \pm 0.0180$ \\
+\midrule
+\textbf{TriviaQA} (\texttt{SmolLM2-1.7B}) & \texttt{RSC+Replay} & $0.9248 \pm 0.0372$ & $0.9458 \pm 0.0244$ & $+0.3936 \pm 0.0486$ & $0.2139 \pm 0.0045$ & $0.7734 \pm 0.0141$ \\
+ & \texttt{RSC+NoReplay} & $0.6061 \pm 0.0532$ & $0.5421 \pm 0.0590$ & $+0.0505 \pm 0.0111$ & $0.2052 \pm 0.0039$ & $0.7630 \pm 0.0113$ \\
+ & \texttt{Random+Replay} & $0.5001 \pm 0.0634$ & $0.5045 \pm 0.0848$ & $+0.0516 \pm 0.0133$ & $0.2103 \pm 0.0077$ & $0.7773 \pm 0.0141$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Human Annotation Audit}
+\label{subsec:res_audit}
+
+To verify whether the semantic paraphrase gap reflects genuine paraphrase difficulty rather than corrupted prompts or answer leakage, two independent annotators blindly evaluated a stratified $100$-item sample ($20$ per seed) from the $765$ filtered paraphrase candidates. Annotator~1 labeled $79$ \emph{equivalent}, $16$ \emph{meaning\_drift}, and $5$ \emph{ambiguous}; Annotator~2 labeled $74$, $20$, and $6$, respectively. Neither annotator detected any answer leakage ($0/100$ items), though auditing $100$ sampled items cannot absolutely prove zero leakage across all $765$ candidates. Inter-annotator agreement was $87.0\%$ ($3$-class Cohen's $\kappa = 0.6583$) and $91.0\%$ (binary \emph{equivalent} vs.\ non-\emph{equivalent}, $\kappa = 0.7506$). Re-scoring predictions on the $79$-item Primary-equivalent subset yields descriptive F1 progression $0.3633 \to 0.4232 \to 0.4818$ across \texttt{NoReplay}, \texttt{RSC+Replay} ($\rho_{\mathrm{keep}}=0.65$), and \texttt{RSC+Replay} ($\rho_{\mathrm{keep}}=1.00$), and $0.3792 \to 0.4366 \to 0.5009$ on the $72$-item consensus-equivalent subset. Both subset figures are strictly descriptive and are not claimed as independent significance tests.

@@ -1,0 +1,68 @@
+% Phase 6 Deliverable: Section 6 — Experimental Setup (KAIS Submission)
+% Branch: kais-submission (v6.6 original files remain untouched)
+
+\section{Experimental Setup}
+\label{sec:setup}
+
+This section describes the models, datasets, continual stream construction, comparative baselines, evaluation metrics, and reproducibility details used to evaluate our four-layer selective consolidation system.
+
+\subsection{Backbone Models and Datasets}
+\label{subsec:setup_models_datasets}
+
+\paragraph{Primary Backbone and Stream Dataset.}
+Our primary experiments use the frozen \texttt{Qwen/Qwen2.5-1.5B} language model \citep{qwen2025qwen25} (pinned HuggingFace revision \texttt{8faed761d45a263340a0528343f099c05c9a4323}). Continual factual streams are constructed from \texttt{TriviaQA} (\texttt{rc.nocontext} split) \citep{joshi2017triviaqa}. For each random seed, we sample $400$ distinct factual question--answer pairs partitioned into $80$ Core, $80$ Burst, $80$ Stale, and $160$ One-off facts. Background TF-IDF calibration (Section~\ref{subsec:meth_sparse}) uses $80$ passages from \texttt{wikitext-2-raw-v1}.
+
+\paragraph{General Capability Retention Benchmarks.}
+To measure whether continual fact consolidation degrades pre-existing knowledge or reasoning, we evaluate every trained model on two held-out general benchmarks:
+\begin{itemize}
+  \item \textbf{NQ-512:} $512$ validation questions from Natural Questions \citep{kwiatkowski2019nq}, evaluated by open-ended generative token F1.
+  \item \textbf{ARC-256:} $256$ multiple-choice science questions from the AI2 Reasoning Challenge \citep{clark2018arc}, evaluated by length-normalized sequence log-likelihood accuracy.
+\end{itemize}
+
+\paragraph{Generalization Probes (Wrappers and Paraphrases).}
+Beyond exact-question recall, we evaluate Core facts under two out-of-surface-form probes: (1) \textbf{Prompt-Wrapper}, which wraps each Core question in unseen deterministic prompt templates, and (2) \textbf{Clean Semantic Paraphrase}, generated offline using \texttt{Qwen/Qwen2.5-1.5B-Instruct} (revision \texttt{989aa7980e4cf806f80c7fef2b1adb7bc71aa306}, greedy decoding, \texttt{max\_new\_tokens}=140) and filtered by automated quality and answer-leakage checks. Across the $5$ primary seeds ($42, 101, 202, 303, 404$), this yields $162, 153, 151, 146,$ and $153$ clean paraphrase candidates respectively ($765$ total, verified via SHA-256 manifest).
+
+\paragraph{Exploratory Transfer Suites.}
+To probe directional behavior beyond the primary TriviaQA/\texttt{Qwen2.5-1.5B} setting, we include two exploratory $3$-seed ($\{42, 101, 202\}$) replications: (1) a cross-dataset stream on \texttt{allenai/sciq} (\textbf{SciQ}) with \texttt{Qwen2.5-1.5B}, and (2) a cross-family backbone replication on \texttt{HuggingFaceTB/SmolLM2-1.7B} over TriviaQA streams. Because each suite uses only $3$ seeds, we treat both strictly as exploratory directional evidence rather than claims of universal cross-model or cross-task generalization.
+
+\subsection{Continual Learning Stream Construction}
+\label{subsec:setup_streams}
+
+Following the formal stream specification in Section~\ref{sec:problem}, each continual learning run spans $T = 2500$ stream steps with periodic evaluation checkpoints at $t \in \{600, 1100, 1600, 2100, 2500\}$. At each step $t$, one factual observation arrives according to four disjoint temporal regimes:
+\begin{itemize}
+  \item \textbf{Core ($n = 80$):} Each fact arrives $k = 5$ times with inter-arrival gaps $\Delta \in [45, 105]$ steps ($400$ events total), representing persistent knowledge to be consolidated.
+  \item \textbf{Burst ($n = 80$):} Each fact arrives $k = 5$ times with short gaps $\Delta \in [1, 4]$ steps ($400$ events total), representing transient within-session repetition to be filtered.
+  \item \textbf{Stale ($n = 80$):} Each fact arrives $k = 2$ times with long gaps $\Delta \in [480, 560]$ steps ($160$ events total), representing low-frequency background noise to be filtered.
+  \item \textbf{One-off ($n = 160$):} Each fact arrives once ($k = 1$, $160$ events total).
+\end{itemize}
+We explicitly distinguish these LLM QA streams ($5$-seed primary and $3$-seed exploratory) from the standalone synthetic $6$-scenario gate-only stress simulation (Section~\ref{subsec:theo_scope}), which evaluates \texttt{UnifiedGateBuffer} admission dynamics without LLM forward/backward training.
+
+\subsection{Baselines and Ablation Settings}
+\label{subsec:setup_baselines}
+
+To avoid conflating results across mismatched compute budgets or code pipelines, we organize comparisons into three distinct experimental families:
+\begin{enumerate}
+  \item \textbf{5-Seed Confirmatory $2\times 2$ Gate $\times$ Replay Disentanglement (Seeds $42, 101, 202, 303, 404$):} We evaluate four arms under bit-exact checkpoint-matched gradient budgets ($810, 612, 648, 756, 738$ cumulative steps across the $5$ checkpoints; mean $712.8$ steps): \texttt{RSC+Replay} (\texttt{rsc\_periodic\_only}), \texttt{RSC+NoReplay} (\texttt{rsc\_no\_replay\_matched\_periodic}), \texttt{Random+Replay} (\texttt{random\_periodic\_strict\_matched}), and \texttt{Random+NoReplay} (\texttt{random\_norep\_strict\_matched}). Here, \texttt{Random} admits $80$ facts uniformly at random to match RSC's target write count, isolating temporal selectivity from write volume.
+  \item \textbf{5-Seed Generalization and TF-IDF Slot-Pruning Ablation (Seeds $42, 101, 202, 303, 404$):} Within the \texttt{v6.3} generalization suite, we compare \texttt{RSC+Replay} with TF-IDF slot pruning ($\rho_{\mathrm{keep}} = 0.65$, \texttt{v6\_rsc\_periodic}), \texttt{RSC+Replay} without extra TF-IDF pruning ($\rho_{\mathrm{keep}} = 1.00$, \texttt{v6\_rsc\_periodic\_no\_tfidf}), and an unmatched no-replay baseline (\texttt{v6\_rsc\_unmatched\_norep}, mean $450.0$ gradient steps).
+  \item \textbf{3-Seed Same-Pipeline Gate and Efficiency Ablation (Seeds $42, 101, 202$):} Within the unified \texttt{v6.0} pipeline, we compare \texttt{No-Gate} (ungated updates on every arrival), \texttt{Count-4} (admit after $c \ge 4$), \texttt{Hard-Ref} (hard refractory window), \texttt{BP-Hard} (hard upper-and-lower inter-arrival window), and \texttt{Smooth RSC}. The \texttt{BP-Hard} comparison is strictly confined to this $3$-seed same-pipeline suite.
+\end{enumerate}
+
+\subsection{Evaluation Metrics and Statistical Protocol}
+\label{subsec:setup_metrics}
+
+\paragraph{QA and General Capability Metrics.}
+For TriviaQA, SciQ, and NQ-512, answers are generated with greedy decoding (\texttt{max\_new\_tokens}=16, truncated at the first newline) and scored by SQuAD-style normalized token F1 (\texttt{squad\_token\_f1}, taking the maximum over gold answer aliases when available). We report \textbf{Core Exact F1}, \textbf{Early-32 F1} (the earliest $32$ Core facts), \textbf{Prompt-Wrapper F1}, and \textbf{Clean Semantic Paraphrase F1}. Long-term retention is summarized by \textbf{Backward Transfer (BWT)}, defined as $\mathrm{Early\text{-}32}(t=2500) - \mathrm{Early\text{-}32}(t=600)$. For ARC-256, we report multiple-choice accuracy under length-normalized choice log-likelihood.
+
+\paragraph{Efficiency and Gate Metrics.}
+We record total wall-clock runtime (minutes per stream), cumulative sparse gradient steps (\texttt{grad\_steps}), and gate admission precision/recall with respect to the $80$ ground-truth Core facts.
+
+\paragraph{Statistical Testing and Human Annotation.}
+All paired comparisons use two-sided paired $t$-tests across random seeds ($\mathrm{df}=4$ for $5$-seed suites, $\mathrm{df}=2$ for $3$-seed suites), reporting mean difference, $t$-statistic, $95\%$ $t$-confidence interval, Cohen's $d_z$, raw $p$-value, and Holm--Bonferroni adjusted $p_{\mathrm{Holm}}$ within each pre-specified test family ($\alpha = 0.05$). For the $100$-item blind paraphrase audit, two independent annotators classify each item into \emph{equivalent}, \emph{meaning\_drift}, or \emph{ambiguous}, and check for answer leakage; we report $3$-class and binary (\emph{equivalent} vs.\ non-\emph{equivalent}) percent agreement and Cohen's $\kappa$.
+
+\subsection{Implementation Details and Reproducibility}
+\label{subsec:setup_impl}
+
+Sparse memory layers are attached to the FFN output projections at layers $\lfloor L/2 \rfloor$ and $\lfloor 3L/4 \rfloor$ with $M=2048$ slots, top-$k_{\mathrm{top}}=8$ routing, residual scale $\alpha_{\mathrm{res}}=0.25$, TF-IDF keep ratio $\rho_{\mathrm{keep}}=0.65$ (or $1.00$ in the no-pruning ablation), background power $\gamma_{\mathrm{bg}}=1.15$, and strict sparse AdamW masking (\texttt{memory\_lr}=$0.014$, weight decay $0.0$). RSC uses $\tau_f=12.0$, $\tau_s=450.0$, $\eta=0.22$, and $\theta_{\mathrm{cons}}=0.45$. Sleep replay triggers every $P=50$ steps with replay ratio $\rho_{\mathrm{rep}}=0.30$, mini-batch size $B_{\mathrm{sub}}=16$, and $S_{\mathrm{sub}}=18$ optimization steps per batch.
+
+\paragraph{Configuration Provenance and Execution Environment.}
+As audited in Section~\ref{sec:method}, \texttt{kaggle\_run/h1\_1\_kaggle\_run.py} prioritizes loading \texttt{config/v6\_3\_config.json} (with \texttt{DEFAULT\_CONFIG} fallback), whose hyperparameter values are identical to \texttt{config/v6\_6\_config.json}; the \texttt{v6.6} release represents a frozen verification, dual-annotator audit, and documentation consolidation over the raw \texttt{v6.3} and historical outputs rather than a new GPU training run. The primary \texttt{v6.3} generalization suite ran on an NVIDIA Tesla T4 GPU under PyTorch \texttt{2.11.0+cu130}, Transformers \texttt{5.20.2}, Datasets \texttt{4.8.5}, and NumPy \texttt{2.1.3}. Exact per-run software environment logs for earlier \texttt{v5.x}/\texttt{v6.0} Kaggle runs beyond the recorded Kaggle Tesla T4 JSON outputs are not separately archived in metadata and are therefore not extrapolated.
