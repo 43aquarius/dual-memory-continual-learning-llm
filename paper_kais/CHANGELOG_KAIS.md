@@ -26,3 +26,12 @@ Author Identity for Git Commits: `43aquarius`
 - Verified branch `kais-submission`, HEAD `d0253a6`, `origin/kais-submission` not yet pushed (remote untouched), and `v6.6` frozen files unchanged.
 - Drafted `paper_kais/sec3_problem_formulation.tex` covering continual fact acquisition, exact mathematical stream definitions (Core/Burst/Stale/One-off + cohorts matching `build_independent_cohort_stream`), fast episodic memory, sparse parametric memory, evaluation/retention objectives, explicit assumptions, and `tab:notation`.
 - Verified independent compilation (`pdflatex + bibtex`): only forward reference `sec:theory` (Phase 5.4) pending.
+
+## Phase 5.1 Independent Cross-Audit: Minimal Necessary Fixes
+
+| 文件位置 | 原内容 | 修改后内容 | 修改原因 | 证据 |
+| :--- | :--- | :--- | :--- | :--- |
+| `paper_kais/sec3_problem_formulation.tex` (§3.4, `tab:notation`) | `top-$k = 8$` 与重复次数共用 `$k$` | `top-$k_{\mathrm{top}} = 8$` | 消除 $k$（重复次数）与 $k_{\mathrm{top}}$（稀疏路由）符号冲突 | `sec3` L15 vs L30 |
+| `paper_kais/sec3_problem_formulation.tex` (§3.2) | 仅简述合成压力测试 | 显式区分 5-seed 主流、3-seed 探索流与门控合成压力模拟 | 避免混淆真实 QA 流与门控模拟流 | `build_independent_cohort_stream` vs `verify_v4_1` |
+| `paper_kais/sec3_problem_formulation.tex` (§3.3) | 未说明推理期是否查询 $\mathcal{B}_t$ | 明确声明 $\mathcal{B}_t$ 仅用于训练准入，不参与推理检索，并写明 `tick -> observe -> sleep_cycle` | 防止误读为推理期检索缓存 | `h1_1_kaggle_run.py` L652–682, L844–849 |
+| `paper_kais/sec3_problem_formulation.tex` (§3.5) | 仅列评估指标 | 明确区分答案掩码交叉熵训练目标、测试期 F1/Acc 指标与事后统计指标 | 避免把 F1 误解为直接优化目标 | `make_answer_masked_batch` L431–445 |
