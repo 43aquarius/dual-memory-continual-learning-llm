@@ -54,3 +54,10 @@ Author Identity for Git Commits: `43aquarius`
 - Appended §4.6 (`Algorithm 1: Continual Fact Consolidation with RSC Gating and Sleep-Interleaved Sparse Memory`) and §4.7 (`Computational Complexity Analysis`: Time & Space Complexity) to `paper_kais/sec4_methodology.tex`.
 - Verified every pseudocode step and complexity bound against `kaggle_run/h1_1_kaggle_run.py` in `paper_kais/PHASE5_3_IMPLEMENTATION_AUDIT.md`.
 - Verified independent compilation (`sec1..sec4`) with zero errors and only expected forward references (`sec:theory`, `sec:setup`).
+
+## Phase 5.3 Targeted Complexity Revision (Pending User Review)
+- Revised §4.7 (`Computational Complexity Analysis`) in `paper_kais/sec4_methodology.tex` (leaving Algorithm 1 unchanged):
+  - Separated persistent storage vs. transient peak training space (adding $\nabla \mathbf{V}_\ell$, `mem_vals.data[inactive].clone()`, and parameterized $A_{\mathrm{backbone}}(B_{\mathrm{sub}}, S_{\mathrm{seq}})$).
+  - Clarified `strict_sparse_adam_step` executes 5 dense-tensor $O(L_m M d)$ operations (not hardware-sparse gather/scatter).
+  - Added bounded-length assumption vs. explicit string payload bound for $\mathcal{B}_t \cup \mathcal{A}_{\mathrm{arch}}$.
+  - Introduced $n_{\mathrm{mb}}(t)$ distinct from $B_{\mathrm{sub}}$ and implementation-dependent $T_{\mathrm{topk}}(\cdot)$.
