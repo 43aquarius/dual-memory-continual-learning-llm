@@ -1,4 +1,4 @@
-% Phase 5.2 Deliverable: Methodology (KAIS Submission)
+% Phase 5.2 Targeted Revision Deliverable: Methodology (KAIS Submission)
 % Branch: kais-submission (v6.6 original files remain untouched)
 
 \section{Methodology}
@@ -6,9 +6,9 @@
 
 \subsection{Overall Architecture}
 \label{subsec:meth_arch}
-Our selective continual fact consolidation system comprises four distinct functional components coupled around a frozen autoregressive backbone $f_{\theta_0}$ (\texttt{Qwen/Qwen2.5-1.5B}): (1) a \textbf{Fast Episodic Memory} (\texttt{UnifiedGateBuffer}) that stages incoming observations during training; (2) a \textbf{Refractory-Saturated Consolidation (RSC)} temporal band-pass gate that governs admission from episodic buffering to long-term consolidation; (3) \textbf{Strictly Masked Sparse Parametric Memory} modules (\texttt{SparseKeyValueMemoryLayer}) attached in parallel to selected MLP layers for isolated long-term storage; and (4) \textbf{Sleep-Interleaved Archive Replay} that periodically rehearses consolidated facts alongside newly admitted ones.
+Our selective continual fact consolidation system couples four functional mechanisms around a frozen autoregressive backbone $f_{\theta_0}$ (\texttt{Qwen/Qwen2.5-1.5B}): (1) a \textbf{Fast Episodic Memory} (\texttt{UnifiedGateBuffer}) that stages incoming observations during training; (2) an embedded \textbf{Refractory-Saturated Consolidation (RSC)} temporal band-pass gate inside \texttt{UnifiedGateBuffer} that governs admission from episodic buffering to long-term consolidation; (3) \textbf{Strictly Masked Sparse Parametric Memory} modules (\texttt{SparseKeyValueMemoryLayer}) attached in parallel to selected MLP layers for isolated long-term storage; and (4) \textbf{Sleep-Interleaved Archive Replay} that periodically rehearses consolidated facts alongside newly admitted ones.
 
-Figure~\ref{fig:kais_arch} illustrates the data flow and the strict separation between training-time consolidation and inference-time generation. During training, incoming stream events $\mathcal{E}_t$ enter \texttt{UnifiedGateBuffer}, where RSC updates $(u_f, u_s)$ and marks persistent facts as $\mathrm{ready}=1$. Every $P=50$ steps, graduated facts are transferred to \texttt{consolidated\_archive}, mixed with $30\%$ ($\min 4$) archived facts, and used to update only the active slots $\mathcal{A}_\ell$ of the sparse memory layers while $\theta_0$ remains frozen. At inference time, queries pass solely through $f_{\theta_0}$ augmented by the sparse memory layers; the episodic buffer and archive are never queried during inference.
+Figure~\ref{fig:kais_arch} illustrates the data flow and the strict separation between training-time consolidation and inference-time generation. During training, incoming stream events $\mathcal{E}_t$ enter \texttt{UnifiedGateBuffer} (with embedded RSC gating), which updates $(u_f, u_s)$ and marks persistent facts as $\mathrm{ready}=1$. Every $P=50$ steps, graduated facts are transferred to \texttt{consolidated\_archive}, mixed with $30\%$ ($\min 4$) archived facts, and used to update only the active slots $\mathcal{A}_\ell$ of the sparse memory layers while $\theta_0$ remains frozen. At inference time, queries pass solely through $f_{\theta_0}$ augmented by the sparse memory layers; the episodic buffer and archive are never queried during inference.
 
 \begin{figure}[t]
 \centering
@@ -16,8 +16,8 @@ Figure~\ref{fig:kais_arch} illustrates the data flow and the strict separation b
 \begin{tabular}{@{}c@{}}
 \fbox{\parbox{0.96\textwidth}{\centering\small
 \textbf{Training-Time Selective Consolidation Path (Steps $t = 0,\dots,T-1$)}\\[4pt]
-Stream $\mathcal{E}_t \longrightarrow$ \textbf{1. Fast Episodic Buffer} $\mathcal{B}_t$ (\texttt{tick} $\to$ \texttt{observe}) $\longrightarrow$ \textbf{2. RSC Gate} ($u_s \ge \theta_{\mathrm{cons}}=0.45 \Rightarrow \mathrm{ready}=1$)\\[3pt]
-$\xrightarrow{\text{every } P=50 \text{ steps}}$ \textbf{4. Sleep-Interleaved Replay} (\texttt{sleep\_cycle}: new $\cup$ $30\%$ archive) $\longrightarrow$ \textbf{3. Sparse KV Memory} $\mathbf{V}_\ell[\mathcal{A}_\ell]$ ($\theta_0$ frozen)
+Stream $\mathcal{E}_t \longrightarrow$ \textbf{Fast Episodic Buffer} $\mathcal{B}_t$ (\textbf{embedded RSC gate}: \texttt{tick} $\to$ \texttt{observe}) $\longrightarrow$ \textbf{Graduation} ($\mathrm{ready}=1$)\\[3pt]
+$\xrightarrow{\text{every } P=50 \text{ steps}}$ \textbf{Archive Replay} (\texttt{sleep\_cycle}: new $\cup$ $30\%$ archive) $\longrightarrow$ \textbf{Sparse KV Memory} $\mathbf{V}_\ell[\mathcal{A}_\ell]$ ($\theta_0$ frozen)
 }}\\[6pt]
 \fbox{\parbox{0.96\textwidth}{\centering\small
 \textbf{Inference-Time Evaluation Path (Test Queries $q$)}\\[4pt]
@@ -26,13 +26,13 @@ Query $q \longrightarrow$ Frozen Backbone $f_{\theta_0}$ + Parallel Sparse KV Me
 }}
 \end{tabular}%
 }
-\caption{Four-layer system architecture separating training-time temporal admission, archive replay, and sparse slot updates from inference-time generation.}
+\caption{System architecture showing the fast episodic buffer with embedded RSC gating, graduation, periodic archive replay, and sparse parametric memory during training, strictly separated from inference-time generation.}
 \label{fig:kais_arch}
 \end{figure}
 
 \subsection{Refractory-Saturated Consolidation (RSC) Gate}
 \label{subsec:meth_rsc}
-To filter out transient within-session bursts ($\Delta \in [1,4]$) and overly stale arrivals ($\Delta \in [480,560]$) before any gradient update is triggered, we formulate \textbf{Refractory-Saturated Consolidation (RSC)} as a two-variable discrete-hit temporal gate parameterized by fast decay constant $\tau_f = 12.0$, slow decay constant $\tau_s = 450.0$, update rate $\eta = 0.22$, and consolidation threshold $\theta_{\mathrm{cons}} = 0.45$ (\texttt{config/v6\_6\_config.json}).
+To filter out transient within-session bursts ($\Delta \in [1,4]$) and overly stale arrivals ($\Delta \in [480,560]$) before any gradient update is triggered, we formulate \textbf{Refractory-Saturated Consolidation (RSC)} as a two-variable discrete-hit temporal gate parameterized by fast decay constant $\tau_f = 12.0$, slow decay constant $\tau_s = 450.0$, update rate $\eta = 0.22$, and consolidation threshold $\theta_{\mathrm{cons}} = 0.45$ (loaded by \texttt{h1\_1\_kaggle\_run.py} from \texttt{config/v6\_3\_config.json} / embedded \texttt{DEFAULT\_CONFIG}, which share identical hyperparameter values with the archived \texttt{config/v6\_6\_config.json}).
 
 It is important to distinguish the continuous-time motivational model from the actual discrete algorithm executed per stream step:
 \begin{enumerate}
@@ -52,13 +52,13 @@ Here, $(1 - u_f^{-})$ acts as a \emph{refractory factor}: immediately after a hi
 
 \subsection{Fast Episodic Memory}
 \label{subsec:meth_episodic}
-The fast episodic memory $\mathcal{B}_t$ is implemented by \texttt{UnifiedGateBuffer} as a dictionary mapping each active fact key $\mathrm{id}$ to an \texttt{EpisodicEntry} record $(q, a, u_f, u_s, c, t_{\mathrm{last}}, \mathrm{ready}, \mathrm{cons})$. Its lifecycle proceeds in three stages:
+The fast episodic memory $\mathcal{B}_t$ is implemented by \texttt{UnifiedGateBuffer} as a dictionary mapping each active fact key $\mathrm{id}$ to an \texttt{EpisodicEntry} dataclass containing its key identifier \texttt{key\_id}, eight core content and state fields $(q, a, u_f, u_s, c, t_{\mathrm{last}}, \mathrm{ready}, \mathrm{cons})$, and two auxiliary provenance-tracking sets (\texttt{true\_fact\_ids}, \texttt{true\_kinds}). Its lifecycle proceeds in three stages:
 \begin{enumerate}
-  \item \emph{Insertion and Update:} Upon the first arrival of $\mathrm{id} \notin \texttt{consolidated\_ids}$, a new entry is initialized with $(u_f, u_s, c, \mathrm{ready}, \mathrm{cons}) = (0, 0, 0, 0, 0)$. Subsequent arrivals increment $c$, set $t_{\mathrm{last}} \leftarrow t$, and execute Eq.~\eqref{eq:rsc_hit}, setting $\mathrm{ready} \leftarrow 1$ once $u_s \ge \theta_{\mathrm{cons}}$.
+  \item \emph{Insertion and Immediate First-Hit Update:} Upon the first arrival of $\mathrm{id} \notin \texttt{consolidated\_ids}$, \texttt{observe} initializes a zero-state \texttt{EpisodicEntry} with $(u_f, u_s, c, \mathrm{ready}, \mathrm{cons}) = (0, 0, 0, 0, 0)$ and \emph{immediately executes Eq.~\eqref{eq:rsc_hit} within the same \texttt{observe} call}, setting $u_f \leftarrow 1$, $u_s \leftarrow \eta$, $c \leftarrow 1$, and $t_{\mathrm{last}} \leftarrow t$. Prior to each subsequent arrival, existing entries undergo per-step decay in \texttt{tick}, followed by another hit update in \texttt{observe}, setting $\mathrm{ready} \leftarrow 1$ once $u_s \ge \theta_{\mathrm{cons}}$.
   \item \emph{Graduation to Consolidation:} During each periodic \texttt{sleep\_cycle} (every $P = 50$ steps), entries with $\mathrm{ready} = 1$ and $\mathrm{cons} = 0$ are marked $\mathrm{cons} \leftarrow 1$, appended to the persistent \texttt{consolidated\_archive}, added to \texttt{consolidated\_ids} (preventing re-admission), and removed from $\mathcal{B}_t$.
   \item \emph{Garbage Collection:} During the same \texttt{sleep\_cycle}, any remaining unconsolidated RSC entry whose states have decayed below $u_f < 0.015$ and $u_s < 0.015$ is evicted from $\mathcal{B}_t$, bounding episodic buffer size on transient One-off and Stale noise.
 \end{enumerate}
-Thus, $\mathcal{B}_t$ performs temporary staging and temporal admission filtering exclusively during training and is bypassed entirely during inference.
+Thus, $\mathcal{B}_t$ performs temporary staging and embedded temporal admission filtering exclusively during training and is bypassed entirely during inference.
 
 \subsection{Strictly Masked Sparse Parametric Memory}
 \label{subsec:meth_sparse}
@@ -78,7 +78,12 @@ Before stream training, a single forward pass over $80$ \texttt{wikitext-2-raw-v
   \mathrm{score}_{\mathrm{tfidf}}(j) = \frac{c_{\mathrm{batch}}[j]}{\big(\mathbf{b}_\ell[j]\big)^{1.15}}, \qquad j \in \mathcal{S}_{\mathrm{act}}.
   \label{eq:tfidf_score}
 \end{equation}
-The active update mask $\mathcal{A}_\ell$ retains the top $\lceil \rho_{\mathrm{keep}} |\mathcal{S}_{\mathrm{act}}| \rceil$ (at least $1$) slots, where $\rho_{\mathrm{keep}} = 0.65$ applies TF-IDF pruning and $\rho_{\mathrm{keep}} = 1.00$ disables extra pruning (retaining all active slots $\mathcal{S}_{\mathrm{act}}$).
+The active update mask $\mathcal{A}_\ell$ retains the top
+\begin{equation}
+  n_{\mathrm{keep}} = \max\!\big(1, \operatorname{round}(\rho_{\mathrm{keep}} |\mathcal{S}_{\mathrm{act}}|)\big)
+  \label{eq:n_keep}
+\end{equation}
+slots (using Python's \texttt{round()} cast to integer), where $\rho_{\mathrm{keep}} = 0.65$ applies TF-IDF pruning and $\rho_{\mathrm{keep}} = 1.00$ disables extra pruning (retaining all active slots $\mathcal{S}_{\mathrm{act}}$).
 
 \paragraph{Strictly Isolated Parameter and Optimizer-State Updates.}
 Backbone parameters $\theta_0$ are frozen (\texttt{requires\_grad=False}), and $\Phi = \{\mathbf{V}_\ell\}_{\ell \in \mathcal{L}}$ is updated by AdamW ($\mathrm{lr} = 0.014$, $\text{weight\_decay} = 0.0$, gradient norm clipped to $1.0$). To guarantee zero drift on inactive slots $j \notin \mathcal{A}_\ell$, \texttt{strict\_sparse\_adam\_step} (1) saves $\mathbf{V}_\ell[j]$ for $j \notin \mathcal{A}_\ell$, (2) zeroes gradients $\nabla_{\mathbf{V}_\ell[j]}$ and AdamW first/second moments (\texttt{exp\_avg}$[j]$, \texttt{exp\_avg\_sq}$[j]$) prior to \texttt{optimizer.step()}, and (3) restores the saved inactive rows $\mathbf{V}_\ell[j]$ verbatim after the step.

@@ -41,3 +41,11 @@ Author Identity for Git Commits: `43aquarius`
 - Drafted `paper_kais/sec4_methodology.tex` (§4.1 Overall Architecture + Fig. 1 diagram, §4.2 RSC Gate, §4.3 Fast Episodic Memory, §4.4 Strictly Masked Sparse Parametric Memory, §4.5 Sleep-Interleaved Archive Replay).
 - Documented 100% code-to-formula correspondence in `paper_kais/PHASE5_2_IMPLEMENTATION_AUDIT.md`.
 - Verified independent compilation (`sec1..sec4`) with zero errors and only expected forward references (`sec:theory`, `sec:setup`).
+
+## Phase 5.2 Targeted Revision (Pending User Review)
+- Applied 5 targeted fixes to `paper_kais/sec4_methodology.tex` and `paper_kais/PHASE5_2_IMPLEMENTATION_AUDIT.md`:
+  1. Major 1: Corrected first-arrival `observe()` behavior ($u_f=1, u_s=\eta, c=1$ immediately upon creation).
+  2. Major 2: Replaced `ceil` with $n_{\mathrm{keep}} = \max(1, \operatorname{round}(\rho_{\mathrm{keep}} |\mathcal{S}_{\mathrm{act}}|))$ matching `select_tfidf_slots` L313.
+  3. Major 3: Clarified `h1_1_kaggle_run.py` loads `config/v6_3_config.json` / `DEFAULT_CONFIG` (identical hyperparameters to `config/v6_6_config.json`).
+  4. Minor 4: Specified `EpisodicEntry` has `key_id`, 8 core fields, and 2 provenance sets (`true_fact_ids`, `true_kinds`).
+  5. Minor 5: Updated `fig:kais_arch` to show RSC gate embedded inside `Fast Episodic Buffer`.
