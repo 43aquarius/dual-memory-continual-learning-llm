@@ -94,3 +94,10 @@ Author Identity for Git Commits: `43aquarius`
 - Added `paper_kais/sec9_conclusion.tex` (Section 9: 6-paragraph restrained academic Conclusion summarizing framework, representative 5-seed/3-seed findings, theoretical scope boundaries, 8 limitations, and future directions).
 - Added `paper_kais/PHASE7_IMPLEMENTATION_AUDIT.md` verifying 100% traceability to Sections 1–8 and Appendix A.
 - Verified full compilation (`sec1`–`sec9` + Appendix A + Bibliography): 28 pages, exit code 0, zero LaTeX/BibTeX warnings, 71 labels with zero duplicates, and zero changes to `v6.6` frozen files or Sections 1–8.
+
+## Phase 8: Springer KAIS Submission Template Assembly (Pending Independent Review)
+- Downloaded and integrated the official Springer Nature LaTeX Authoring Template Version 3.1 (December 2024, `sn-jnl.cls` + `sn-basic.bst`) under `paper_kais/springer_submission/`.
+- Assembled flat single-file `paper_kais/springer_submission/main.tex` integrating Title, Abstract, Keywords, Sections 1–9, Acknowledgements, 8 Springer Declarations, Appendix A, and `references.bib`, with explicit `[TO BE COMPLETED BY AUTHOR]` / `[TO BE CONFIRMED BY AUTHOR]` placeholders for missing author metadata.
+- Adapted wide Section 7 tables to `sidewaystable`, split `eq:total_neural_cost` via `multline`, and adjusted Algorithm 1 float sizing without altering any content, numbers, or proofs.
+- Added `paper_kais/springer_submission/README_SUBMISSION.md` and `paper_kais/PHASE8_IMPLEMENTATION_AUDIT.md`.
+- Verified clean `pdflatex → bibtex → pdflatex → pdflatex` build (35 pages A4, exit code 0, zero undefined references, zero BibTeX warnings) and visual PNG inspection.
