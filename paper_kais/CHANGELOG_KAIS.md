@@ -49,3 +49,8 @@ Author Identity for Git Commits: `43aquarius`
   3. Major 3: Clarified `h1_1_kaggle_run.py` loads `config/v6_3_config.json` / `DEFAULT_CONFIG` (identical hyperparameters to `config/v6_6_config.json`).
   4. Minor 4: Specified `EpisodicEntry` has `key_id`, 8 core fields, and 2 provenance sets (`true_fact_ids`, `true_kinds`).
   5. Minor 5: Updated `fig:kais_arch` to show RSC gate embedded inside `Fast Episodic Buffer`.
+
+## Phase 5.3: Algorithm 1 & Computational Complexity Analysis (Pending User Review)
+- Appended §4.6 (`Algorithm 1: Continual Fact Consolidation with RSC Gating and Sleep-Interleaved Sparse Memory`) and §4.7 (`Computational Complexity Analysis`: Time & Space Complexity) to `paper_kais/sec4_methodology.tex`.
+- Verified every pseudocode step and complexity bound against `kaggle_run/h1_1_kaggle_run.py` in `paper_kais/PHASE5_3_IMPLEMENTATION_AUDIT.md`.
+- Verified independent compilation (`sec1..sec4`) with zero errors and only expected forward references (`sec:theory`, `sec:setup`).

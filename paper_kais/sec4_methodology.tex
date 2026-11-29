@@ -96,3 +96,75 @@ Every $P = 50$ stream steps, \texttt{sleep\_cycle} extracts all newly graduated 
   \label{eq:sleep_steps}
 \end{equation}
 answer-masked cross-entropy optimization steps across mini-batches of size at most $16$. In our ablations, no-replay control arms disable replay ($\mathcal{R}_t = \emptyset$) either without budget matching or with checkpoint-level gradient-step matching (Section~\ref{sec:setup}).
+
+\subsection{End-to-End Consolidation and Inference Procedures}
+\label{subsec:meth_alg}
+Algorithm~1 (\textsc{ContinualFactConsolidation}) summarizes the complete training-time consolidation pipeline, strictly matching the execution order of \texttt{run\_v63\_arm}, \texttt{UnifiedGateBuffer}, \texttt{train\_sleep\_exact\_steps}, and \texttt{strict\_sparse\_adam\_step} in \texttt{kaggle\_run/h1\_1\_kaggle\_run.py}. At inference time (checkpoints and final evaluation), queries pass solely through $f_{\theta_0} + \{\mathcal{M}_\ell\}_{\ell \in \mathcal{L}}$ with greedy decoding (\texttt{do\_sample=False}); neither $\mathcal{B}_t$ nor \texttt{consolidated\_archive} is accessed, and $\Phi$ is not updated.
+
+\begin{figure}[t]
+\centering
+\small
+\begin{tabular}{@{}p{0.97\textwidth}@{}}
+\toprule
+\textbf{Algorithm 1:} Continual Fact Consolidation with RSC Gating and Sleep-Interleaved Sparse Memory \\
+\midrule
+\textbf{Input:} Frozen backbone $f_{\theta_0}$, stream $\{\mathcal{E}_t\}_{t=0}^{T-1}$, background texts $\mathcal{D}_{\mathrm{bg}}$ ($|\mathcal{D}_{\mathrm{bg}}|=80$), RSC params $(\tau_f, \tau_s, \eta, \theta_{\mathrm{cons}})$, sparse memory params $(\mathcal{L}, M, k_{\mathrm{top}}, \gamma, \tau_{\mathrm{mem}}, \rho_{\mathrm{keep}})$, sleep period $P=50$, replay flag \texttt{use\_periodic}, seed $s$. \\
+\textbf{Output:} Trained sparse memory values $\Phi = \{\mathbf{V}_\ell\}_{\ell \in \mathcal{L}}$ and evaluation metrics. \\
+\midrule
+\texttt{ 1:} Initialize random seeds ($s$); load frozen $f_{\theta_0}$ (\texttt{requires\_grad=False}). \\
+\texttt{ 2:} Inject $\{\mathcal{M}_\ell\}_{\ell \in \mathcal{L}}$ at $\mathcal{L}=\{\lfloor 0.5L\rfloor, \lfloor 0.75L\rfloor\}$ with fixed unit-norm $\mathbf{K}_\ell$, zero $\mathbf{V}_\ell$, $\gamma=0.25$, $k_{\mathrm{top}}=8$. \\
+\texttt{ 3:} \textbf{for} each passage $x \in \mathcal{D}_{\mathrm{bg}}$ \textbf{do} forward $x$ once in eval mode to accumulate $\mathbf{b}_\ell \in \mathbb{R}_{\ge 1}^{M}$. \hfill\textit{// 1 forward call/passage} \\
+\texttt{ 4:} Initialize AdamW on $\Phi = \{\mathbf{V}_\ell\}_{\ell \in \mathcal{L}}$ ($\mathrm{lr}=0.014, \text{wd}=0.0$); init $\mathcal{B} \leftarrow \emptyset$, $\mathcal{I}_{\mathrm{cons}} \leftarrow \emptyset$, $\mathcal{A}_{\mathrm{arch}} \leftarrow []$. \\
+\texttt{ 5:} \textbf{for} $t = 0, 1, \dots, T-1$ \textbf{do} \\
+\texttt{ 6:} \quad \textbf{for} each $e \in \mathcal{B}$ \textbf{do} $e.u_f \leftarrow e.u_f e^{-1/\tau_f}$; $e.u_s \leftarrow e.u_s e^{-1/\tau_s}$. \hfill\textit{// \texttt{tick(t)} before \texttt{observe}} \\
+\texttt{ 7:} \quad \textbf{for} each $(r, \mathrm{id}, q, a) \in \mathcal{E}_t$ \textbf{do} \\
+\texttt{ 8:} \quad\quad \textbf{if} $\mathrm{id} \in \mathcal{I}_{\mathrm{cons}}$ \textbf{then continue} \\
+\texttt{ 9:} \quad\quad \textbf{if} $\mathrm{id} \notin \mathcal{B}$ \textbf{then} $\mathcal{B}[\mathrm{id}] \leftarrow \mathrm{EpisodicEntry}(\mathrm{id}, q, a, u_f{=}0, u_s{=}0, c{=}0, \mathrm{ready}{=}0, \mathrm{cons}{=}0)$. \\
+\texttt{10:} \quad\quad $e \leftarrow \mathcal{B}[\mathrm{id}]$; $e.u_s \leftarrow e.u_s + \eta(1 - e.u_f)(1 - e.u_s)$; $e.u_f \leftarrow 1$; $e.c \leftarrow e.c + 1$; $e.t_{\mathrm{last}} \leftarrow t$. \hfill\textit{// \texttt{observe}} \\
+\texttt{11:} \quad\quad \textbf{if} $e.u_s \ge \theta_{\mathrm{cons}}$ \textbf{then} $e.\mathrm{ready} \leftarrow 1$. \\
+\texttt{12:} \quad \textbf{if} $(t + 1) \bmod P = 0$ \textbf{then} \hfill\textit{// periodic \texttt{sleep\_cycle} every $P=50$ steps} \\
+\texttt{13:} \quad\quad $\mathcal{N}_t \leftarrow []$; promote all $e \in \mathcal{B}$ with $e.\mathrm{ready}=1 \land e.\mathrm{cons}=0$: set $e.\mathrm{cons} \leftarrow 1$, append to $\mathcal{N}_t, \mathcal{A}_{\mathrm{arch}}$, add $\mathrm{id}$ to $\mathcal{I}_{\mathrm{cons}}$, pop from $\mathcal{B}$. \\
+\texttt{14:} \quad\quad Evict from $\mathcal{B}$ any remaining unconsolidated entry with $e.u_f < 0.015 \land e.u_s < 0.015$. \hfill\textit{// GC} \\
+\texttt{15:} \quad\quad \textbf{if} $\mathcal{N}_t \neq \emptyset$ \textbf{then} \\
+\texttt{16:} \quad\quad\quad $\mathcal{P}_t \leftarrow \mathcal{A}_{\mathrm{arch}} \setminus \mathcal{N}_t$; $\mathcal{R}_t \leftarrow \emptyset$. \\
+\texttt{17:} \quad\quad\quad \textbf{if} \texttt{use\_periodic} \textbf{and} $\mathcal{P}_t \neq \emptyset$ \textbf{then} sample $n_{\mathrm{rep}} = \min(|\mathcal{P}_t|, \max(4, \operatorname{round}(0.30|\mathcal{P}_t|)))$ items from $\mathcal{P}_t$ into $\mathcal{R}_t$. \\
+\texttt{18:} \quad\quad\quad $\mathcal{C}_t \leftarrow \mathrm{Shuffle}(\mathcal{N}_t \cup \mathcal{R}_t)$; $N_{\mathrm{steps}} \leftarrow \lceil |\mathcal{C}_t| / 16 \rceil \times 18$; partition $\mathcal{C}_t$ into mini-batches of size $\le 16$. \\
+\texttt{19:} \quad\quad\quad \textbf{for} each mini-batch $\mathcal{U}$ with allocated step count $n_{\mathrm{st}}$ \textbf{do} \\
+\texttt{20:} \quad\quad\quad\quad Capture answer-token hidden states in eval mode (fallback: non-padding tokens). \\
+\texttt{21:} \quad\quad\quad\quad For each $\ell \in \mathcal{L}$, route top-$k_{\mathrm{top}}$ slots to form $\mathcal{S}_{\mathrm{act}}$ and batch counts $c_{\mathrm{batch}}$. \\
+\texttt{22:} \quad\quad\quad\quad \textbf{if} $\rho_{\mathrm{keep}} < 1.00$ \textbf{then} keep top $n_{\mathrm{keep}} = \max(1, \operatorname{round}(\rho_{\mathrm{keep}}|\mathcal{S}_{\mathrm{act}}|))$ by $c_{\mathrm{batch}}[j]/\mathbf{b}_\ell[j]^{1.15}$ as $\mathcal{A}_\ell$; \textbf{else} $\mathcal{A}_\ell \leftarrow \mathcal{S}_{\mathrm{act}}$. \\
+\texttt{23:} \quad\quad\quad\quad \textbf{for} $u = 1, \dots, n_{\mathrm{st}}$ \textbf{do} \\
+\texttt{24:} \quad\quad\quad\quad\quad Compute answer-masked CE loss and backpropagate $\nabla_{\mathbf{V}_\ell}$. \\
+\texttt{25:} \quad\quad\quad\quad\quad Zero $\nabla_{\mathbf{V}_\ell[j]}$ ($j \notin \mathcal{A}_\ell$); clip $\|\nabla \Phi\|_2 \le 1.0$; save $\mathbf{V}_\ell[j]$ ($j \notin \mathcal{A}_\ell$). \\
+\texttt{26:} \quad\quad\quad\quad\quad Zero AdamW \texttt{exp\_avg}$[j]$, \texttt{exp\_avg\_sq}$[j]$ ($j \notin \mathcal{A}_\ell$); run \texttt{optimizer.step()}; restore $\mathbf{V}_\ell[j]$ ($j \notin \mathcal{A}_\ell$). \\
+\texttt{27:} \quad\quad\quad\quad Clear $\mathcal{A}_\ell$ ($\forall \ell \in \mathcal{L}$). \\
+\texttt{28:} \quad \textbf{if} $(t+1) \in \{600,1100,1600,2100,2500\}$ \textbf{then} evaluate checkpoint retention (read-only on $f_{\theta_0} + \{\mathcal{M}_\ell\}$). \\
+\texttt{29:} Evaluate final metrics ($\mathrm{F1}_{\mathrm{exact}}, \mathrm{F1}_{\mathrm{wrap}}, \mathrm{F1}_{\mathrm{para}}, \mathrm{F1}_{\mathrm{NQ}}, \mathrm{Acc}_{\mathrm{ARC}}$) on $f_{\theta_0} + \{\mathcal{M}_\ell\}$ without accessing $\mathcal{B}$ or $\mathcal{A}_{\mathrm{arch}}$. \\
+\bottomrule
+\end{tabular}
+\label{alg:consolidation}
+\end{figure}
+
+\subsection{Computational Complexity Analysis}
+\label{subsec:meth_complex}
+We derive the time and space complexity of each system component directly from the implementation above, separating asymptotic bounds of data-structure operations from parameterized transformer forward/backward costs.
+
+\subsubsection{Time Complexity}
+Let $T$ denote the stream horizon ($T=2500$), $B_t = |\mathcal{B}_t|$ the active episodic buffer size at step $t$ ($\bar{B} = \frac{1}{T}\sum_t B_t \le N$), $E = \sum_{t=0}^{T-1}|\mathcal{E}_t|$ total arrival events ($E = 1360$ in our main stream), $A_t = |\mathcal{A}_{\mathrm{arch}}|$ the archive size at step $t$ ($A_t \le N$), $L_m = |\mathcal{L}| = 2$ the number of memory-augmented layers, $M = 2048$ slots per layer, $d$ the backbone hidden dimension, $k_{\mathrm{top}} = 8$, and $S$ the number of non-padding tokens in a mini-batch (bounded by $16 \times 160 = 2560$).
+
+\begin{itemize}
+  \item \textbf{RSC Gate and Fast Episodic Memory:} A single entry update in \texttt{tick} (Eq.~\ref{eq:rsc_tick}) or \texttt{observe} (Eq.~\ref{eq:rsc_hit}) takes $O(1)$ arithmetic operations, and Python dictionary lookup/insertion/deletion takes $O(1)$ average-case time ($O(B_t)$ worst-case under hash collisions). However, \texttt{tick} traverses all $B_t$ active entries at every step $t$, incurring $O(B_t)$ per step and $O(T \bar{B} + E)$ total expected time over the stream. Each periodic \texttt{sleep\_cycle} (executed $\lfloor T/P \rfloor = 50$ times) scans $\mathcal{B}_t$ in $O(B_t)$ expected time.
+  \item \textbf{Sleep-Interleaved Archive Replay Organization:} At each sleep cycle with $\mathcal{N}_t \neq \emptyset$, constructing $\mathcal{P}_t = \mathcal{A}_{\mathrm{arch}} \setminus \mathcal{N}_t$ takes $O(A_t)$ time, sampling $n_{\mathrm{rep}}$ items without replacement via \texttt{random.sample} takes $O(n_{\mathrm{rep}})$ average time, and shuffling $\mathcal{C}_t$ takes $O(|\mathcal{C}_t|)$ time. Across $N_{\mathrm{sleep}} \le \lfloor T/P \rfloor$ active sleep cycles, archive organization incurs $O(\sum_t (A_t + |\mathcal{C}_t|))$ time, which is negligible relative to neural forward/backward passes.
+  \item \textbf{Sparse KV Memory Operations:} For $S$ tokens across $L_m$ layers during a forward pass, computing cosine similarities $\tilde{\mathbf{h}}\tilde{\mathbf{K}}_\ell^\top$ requires $O(L_m S M d)$ operations, top-$k_{\mathrm{top}}$ selection requires $O(L_m S M \log k_{\mathrm{top}})$ (or $O(L_m S M)$ selection), and weighted value aggregation requires $O(L_m S k_{\mathrm{top}} d)$ operations. During slot masking in \texttt{train\_sleep\_exact\_steps}, active slot identification via \texttt{bincount} and \texttt{nonzero} takes $O(L_m (S k_{\mathrm{top}} + M))$, and optional TF-IDF scoring plus top-$n_{\mathrm{keep}}$ selection takes $O(L_m |\mathcal{S}_{\mathrm{act}}| \log n_{\mathrm{keep}})$ (with $|\mathcal{S}_{\mathrm{act}}| \le M$). Crucially, because \texttt{strict\_sparse\_adam\_step} zeroes inactive gradients/moments and restores inactive rows on dense PyTorch tensors rather than hardware-sparse gather/scatter kernels, each optimizer step incurs $O(L_m M d)$ memory-masking work in addition to sparse arithmetic.
+  \item \textbf{Backbone Forward and Backward Training Cost:} Let $C_{\mathrm{fwd}}(B_{\mathrm{sub}}, S_{\mathrm{seq}})$ and $C_{\mathrm{bwd}}(B_{\mathrm{sub}}, S_{\mathrm{seq}})$ denote the transformer forward and backward pass costs for a mini-batch of size $B_{\mathrm{sub}} \le 16$ and sequence length $S_{\mathrm{seq}} \le 160$ (scaling with backbone depth $L$, hidden dimension $d$, attention heads, and MLP width). The total neural compute over the stream is $|\mathcal{D}_{\mathrm{bg}}| \cdot C_{\mathrm{fwd}}(1, S_{\mathrm{bg}}) + \sum_{t \in \mathcal{T}_{\mathrm{act}}} \big[ |\mathcal{B}_{\mathrm{sub}}(t)| C_{\mathrm{fwd}}(B_{\mathrm{sub}}, S_{\mathrm{seq}}) + N_{\mathrm{steps}}(\mathcal{C}_t)\big(C_{\mathrm{fwd}}(B_{\mathrm{sub}}, S_{\mathrm{seq}}) + C_{\mathrm{bwd}}(B_{\mathrm{sub}}, S_{\mathrm{seq}})\big) \big]$, where $\mathcal{T}_{\mathrm{act}}$ is the set of sleep steps with $\mathcal{N}_t \neq \emptyset$. Note that the empirical $8.1\times$ wall-clock speedup observed in our 3-seed ablation reflects reduced gradient-step counts ($690$ vs.\ $5022$) on this specific workload rather than an asymptotic complexity improvement.
+\end{itemize}
+
+\subsubsection{Space Complexity}
+Separating the baseline frozen model from method-introduced storage:
+\begin{enumerate}
+  \item \textbf{Frozen Backbone Parameters ($\theta_0$):} $O(|\theta_0|)$ base model storage (e.g., $1.5\text{B}$ parameters for \texttt{Qwen2.5-1.5B}), which is the baseline footprint rather than overhead added by our method.
+  \item \textbf{Active Episodic Buffer ($\mathcal{B}_t$) and Long-Term Archive ($\mathcal{A}_{\mathrm{arch}}$):} $O(B_t)$ and $O(A_t)$ CPU string/float records, respectively, with $B_t + A_t \le N$ ($N=400$) plus $O(|\mathcal{I}_{\mathrm{cons}}|)$ identifier strings.
+  \item \textbf{Sparse KV Memory Parameters:} $2 L_m M d$ floats for fixed keys $\mathbf{K}_\ell$ and trainable values $\mathbf{V}_\ell$, plus $L_m M$ floats for background counts $\mathbf{b}_\ell$ (for \texttt{Qwen2.5-1.5B} with $L_m=2, M=2048, d=1536$, this totals $\approx 12.6\text{M}$ floats, or $<1\%$ of $|\theta_0|$).
+  \item \textbf{AdamW Optimizer States:} $2 L_m M d$ floats for \texttt{exp\_avg} and \texttt{exp\_avg\_sq} maintained exclusively on $\{\mathbf{V}_\ell\}_{\ell \in \mathcal{L}}$ (zero optimizer state on $\theta_0$ or $\mathbf{K}_\ell$).
+  \item \textbf{Temporary Routing and Activation Tensors:} $O(L_m S M)$ transient similarity/top-$k_{\mathrm{top}}$ buffers and $O(S d)$ captured answer-token hidden states per mini-batch, freed immediately after each sleep sub-batch.
+\end{enumerate}
