@@ -4,17 +4,20 @@ Base Frozen Version: `v6.6` (`master` commit `dedbea6`)
 Target Journal: *Knowledge and Information Systems* (KAIS, Springer)
 Author Identity for Git Commits: `43aquarius`
 
-## Phase 1: Full Repository & KAIS Fit Audit (Completed)
-- Audited `paper/main.tex`, `paper/references.bib`, `README_AUDIT.md`, `config/v6_6_config.json`, `data/v6_6_verified_stats.json`, `kaggle_out_v6_0/`, `kaggle_out_v6_1/`, `kaggle_out_v6_3/`, `kaggle_out_v6_6/`, and `kaggle_run/h1_1_kaggle_run.py`.
+## Phase 1–3: Completed & Approved
+- Phase 1: Audited `v6.6` repository and KAIS Aims & Scope.
+- Phase 2: Designed KAIS structure, RQ1-RQ5 mapping, and `BP-Hard` `v6_0`-only policy.
+- Phase 3: Drafted and verified `paper_kais/sec1_title_abstract_intro.tex`.
 
-## Phase 2: Structure Design, Narrative, RQ1-RQ5 Mapping & BP-Hard Resolution (Approved)
-- Created isolated branch `kais-submission` and directory `paper_kais/`.
-- Approved Title Candidate 1, Problem Formulation math definitions, RQ1-RQ5 split, and BP-Hard `v6_0` 3-seed-only comparison.
+## Phase 4: Related Work & Verified `references.bib`
+- Drafted `paper_kais/sec2_related_work.tex` and `paper_kais/references.bib` (`20d6538`).
 
-## Phase 3: Title, Abstract, Keywords & Introduction (Approved)
-- Drafted and revised `paper_kais/sec1_title_abstract_intro.tex`, verified `NQ-512` `0.1709` within `v6_0`, reordered abstract hierarchy, and scoped 5 contributions.
+## Phase 4 Independent Audit: Minimal Necessary Fixes
 
-## Phase 4: Related Work & Verified `references.bib` (Pending User Review)
-- Verified full arXiv/conference/journal metadata for all 20 entries in `paper_kais/references.bib` (fixed `hu2022lora` -> ICLR 2022, `rolnick2019clear` -> NeurIPS 2019, `wang2024memoryllm` -> ICML 2024, `wang2025mplus` -> ICML 2025, `delange2022survey` -> IEEE TPAMI 2022, `wang2024clsurvey` -> IEEE TPAMI 2024, `parisi2019continual` -> Neural Networks 2019).
-- Drafted `paper_kais/sec2_related_work.tex` (Sections 2.1–2.5 + Table 1 structured comparison across 9 prior methods vs. ours).
-- Passed standalone LaTeX + BibTeX compilation check (zero warnings/errors, zero duplicate keys).
+| 文件位置 | 原内容 | 修改后内容 | 修改原因 | 证据 |
+| :--- | :--- | :--- | :--- | :--- |
+| `paper_kais/references.bib` (`behrouz2024titans`) | `year={2024}` | `year={2025}` | `arXiv:2501.00663` 为 2025 年 1 月公告号 | arXiv `2501.00663` 官方页面 |
+| `paper_kais/sec2_related_work.tex` (§2.3 Titans) | `using gradient-based surprise metrics and momentum` | 补充 attention 短期记忆 + surprise、momentum、adaptive weight-decay forgetting 与 MAC/MAG/MAL 变体 | 避免将 Titans 过度简化为单一指标 | arXiv `2501.00663` 摘要与结构说明 |
+| `paper_kais/sec2_related_work.tex` (§2.3 M+) | `extends this pool with a co-trained per-layer long-term memory retriever` | 补充将短期池移除向量保存至每层 LTM（至多 150k 向量）并检索 | 避免遗漏 M+ 保留驱逐向量至 LTM 的机制 | arXiv `2502.00592` 方法摘要 |
+| `paper_kais/sec2_related_work.tex` (§2.5) | `None of these mechanisms explicitly models...` | `To our knowledge, these cited works do not explicitly formulate...` | 消除不可证伪的全称否定 | 文献审慎表述原则 |
+| `paper_kais/sec2_related_work.tex` (`tab:related_comparison`) | 多处 `Every batch` / `None` / `N/A` | 改为中性表述 `Not explicitly characterized` 及准确机制描述 | 区分“未报告/未研究”与“不具备” | 独立审计标准 |
