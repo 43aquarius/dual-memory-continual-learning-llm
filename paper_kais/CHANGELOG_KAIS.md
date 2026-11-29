@@ -35,3 +35,9 @@ Author Identity for Git Commits: `43aquarius`
 | `paper_kais/sec3_problem_formulation.tex` (§3.2) | 仅简述合成压力测试 | 显式区分 5-seed 主流、3-seed 探索流与门控合成压力模拟 | 避免混淆真实 QA 流与门控模拟流 | `build_independent_cohort_stream` vs `verify_v4_1` |
 | `paper_kais/sec3_problem_formulation.tex` (§3.3) | 未说明推理期是否查询 $\mathcal{B}_t$ | 明确声明 $\mathcal{B}_t$ 仅用于训练准入，不参与推理检索，并写明 `tick -> observe -> sleep_cycle` | 防止误读为推理期检索缓存 | `h1_1_kaggle_run.py` L652–682, L844–849 |
 | `paper_kais/sec3_problem_formulation.tex` (§3.5) | 仅列评估指标 | 明确区分答案掩码交叉熵训练目标、测试期 F1/Acc 指标与事后统计指标 | 避免把 F1 误解为直接优化目标 | `make_answer_masked_batch` L431–445 |
+
+## Phase 5.2: Methodology (`sec4_methodology.tex`, Pending User Review)
+- Verified `kais-submission` HEAD `61b75df` and `v6.6` frozen files untouched.
+- Drafted `paper_kais/sec4_methodology.tex` (§4.1 Overall Architecture + Fig. 1 diagram, §4.2 RSC Gate, §4.3 Fast Episodic Memory, §4.4 Strictly Masked Sparse Parametric Memory, §4.5 Sleep-Interleaved Archive Replay).
+- Documented 100% code-to-formula correspondence in `paper_kais/PHASE5_2_IMPLEMENTATION_AUDIT.md`.
+- Verified independent compilation (`sec1..sec4`) with zero errors and only expected forward references (`sec:theory`, `sec:setup`).
