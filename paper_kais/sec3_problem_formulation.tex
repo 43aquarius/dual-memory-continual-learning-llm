@@ -1,0 +1,64 @@
+% Phase 5.1 Deliverable: Problem Formulation (KAIS Submission)
+% Branch: kais-submission (v6.6 original files remain untouched)
+
+\section{Problem Formulation}
+\label{sec:problem}
+
+\subsection{Continual Fact Acquisition Problem}
+\label{subsec:prob_acq}
+Let $f_{\theta_0}$ denote a pretrained autoregressive language model with frozen backbone parameters $\theta_0$. To support continual factual updates without modifying $\theta_0$, we augment selected transformer layers $\mathcal{L}$ with trainable sparse memory parameters $\Phi = \{\mathbf{V}_\ell\}_{\ell \in \mathcal{L}}$. Rather than optimizing $\Phi$ on every incoming observation, the knowledge system must map a non-stationary stream of factual observations to selective parametric updates that consolidate recurring facts while filtering transient noise and preserving both previously consolidated facts and general model capabilities.
+
+\subsection{Stream and Task Formulation}
+\label{subsec:prob_stream}
+We consider a discrete-time knowledge stream of horizon $T$ steps ($T = 2500$ in our main protocol). At each step $t \in \{0, 1, \dots, T-1\}$, the system receives a (possibly empty) list of arrival events $\mathcal{E}_t = [(r_i, \mathrm{id}_i, q_i, a_i)]$, where $r_i$ denotes the arrival regime, $\mathrm{id}_i$ is a unique fact identifier, $q_i$ is a natural-language question, and $a_i$ is its target answer string.
+
+In each stream instance, $N = 400$ distinct $(q, a)$ pairs are sampled without replacement from a factual question-answering corpus and partitioned into four disjoint arrival regimes parameterized by their repetition count $k$ and inter-arrival gap $\Delta_n = t_n - t_{n-1}$:
+\begin{itemize}
+  \item \textbf{Core ($N_{\mathrm{core}} = 80$, $k = 5$):} Persistent facts arriving at intermediate temporal spacing $\Delta_n \in [45, 105]$ steps (with $t_n$ clamped at $T - 10$). To evaluate long-horizon retention across arrival cohorts, Core facts are divided by initial arrival window into an \emph{early cohort} ($\mathrm{cid} \in [0, 31]$, $t_0 \in [0, 119]$), a \emph{mid cohort} ($\mathrm{cid} \in [32, 55]$, $t_0 \in [620, 1019]$), and a \emph{late cohort} ($\mathrm{cid} \in [56, 79]$, $t_0 \in [1450, 1949]$).
+  \item \textbf{Burst ($N_{\mathrm{burst}} = 80$, $k = 5$):} Transient within-session repetitions starting at $t_0 \in [10, T - 41]$ with short inter-arrival gaps $\Delta_n \in [1, 4]$ steps.
+  \item \textbf{Stale ($N_{\mathrm{stale}} = 80$, $k = 5$):} Low-frequency arrivals starting at $t_0 \in [0, 179]$ with long inter-arrival gaps $\Delta_n \in [480, 560]$ steps (clamped at $T - 10$).
+  \item \textbf{One-off ($N_{\mathrm{one}} = 160$, $k = 1$):} Isolated single-occurrence facts arriving once at $t_0 \in [0, T - 6]$.
+\end{itemize}
+Only Core facts constitute the target set for long-term consolidation; Burst, Stale, and One-off facts act as stream distractors. In addition, our standalone gate stress suite (Section~\ref{sec:theory}) evaluates synthetic streams with shifted gap regimes, including an adversarial medium-burst boundary ($\Delta \in [8, 18]$).
+
+\subsection{Fast Episodic Memory}
+\label{subsec:prob_episodic}
+Before any parametric update occurs, incoming observations enter a key-indexed fast episodic buffer $\mathcal{B}_t = \{e_{\mathrm{id}}\}$. Each active record $e_{\mathrm{id}}$ stores its question-answer pair $(q, a)$, two temporal state variables $(u_f, u_s) \in [0, 1]^2$, an observation counter $c \in \mathbb{Z}_{\ge 0}$, the last arrival step $t_{\mathrm{last}}$, and two binary status flags: $\mathrm{ready} \in \{0, 1\}$ (admission to consolidation) and $\mathrm{cons} \in \{0, 1\}$ (already consolidated into parametric memory). A temporal admission gate updates $(u_f, u_s)$ and sets $\mathrm{ready} \leftarrow 1$ when consolidation criteria are satisfied; ungraduated entries whose states decay below a garbage-collection threshold are evicted during periodic sleep cycles.
+
+\subsection{Sparse Parametric Memory}
+\label{subsec:prob_sparse}
+Long-term factual storage is implemented via parallel sparse key-value modules $\{\mathcal{M}_\ell\}_{\ell \in \mathcal{L}}$ attached to the MLP blocks at layers $\mathcal{L} = \{\lfloor 0.5L \rfloor, \lfloor 0.75L \rfloor\}$. Each module $\mathcal{M}_\ell$ maintains $M = 2048$ fixed unit-normalized random keys $\mathbf{K}_\ell \in \mathbb{R}^{M \times d}$ and zero-initialized trainable values $\mathbf{V}_\ell \in \mathbb{R}^{M \times d}$. Given token hidden states, top-$k = 8$ cosine routing selects active slot indices. To prevent interference with unrelated facts and general capabilities, each optimization step restricts updates to an active slot mask $\mathcal{A}_\ell \subseteq \{1, \dots, M\}$, enforcing exact parameter and optimizer-state invariance on all inactive slots $j \notin \mathcal{A}_\ell$.
+
+\subsection{Knowledge Retention and Forgetting Objectives}
+\label{subsec:prob_obj}
+Given the stream $\mathcal{E}_{0:T-1}$ and held-out capability benchmarks, we evaluate a continual consolidation strategy along four empirical criteria:
+\begin{enumerate}
+  \item \textbf{Multi-Tier Core Recall:} Token-level SQuAD F1 at $t = T$ on exact Core-80 questions ($\mathrm{F1}_{\mathrm{exact}}$), unseen prompt-wrapper templates ($\mathrm{F1}_{\mathrm{wrap}}$), and filtered syntactic/lexical paraphrase candidates ($\mathrm{F1}_{\mathrm{para}}$).
+  \item \textbf{Early-Cohort Retention and Backward Transfer:} Retention on the early Core-32 cohort at intermediate checkpoints $t \in \{600, 1100, 1600, 2100, 2500\}$, summarized by final recall $\mathrm{F1}_{\mathrm{early}}(2500)$ and backward transfer $\mathrm{BWT}_{\mathrm{early}} = \mathrm{F1}_{\mathrm{early}}(2500) - \mathrm{F1}_{\mathrm{early}}(600)$.
+  \item \textbf{General Capability Preservation:} Retention of pre-stream performance on Natural Questions ($\mathrm{F1}_{\mathrm{NQ}}$) and ARC-Easy ($\mathrm{Acc}_{\mathrm{ARC}}$).
+  \item \textbf{Computational Efficiency:} Total gradient optimization steps and wall-clock training time required over the $T$-step stream.
+\end{enumerate}
+
+\subsection{Problem Assumptions and Notation}
+\label{subsec:prob_assump}
+Our formulation rests on three explicit assumptions: (i) the backbone parameters $\theta_0$ remain frozen throughout the stream; (ii) facts in the stream are additive and non-contradictory (conflicting fact overwrites and temporal truth revision are outside the scope of the present experiments); and (iii) arrival events are indexed by discrete stream steps $t$ with observable fact identifiers $\mathrm{id}$. Table~\ref{tab:notation} summarizes the notation used throughout the remainder of the paper.
+
+\begin{table}[t]
+\centering
+\caption{Summary of notation used in the problem formulation, methodology, and theoretical analysis.}
+\label{tab:notation}
+\begin{tabular}{ll}
+\toprule
+Symbol & Definition \\
+\midrule
+$T, t$ & Stream horizon ($T=2500$) and discrete stream step $t \in \{0,\dots,T-1\}$ \\
+$\Delta_n = t_n - t_{n-1}$ & Inter-arrival step gap between consecutive hits of a fact \\
+$\mathcal{B}_t, e_{\mathrm{id}}$ & Fast episodic buffer at step $t$ and episodic entry for fact $\mathrm{id}$ \\
+$u_f, u_s$ & Fast and slow consolidation variables in $[0, 1]$ \\
+$\tau_f, \tau_s, \eta, \theta_{\mathrm{cons}}$ & Fast/slow decay constants, update rate, and consolidation threshold \\
+$\mathcal{L}, M, k$ & Memory-augmented layers ($\lfloor 0.5L\rfloor, \lfloor 0.75L\rfloor$), slots ($2048$), and top-$k$ ($8$) \\
+$\mathbf{K}_\ell, \mathbf{V}_\ell, \mathcal{A}_\ell$ & Fixed keys, trainable values, and active update slot mask at layer $\ell$ \\
+$P, \rho_{\mathrm{rep}}$ & Sleep cycle period ($P=50$) and archive replay ratio ($\rho_{\mathrm{rep}}=0.30, \min 4$) \\
+\bottomrule
+\end{tabular}
+\end{table}
