@@ -1,0 +1,4 @@
+[PASS] Strict Sparse Slot Invariance: phase1_inactive_diff=0.0, phase2_momentum_inactive_diff=0.0
+[PASS] Official SQuAD Multiset F1 & Multi-Alias NQ F1: dup=0.8000, alias=1.0000
+[PASS] Theorem 2 k=2 Analytical Derivative Root: Delta*(2) = 44.927713, du/dDelta(Delta*) = 7.16e-20
+ALL V4.0 UNIT TESTS PASSED!

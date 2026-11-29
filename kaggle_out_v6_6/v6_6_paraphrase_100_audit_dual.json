@@ -1225,5 +1225,12 @@
       "answer_leak": false,
       "annotator1_note": "Verified 1:1 equivalent: preserves target answer ('Switzerland') for 'Which country is divided into cantons?...'."
     }
-  ]
+  ],
+  "blinding_and_independence_protocol": {
+    "annotator_1_role": "Primary Research Audit (anonymized)",
+    "annotator_2_role": "Independent Blind Second-Pass Audit (anonymized)",
+    "blinding_procedure": "Annotator 2 received only the 100 (seed, orig_question, paraphrase, answer) tuples from kaggle_out_v6_3/sample_100_filtered.json without access to Annotator 1's equivalence_label or auditor_note fields.",
+    "rubric_version": "v6.4/v6.6 fixed 3-class rubric (equivalent, meaning_drift, ambiguous) + binary answer_leak check",
+    "note_on_scope": "Co-archived files verify label consistency and inter-annotator agreement (kappa) across the 100-item sample; human annotator independence is documented by this protocol rather than cryptographically attested."
+  }
 }
