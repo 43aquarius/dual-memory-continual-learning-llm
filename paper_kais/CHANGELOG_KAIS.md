@@ -109,3 +109,9 @@ Author Identity for Git Commits: `43aquarius`
 - Converted all 13 `\paragraph{}` headings in `main.tex` to `\noindent\textbf{}` (max 3 numbered levels).
 - Added `Use of AI-assisted tools` disclosure and updated `Declarations` (replacing unverified human-subject exemption, funding, and COI assertions with explicit `[TO BE CONFIRMED BY AUTHOR]` placeholders; removed undergraduate label from `Author contribution`).
 - Verified clean `pdflatex → bibtex → pdflatex → pdflatex` build in `/tmp/kais_p8_1_build/main.pdf` (35 pages A4, exit code 0) and visual PNG inspection.
+
+## Phase 8.2: Methods AI Disclosure & Bibliography Corrections (Pending Independent Review)
+- Added `\subsection{Researcher Attribution and AI-Assisted Tooling}` (`\label{subsec:meth_ai}`) to `paper_kais/sec4_methodology.tex` and `paper_kais/springer_submission/main.tex`, consistent with the end-matter `Use of AI-assisted tools` declaration.
+- Reverted `pattichis2026memini` from `@inproceedings` to `@misc` in both `references.bib` files to accurately reflect ICML 2026 Workshop presentation + `arXiv:2605.05097` without assuming formal proceedings publication.
+- Added verified NeurIPS 2025 pages (`125925--125962`) and DOI (`10.52202/085713-3786`) to `behrouz2024titans` in both `references.bib` files.
+- Verified clean 4-pass compilation in `/tmp/kais_p8_2_build/main.pdf` (35 pages A4, exit code 0, zero BibTeX warnings) and visual PNG inspection.
