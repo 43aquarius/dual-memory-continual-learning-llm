@@ -1,0 +1,51 @@
+% Phase 4 Deliverable: Related Work & Structured Comparison Table (KAIS Submission)
+% Branch: kais-submission (v6.6 original files remain untouched)
+
+\section{Related Work}
+\label{sec:related}
+
+Research on continual fact consolidation in large language models (LLMs) sits at the intersection of five closely related problems: continual learning in neural and language models, memory consolidation via complementary learning systems, sparse and parametric memory architectures, experience replay, and temporal gating for selective knowledge acquisition. Below, we organize prior work by the scientific sub-problem it addresses and clarify how our study differs.
+
+\subsection{Continual Learning in Large Language Models}
+\label{subsec:rw_cl_llm}
+Classical continual learning addresses the stability--plasticity dilemma in sequential task streams, where gradient updates on new distributions overwrite representations needed for prior tasks---a phenomenon known as catastrophic forgetting \citep{parisi2019continual,delange2022survey,wang2024clsurvey}. Traditional continual learning benchmarks typically organize training into discrete task boundaries or class-incremental stages. By contrast, continual learning in deployed LLMs must preserve broad pretrained capabilities (e.g., open-domain question answering and reasoning) while absorbing fine-grained factual knowledge from ongoing streams without explicit task identifiers \citep{memory2026survey,agentcl2026survey}. Parameter-regularization methods such as Elastic Weight Consolidation (EWC) \citep{kirkpatrick2017ewc} penalize drift along high-Fisher-information directions, and parameter-efficient fine-tuning such as LoRA \citep{hu2022lora} restricts adaptation to low-rank subspaces. While both reduce the number of modified weights, dense gradient updates on every incoming observation still cause cumulative interference when facts arrive mixed with transient noise.
+
+\subsection{Memory Consolidation and Complementary Learning Systems}
+\label{subsec:rw_cls}
+Complementary Learning Systems (CLS) theory \citep{mcclelland1995cls} provides a conceptual framework for balancing rapid acquisition and slow structural consolidation by pairing a fast episodic store with a slower parametric learner trained via offline replay. In computational neuroscience, \citet{benna2016synaptic} formalized multi-timescale synaptic consolidation using coupled fast and slow dynamical variables to trade off initial plasticity against long-term retention. Recent work has adapted dual-memory principles to LLMs: \citet{ren2024ilora} introduced I-LoRA, which pairs fast working LoRA weights with slow interpolated LoRA weights via mode connectivity, and \citet{pattichis2026memini} proposed Memini, a conceptual associative-graph design that places coupled Benna--Fusi variables on external graph edges (explicitly presented as an early-stage workshop design without experimental evaluation). Rather than treating biological inspiration as proof of empirical effectiveness, we translate coupled fast--slow dynamics into a discrete-hit temporal gate (RSC) whose band-pass admission behavior can be analyzed directly (Theorems~1--2) and tested under controlled LLM streams.
+
+\subsection{Sparse and Parametric Memory}
+\label{subsec:rw_sparse_mem}
+A growing body of work augments frozen or partially frozen LLMs with dedicated memory parameters to decouple factual storage from backbone weights. \citet{wang2024memoryllm} proposed \textsc{MemoryLLM}, which maintains a latent-space hidden-state memory pool across transformer layers and updates a subset of memory tokens per chunk, while \textsc{M+} \citep{wang2025mplus} extends this pool with a co-trained per-layer long-term memory retriever to retain information beyond 160k tokens. \citet{behrouz2024titans} proposed Titans, which updates a neural long-term memory module at test time using gradient-based surprise metrics and momentum. Most closely related to our parametric layer, \citet{lin2025sparse} introduced sparse memory finetuning, demonstrating that updating only memory-layer slots highly activated by new knowledge relative to pretraining background frequencies substantially reduces forgetting on Natural Questions compared to full finetuning and LoRA. Our work differs in three respects: (1) we attach parallel sparse key-value residual modules with fixed random keys and strictly masked AdamW updates that zero inactive gradients and moments while restoring inactive rows verbatim; (2) we gate *which* facts reach parametric updates using RSC temporal admission; and (3) we empirically evaluate disabling extra TF-IDF slot pruning ($\text{keep}=1.00$ vs.\ $0.65$) across exact, prompt-wrapper, and dual-audited paraphrase queries.
+
+\subsection{Experience Replay and Knowledge Retention}
+\label{subsec:rw_replay}
+Rehearsal-based continual learning mitigates forgetting by interleaving stored past examples with new updates \citep{delange2022survey}. In deep reinforcement learning without task boundaries, \citet{rolnick2019clear} introduced CLEAR, combining on-policy learning on fresh experience with off-policy behavioral cloning on replayed trajectories. In LLM continual fine-tuning, I-LoRA \citep{ren2024ilora} likewise combines dual-memory LoRA interpolation with experience replay across sequential benchmarks. Our Sleep-Interleaved Archive Replay does not claim originality for periodic rehearsal itself; rather, it restricts the replay archive to facts that have already passed RSC temporal admission, and our 5-seed budget-matched $2\times 2$ factorial design isolates the causal interaction between *what* is admitted (RSC vs.\ random gate) and *how* it is rehearsed (periodic archive replay vs.\ matched no-replay) under identical per-checkpoint gradient budgets.
+
+\subsection{Temporal Gating and Selective Knowledge Acquisition}
+\label{subsec:rw_temporal}
+In streaming knowledge environments, not all observations merit consolidation: within-session bursts represent high-frequency transient repetition, whereas one-off or overly stale mentions lack sustained support. Most continual learning and neural memory systems either update on every incoming batch \citep{kirkpatrick2017ewc,lin2025sparse}, drop latent memory tokens randomly \citep{wang2024memoryllm,wang2025mplus}, or trigger updates via instantaneous gradient surprise \citep{behrouz2024titans}. None of these mechanisms explicitly models inter-arrival time gaps $\Delta = t_n - t_{n-1}$ to implement a band-pass filter that suppresses both short-gap bursts and long-gap stale arrivals. While a simple hard-window counter (\texttt{BP-Hard}) can also enforce minimum and maximum gap bounds, our RSC formulation provides a continuous-time two-variable refractory-saturated gate with closed-form band-pass conditions; empirically, in our 3-seed same-pipeline ablation, no statistically significant difference was observed between RSC and \texttt{BP-Hard} ($p=0.3110$), making RSC's primary distinction its analytical tractability rather than empirical superiority over hard-window gating.
+
+\begin{table*}[t]
+\centering
+\caption{Structured comparison of representative continual learning and memory consolidation methods against our system. ``N/A'' indicates a mechanism not specified or not applicable in the original study.}
+\label{tab:related_comparison}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lllllll}
+\toprule
+Method / Study & Memory Representation & Knowledge Admission & Temporal Dynamics & Replay Mechanism & Parameter Update Strategy & Main Limitation Relevant to This Study \\
+\midrule
+EWC \citep{kirkpatrick2017ewc} & Shared dense weights & Every batch & N/A & None & Fisher-regularized dense SGD/Adam & No temporal noise filtering; shared weight interference \\
+CLEAR \citep{rolnick2019clear} & Trajectory buffer + dense net & Every step & N/A & Uniform trajectory replay & On/off-policy dense updates & Replays unfiltered stream experiences \\
+LoRA \citep{hu2022lora} & Low-rank adapters ($A, B$) & Every batch & N/A & Optional / external & Dense low-rank updates & No built-in temporal gate or slot isolation \\
+I-LoRA \citep{ren2024ilora} & Dual LoRA ($\theta_w, \theta_l$) & Task/batch stream & Interpolation ($\lambda$) & Experience replay & Fast/slow LoRA interpolation & Designed for task sequences without $\Delta$-gap gating \\
+\textsc{MemoryLLM} \citep{wang2024memoryllm} & Latent hidden-state pool & Every chunk & Random token eviction & None (latent pool) & Self-update subset of pool & Struggles beyond 20k tokens; no $\Delta$-gap filtering \\
+\textsc{M+} \citep{wang2025mplus} & Short-term + LTM vector pool & Every chunk & Age-ordered LTM eviction & Retrieved LTM tokens & LoRA + co-trained retriever & Latency/eviction trade-offs; no burst-vs-core gating \\
+Titans \citep{behrouz2024titans} & Neural long-term memory & Gradient surprise & Momentum + decay & N/A & Test-time gradient updates & Surprise-driven, not inter-arrival gap band-pass \\
+Sparse Memory FT \citep{lin2025sparse} & Memory layer KV slots & Every fact batch & N/A & None & Top-$k$ + TF-IDF slot masking & No temporal admission gate or archive replay \\
+Memini \citep{pattichis2026memini} & External directed graph & Edge-weight dynamics & Coupled Benna--Fusi & N/A & External graph only & Conceptual workshop design; no experimental eval \\
+\textbf{Ours (RSC + Sparse KV)} & Fast buffer + sparse KV ($M=2048$) & RSC band-pass ($\theta_{\mathrm{cons}}$) & Coupled $(u_f, u_s)$ over $\Delta$ & Periodic $P=50$ archive ($30\%$) & Strictly masked sparse AdamW & Tested at 1.5B--1.7B scale; no conflict resolution \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
