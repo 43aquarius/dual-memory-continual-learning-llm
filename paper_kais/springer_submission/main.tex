@@ -20,11 +20,10 @@
 
 \title[Selective Continual Fact Consolidation in LLMs]{Selective Continual Fact Consolidation in Large Language Models via Band-Pass Temporal Gating and Sleep-Interleaved Sparse Memory}
 
-\author*[1]{\fnm{[Author Full Name]} \sur{}}
-\email{[Corresponding Email]}
-%% ORCID: [TO BE COMPLETED BY AUTHOR]
+\author*[1]{\fnm{Chang} \sur{Tan}}
+\email{aquars43@foxmail.com}
 
-\affil*[1]{\orgdiv{School of Economics and Management}, \orgname{Dalian University of Technology}, \orgaddress{\city{[City]}, \postcode{[Postcode]}, \country{[Country]}}}
+\affil*[1]{\orgdiv{School of Economics and Management}, \orgname{Dalian University of Technology}, \orgaddress{\city{Dalian}, \postcode{116024}, \country{China}}}
 
 \abstract{Deploying large language models (LLMs) over non-stationary knowledge streams requires consolidating recurring facts into long-term storage while filtering transient bursts and stale noise, without degrading general capabilities. Updating parameters on every observation wastes compute and accelerates catastrophic forgetting. We address this tension by coupling a \textbf{Refractory-Saturated Consolidation (RSC)} temporal band-pass gate with a fast episodic buffer, strictly masked sparse key-value memory ($M=2048$ slots at layers $L/2$ and $3L/4$), and sleep-interleaved archive replay on a frozen \texttt{Qwen2.5-1.5B} backbone. Across five TriviaQA streams ($T=2500$, $\mathrm{df}=4$), sleep replay improves Early-32 retention by \textbf{$+48.78$\,pp} over checkpoint-matched no-replay ($p_{\mathrm{Holm}}=0.0125$) and yields a $+32.92$\,pp budget-matched $2\times 2$ Gate $\times$ Replay synergy at $t=1100$ ($p_{\mathrm{Holm}}=0.0055$). On the same five seeds, disabling extra TF-IDF slot pruning ($\text{keep}=1.00$ vs.\ $0.65$) improves unseen prompt-wrapper F1 by \textbf{$+17.07$\,pp} ($0.8001$ vs.\ $0.6294$, $p_{\mathrm{Holm}}=0.0221$) and shows a $+8.04$\,pp directional trend on 765 audited paraphrase candidates ($0.4064$ vs.\ $0.3259$, raw $p=0.0287$, $p_{\mathrm{Holm}}=0.0579$), which is not Holm-significant and trails exact-string recall ($0.8740$). In a 3-seed same-pipeline \texttt{v6.0} gate ablation ($\mathrm{df}=2$), RSC reduces gate-ablation training time by \textbf{$8.06\times$} ($12.45$\,m vs.\ $100.34$\,m ungated) while preserving NQ-512 ($0.1720$ vs.\ $0.1709$ initial and $0.1293$ ungated), with no significant difference against a hard-window band-pass gate ($p=0.3110$). Exploratory 3-seed replications on SciQ ($+12.46$\,pp Core, $p_{\mathrm{Holm}}=0.0201$) and \texttt{SmolLM2-1.7B} ($+31.88$\,pp Core, $p_{\mathrm{Holm}}=0.0206$) show directional support, while larger backbones and conflicting updates remain open.}
 
@@ -335,7 +334,7 @@ We explicitly separate persistent storage across the stream from transient peak 
 
 \subsection{Researcher Attribution and AI-Assisted Tooling}
 \label{subsec:meth_ai}
-The human author conceived the research problem, designed the experimental protocols and evaluation suites, made all modeling and statistical decisions, and verified all reported empirical numbers and mathematical proofs. During implementation and manuscript preparation, AI-assisted tools ([TO BE CONFIRMED BY AUTHOR: specify exact AI tool names and versions]) were used in an assistive capacity for code implementation and debugging support, experiment pipeline and statistical verification scripting, mathematical proof checking, and English manuscript drafting, editing, and \LaTeX{} formatting. AI tools did not independently design, execute, or validate the study and are not authors; full responsibility for the methodology, data, analyses, and conclusions rests solely with the human author (consistent with the end-matter declaration).
+The human author conceived the research problem, designed the experimental protocols and evaluation suites, made all modeling and statistical decisions, and verified all reported empirical numbers and mathematical proofs. During implementation and manuscript preparation, the AI-assisted tool Gemini was used in an assistive capacity for code implementation and debugging support, experiment pipeline and statistical verification scripting, mathematical proof checking, and English manuscript drafting, editing, and \LaTeX{} formatting. AI tools did not independently design, execute, or validate the study and are not authors; full responsibility for the methodology, data, analyses, and conclusions rests solely with the human author (consistent with the end-matter declaration).
 
 \section{Theoretical Analysis of Band-Pass Consolidation}
 \label{sec:theory}
@@ -653,22 +652,22 @@ Overall, this paper provides an empirically grounded, reproducible framework for
 \backmatter
 
 \bmhead{Acknowledgements}
-[TO BE COMPLETED BY AUTHOR: Add acknowledgements if applicable, or state ``Not applicable.'']
+Not applicable.
 
 \bmhead{Use of AI-assisted tools}
-During the preparation of this work, AI-assisted tools were used for code implementation and debugging support, experiment pipeline and statistical verification scripting, mathematical proof checking, and English manuscript drafting, editing, and LaTeX formatting ([TO BE CONFIRMED BY AUTHOR: specify exact AI tool names, versions, and scope of use]). AI tools are not listed as authors; the human author takes full responsibility for the research design, experimental decisions, verification of all reported results, and final manuscript content.
+During the preparation of this work, the AI-assisted tool Gemini was used for code implementation and debugging support, experiment pipeline and statistical verification scripting, mathematical proof checking, and English manuscript drafting, editing, and \LaTeX{} formatting. AI tools are not listed as authors; the human author takes full responsibility for the research design, experimental decisions, verification of all reported results, and final manuscript content.
 
 \section*{Declarations}
 
 \begin{itemize}
-\item \textbf{Funding:} [TO BE CONFIRMED BY AUTHOR: Specify grant/funding sources, or confirm ``No external funding was received for this study.'']
-\item \textbf{Conflict of interest / Competing interests:} [TO BE CONFIRMED BY AUTHOR: Disclose any competing interests, or confirm ``The author declares no competing interests.'']
-\item \textbf{Ethics approval and consent to participate:} [TO BE CONFIRMED BY AUTHOR: Although the primary benchmarks and LLM-generated paraphrases are non-human-subject datasets, the 100-item paraphrase audit involved two human annotators (\texttt{annotator\_1} and \texttt{annotator\_2}). Specify annotator roles, whether informed consent, compensation, or personal data collection occurred, and whether institutional ethics approval or formal exemption applies.]
-\item \textbf{Consent for publication:} [TO BE CONFIRMED BY AUTHOR: Specify whether applicable, or confirm ``Not applicable.'']
-\item \textbf{Data availability:} Experimental configurations, verification scripts, aggregated statistics, per-question predictions, and the 100-item dual-annotator paraphrase audit records are archived in the public project repository (\url{https://github.com/43aquarius/dual-memory-continual-learning-llm}, release \texttt{v6.6}; [TO BE CONFIRMED BY AUTHOR: confirm permanent archival link/DOI if required]).
+\item \textbf{Funding:} No external funding was received for this study.
+\item \textbf{Conflict of interest / Competing interests:} The author declares no competing interests.
+\item \textbf{Ethics approval and consent to participate:} Not applicable for human-subject experimentation: the primary benchmarks and LLM-generated paraphrases are non-human-subject datasets, and the 100-item paraphrase quality audit was conducted by two annotators on an informed, voluntary, and unpaid basis without collection of personal data; institutional ethics review was not required.
+\item \textbf{Consent for publication:} Not applicable.
+\item \textbf{Data availability:} Experimental configurations, verification scripts, aggregated statistics, per-question predictions, and the 100-item dual-annotator paraphrase audit records are archived in the public project repository (\url{https://github.com/43aquarius/dual-memory-continual-learning-llm}, release \texttt{v6.6}).
 \item \textbf{Materials availability:} Not applicable.
-\item \textbf{Code availability:} The experiment runner, verification scripts, and manuscript source files are archived in the public project repository (\url{https://github.com/43aquarius/dual-memory-continual-learning-llm}; [TO BE CONFIRMED BY AUTHOR: confirm repository state and license prior to submission]).
-\item \textbf{Author contribution:} Single-author manuscript: [Author Full Name] conceived the study, designed and executed the experiments, performed the theoretical and statistical analyses, and wrote the manuscript.
+\item \textbf{Code availability:} The experiment runner, verification scripts, and manuscript source files are archived in the public project repository (\url{https://github.com/43aquarius/dual-memory-continual-learning-llm}) under the MIT License.
+\item \textbf{Author contribution:} Single-author manuscript: Chang Tan conceived the study, designed and executed the experiments, performed the theoretical and statistical analyses, and wrote the manuscript.
 \end{itemize}
 
 \begin{appendices}

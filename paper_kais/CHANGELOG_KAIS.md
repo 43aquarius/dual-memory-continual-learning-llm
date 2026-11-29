@@ -115,3 +115,9 @@ Author Identity for Git Commits: `43aquarius`
 - Reverted `pattichis2026memini` from `@inproceedings` to `@misc` in both `references.bib` files to accurately reflect ICML 2026 Workshop presentation + `arXiv:2605.05097` without assuming formal proceedings publication.
 - Added verified NeurIPS 2025 pages (`125925--125962`) and DOI (`10.52202/085713-3786`) to `behrouz2024titans` in both `references.bib` files.
 - Verified clean 4-pass compilation in `/tmp/kais_p8_2_build/main.pdf` (35 pages A4, exit code 0, zero BibTeX warnings) and visual PNG inspection.
+
+## Final Submission Assembly (Author-Confirmed Details Applied)
+- Added `LICENSE` (MIT License, Copyright 2026 Chang Tan) to repository root.
+- Applied author-confirmed details to `paper_kais/springer_submission/main.tex` and `paper_kais/sec4_methodology.tex`: Chang Tan (`aquars43@foxmail.com`), School of Economics and Management, Dalian University of Technology, Dalian, 116024, China (no ORCID), Gemini AI disclosure, Funding (none), Competing Interests (none), Ethics/Annotator consent/unpaid details, and MIT License availability.
+- Redacted personal email from `paper_kais/PHASE8_2_REMEDIATION_AUDIT.md`.
+- Verified clean 4-pass compilation (`35` pages A4, zero remaining placeholders, zero undefined references/citations).

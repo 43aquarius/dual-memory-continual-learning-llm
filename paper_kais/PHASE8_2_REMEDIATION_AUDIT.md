@@ -29,4 +29,4 @@
 - **编译命令**：在 `/tmp/kais_p8_2_build` 执行 `pdflatex → bibtex → pdflatex → pdflatex`（共 4 遍确认交叉引用稳定），退出码 `0`。
 - **BibTeX 检查**：零警告、零错误，20 条文献全部解析无重复 key，两份 `references.bib` 内容逐字节一致（`diff` = 0）。
 - **PDF 检查**：35 页 A4（595.276 × 841.89 pts），全部 Type 1 字体已完整嵌入；已通过 `pdftoppm` 渲染并检查第 1、13、14、29、31、33、35 页。
-- **尚未由代码提交的作者补充信息（已记录待后续确认授权后写入）**：用户在本轮对话中补充了作者姓名（Chang Tan）、邮箱（`aquars43@foxmail.com`）、单位地址（Dalian University of Technology），以及 Funding、Competing Interests 与标注者知情无报酬、无需伦理审批的说明；依据 Phase 8.2 严格禁止修改作者信息与 Declarations 的范围限制，本阶段未改动上述字段，已记录待后续专门阶段写入。
+- **尚未由代码提交的作者补充信息（已记录待后续确认授权后写入）**：用户在本轮对话中补充了作者姓名（Chang Tan）、邮箱（已按隐私要求脱敏）、单位地址（Dalian University of Technology），以及 Funding、Competing Interests 与标注者知情无报酬、无需伦理审批的说明；依据 Phase 8.2 严格禁止修改作者信息与 Declarations 的范围限制，本阶段未改动上述字段，已记录待后续专门阶段写入。
