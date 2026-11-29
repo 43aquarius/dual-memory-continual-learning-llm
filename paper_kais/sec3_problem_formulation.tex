@@ -10,7 +10,7 @@ Let $f_{\theta_0}$ denote a pretrained autoregressive language model with frozen
 
 \subsection{Stream and Task Formulation}
 \label{subsec:prob_stream}
-We distinguish three experimental stream settings in this paper: (1) our main 5-seed and confirmatory LLM QA streams ($T = 2500$ steps, $N = 400$ facts); (2) our 3-seed exploratory cross-dataset (SciQ) and cross-family (\texttt{SmolLM2-1.7B}) LLM QA replications ($T = 2500$ steps, $N = 400$ facts); and (3) a standalone, gate-only 6-scenario synthetic stress simulation (Section~\ref{sec:theory}) that tests temporal gating dynamics without LLM training.
+We distinguish three experimental stream settings in this paper: (1) our main five-seed LLM QA streams ($T = 2500$ steps, $N = 400$ facts); (2) our 3-seed exploratory cross-dataset (SciQ) and cross-family (\texttt{SmolLM2-1.7B}) LLM QA replications ($T = 2500$ steps, $N = 400$ facts); and (3) a standalone, gate-only 6-scenario synthetic stress simulation (Section~\ref{sec:theory}) that tests temporal gating dynamics without LLM training.
 
 In the LLM QA stream formulation, at each step $t \in \{0, 1, \dots, T-1\}$, the system receives a (possibly empty) list of arrival events $\mathcal{E}_t = [(r_i, \mathrm{id}_i, q_i, a_i)]$, where $r_i$ denotes the arrival regime, $\mathrm{id}_i$ is a unique fact identifier, $q_i$ is a natural-language question, and $a_i$ is its target answer string. In each stream instance, $N = 400$ distinct $(q, a)$ pairs are sampled without replacement from the source QA dataset and partitioned into four disjoint arrival regimes parameterized by repetition count $k$ and inter-arrival gap $\Delta_n = t_n - t_{n-1}$:
 \begin{itemize}

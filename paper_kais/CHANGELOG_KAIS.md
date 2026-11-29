@@ -101,3 +101,11 @@ Author Identity for Git Commits: `43aquarius`
 - Adapted wide Section 7 tables to `sidewaystable`, split `eq:total_neural_cost` via `multline`, and adjusted Algorithm 1 float sizing without altering any content, numbers, or proofs.
 - Added `paper_kais/springer_submission/README_SUBMISSION.md` and `paper_kais/PHASE8_IMPLEMENTATION_AUDIT.md`.
 - Verified clean `pdflatex → bibtex → pdflatex → pdflatex` build (35 pages A4, exit code 0, zero undefined references, zero BibTeX warnings) and visual PNG inspection.
+
+## Phase 8.1: Independent Audit Remediation & Submission Compliance Fixes (Pending Independent Review)
+- Eliminated all remaining `confirmatory` wording across `sec1_title_abstract_intro.tex`, `sec3_problem_formulation.tex`, and `springer_submission/main.tex` (`grep` = 0).
+- Compressed Abstract to 220 raw / 228 plain-text words (within KAIS 150–250 word limit) while preserving all core statistics, scope boundaries, and limitations.
+- Verified all 20 BibTeX entries via Crossref/OpenAlex/OpenReview: updated `ren2024ilora` (ICASSP 2025, `10.1109/ICASSP49660.2025.10889361`), `behrouz2024titans` (NeurIPS 2025), `pattichis2026memini` (ICML 2026 Workshop), and added DOIs for `joshi2017triviaqa` and `kwiatkowski2019nq`.
+- Converted all 13 `\paragraph{}` headings in `main.tex` to `\noindent\textbf{}` (max 3 numbered levels).
+- Added `Use of AI-assisted tools` disclosure and updated `Declarations` (replacing unverified human-subject exemption, funding, and COI assertions with explicit `[TO BE CONFIRMED BY AUTHOR]` placeholders; removed undergraduate label from `Author contribution`).
+- Verified clean `pdflatex → bibtex → pdflatex → pdflatex` build in `/tmp/kais_p8_1_build/main.pdf` (35 pages A4, exit code 0) and visual PNG inspection.

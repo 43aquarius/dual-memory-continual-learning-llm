@@ -26,7 +26,7 @@
 
 \affil*[1]{\orgdiv{School of Economics and Management}, \orgname{Dalian University of Technology}, \orgaddress{\city{[City]}, \postcode{[Postcode]}, \country{[Country]}}}
 
-\abstract{Deploying large language models (LLMs) over non-stationary knowledge streams requires a selective acquisition mechanism: models must consolidate recurring factual knowledge into long-term parametric storage while filtering out transient within-session bursts and stale noise, without overwriting prior knowledge or degrading general capabilities. Standard continual learning approaches typically treat every incoming observation as a direct trigger for parameter updates, creating an acute tension between rapid adaptation, computational overhead, and catastrophic forgetting. We address this problem by coupling a continuous-time \textbf{Refractory-Saturated Consolidation (RSC)} temporal band-pass gate with a fast episodic buffer, strictly masked sparse key-value memory ($M=2048$ slots at layers $L/2$ and $3L/4$), and sleep-interleaved archive replay on a frozen \texttt{Qwen2.5-1.5B} backbone. Across 5 randomly sampled TriviaQA confirmatory streams ($T=2500$ steps, $\mathrm{df}=4$), sleep-interleaved replay improves Early-32 retention by \textbf{$+48.78$\,pp} over checkpoint-matched no-replay (within-family $p_{\mathrm{Holm}}=0.0125$) and establishes a $+32.92$\,pp budget-matched $2\times 2$ Gate $\times$ Replay synergy at $t=1100$ ($p_{\mathrm{Holm}}=0.0055$). Across the same 5 seeds, disabling extra TF-IDF slot pruning ($\text{keep}=1.00$ vs.\ $0.65$) improves unseen prompt-wrapper F1 by \textbf{$+17.07$\,pp} ($0.8001$ vs.\ $0.6294$, $p_{\mathrm{Holm}}=0.0221$) and yields a positive directional trend on 765 audited LLM-generated syntactic/lexical paraphrase candidates ($0.4064$ vs.\ $0.3259$, raw $p=0.0287$, $p_{\mathrm{Holm}}=0.0579$), which is not Holm-significant at $\alpha=0.05$ and remains below exact-string recall ($0.8740$). In a separate 3-seed same-pipeline ablation ($\mathrm{df}=2$), RSC band-pass gating reduces wall-clock training time by \textbf{8.1$\times$} ($12.45$\,m vs.\ $100.34$\,m ungated) while preserving general question answering on NQ-512 ($0.1720$ RSC final vs.\ $0.1709$ pre-stream initial and $0.1293$ ungated final), whereas no statistically significant difference was observed against a hard-window band-pass gate ($p=0.3110$). Exploratory 3-seed replications on SciQ ($+12.46$\,pp Core, $p_{\mathrm{Holm}}=0.0201$) and \texttt{SmolLM2-1.7B} ($+31.88$\,pp Core, $p_{\mathrm{Holm}}=0.0206$) show consistent directional trends, while scaling to larger backbones and resolving conflicting knowledge updates remain open challenges.}
+\abstract{Deploying large language models (LLMs) over non-stationary knowledge streams requires consolidating recurring facts into long-term storage while filtering transient bursts and stale noise, without degrading general capabilities. Updating parameters on every observation wastes compute and accelerates catastrophic forgetting. We address this tension by coupling a \textbf{Refractory-Saturated Consolidation (RSC)} temporal band-pass gate with a fast episodic buffer, strictly masked sparse key-value memory ($M=2048$ slots at layers $L/2$ and $3L/4$), and sleep-interleaved archive replay on a frozen \texttt{Qwen2.5-1.5B} backbone. Across five TriviaQA streams ($T=2500$, $\mathrm{df}=4$), sleep replay improves Early-32 retention by \textbf{$+48.78$\,pp} over checkpoint-matched no-replay ($p_{\mathrm{Holm}}=0.0125$) and yields a $+32.92$\,pp budget-matched $2\times 2$ Gate $\times$ Replay synergy at $t=1100$ ($p_{\mathrm{Holm}}=0.0055$). On the same five seeds, disabling extra TF-IDF slot pruning ($\text{keep}=1.00$ vs.\ $0.65$) improves unseen prompt-wrapper F1 by \textbf{$+17.07$\,pp} ($0.8001$ vs.\ $0.6294$, $p_{\mathrm{Holm}}=0.0221$) and shows a $+8.04$\,pp directional trend on 765 audited paraphrase candidates ($0.4064$ vs.\ $0.3259$, raw $p=0.0287$, $p_{\mathrm{Holm}}=0.0579$), which is not Holm-significant and trails exact-string recall ($0.8740$). In a 3-seed same-pipeline \texttt{v6.0} gate ablation ($\mathrm{df}=2$), RSC reduces gate-ablation training time by \textbf{$8.06\times$} ($12.45$\,m vs.\ $100.34$\,m ungated) while preserving NQ-512 ($0.1720$ vs.\ $0.1709$ initial and $0.1293$ ungated), with no significant difference against a hard-window band-pass gate ($p=0.3110$). Exploratory 3-seed replications on SciQ ($+12.46$\,pp Core, $p_{\mathrm{Holm}}=0.0201$) and \texttt{SmolLM2-1.7B} ($+31.88$\,pp Core, $p_{\mathrm{Holm}}=0.0206$) show directional support, while larger backbones and conflicting updates remain open.}
 
 \keywords{Continual fact consolidation, Selective knowledge acquisition, Temporal band-pass gating, Sparse parametric memory, Experience replay, Large language models}
 
@@ -43,7 +43,7 @@ We investigate this problem by studying \textbf{selective continual fact consoli
 \begin{enumerate}
   \item \textbf{Theoretical Characterization of Refractory-Saturated Consolidation (RSC):} We formulate RSC as a two-timescale discrete-hit temporal band-pass gate and derive closed-form conditions under which persistent intermediate-gap arrivals accumulate above transient bursts and stale arrivals (Theorems~1--2, characterizing single-fact uniform-gap gate dynamics with analytical proofs for $k=2$ unimodality and numerical verification for $k \in \{3,\dots,10\}$, rather than global system convergence).
   \item \textbf{Algorithmic Integration of Four-Layer Selective Consolidation:} We couple a fast episodic buffer (\texttt{UnifiedGateBuffer}), RSC temporal admission, strictly masked sparse key-value memory layers ($M=2048$ slots, top-$k=8$ routing, zeroing inactive gradients and AdamW moments), and periodic sleep-interleaved archive replay ($P=50$ steps, $30\%$ replay).
-  \item \textbf{Controlled 5-Seed Confirmatory Disentanglement and 3-Seed Efficiency Ablation:} Across 5 random TriviaQA streams ($\mathrm{df}=4$), we isolate the budget-matched $2\times 2$ Gate $\times$ Replay synergy ($+32.92$\,pp at $t=1100$, $p_{\mathrm{Holm}}=0.0055$) and show that disabling extra TF-IDF slot pruning significantly improves prompt-wrapper robustness ($+17.07$\,pp, $p_{\mathrm{Holm}}=0.0221$) while revealing an honest gap on semantic paraphrase queries ($0.4064$ vs.\ $0.8740$ exact recall; $p_{\mathrm{Holm}}=0.0579$). In a separate 3-seed same-pipeline ablation ($\mathrm{df}=2$), band-pass gating achieves an $8.1\times$ wall-clock speedup over ungated updates while preserving NQ-512.
+  \item \textbf{Controlled Five-Seed Factorial Analysis and Three-Seed Efficiency Ablation:} Across 5 random TriviaQA streams ($\mathrm{df}=4$), we isolate the budget-matched $2\times 2$ Gate $\times$ Replay synergy ($+32.92$\,pp at $t=1100$, $p_{\mathrm{Holm}}=0.0055$) and show that disabling extra TF-IDF slot pruning significantly improves prompt-wrapper robustness ($+17.07$\,pp, $p_{\mathrm{Holm}}=0.0221$) while revealing an honest gap on semantic paraphrase queries ($0.4064$ vs.\ $0.8740$ exact recall; $p_{\mathrm{Holm}}=0.0579$). In a separate 3-seed same-pipeline ablation ($\mathrm{df}=2$), band-pass gating achieves an $8.1\times$ wall-clock speedup over ungated updates while preserving NQ-512.
   \item \textbf{Exploratory Cross-Benchmark and Cross-Family Replications:} We report exploratory 3-seed replications on SciQ ($+12.46$\,pp Core) and \texttt{SmolLM2-1.7B} ($+31.88$\,pp Core), explicitly scoped as directional evidence rather than universal cross-model generalization.
   \item \textbf{Reproducible Audit and Dual-Annotator Paraphrase Verification:} We provide a self-contained audit package with pinned model revisions, per-question predictions, SHA-256 manifests, and a 100-item dual-annotator blind paraphrase audit ($\kappa=0.6583$ three-class, $\kappa=0.7506$ binary).
 \end{enumerate}
@@ -106,7 +106,7 @@ Let $f_{\theta_0}$ denote a pretrained autoregressive language model with frozen
 
 \subsection{Stream and Task Formulation}
 \label{subsec:prob_stream}
-We distinguish three experimental stream settings in this paper: (1) our main 5-seed and confirmatory LLM QA streams ($T = 2500$ steps, $N = 400$ facts); (2) our 3-seed exploratory cross-dataset (SciQ) and cross-family (\texttt{SmolLM2-1.7B}) LLM QA replications ($T = 2500$ steps, $N = 400$ facts); and (3) a standalone, gate-only 6-scenario synthetic stress simulation (Section~\ref{sec:theory}) that tests temporal gating dynamics without LLM training.
+We distinguish three experimental stream settings in this paper: (1) our main five-seed LLM QA streams ($T = 2500$ steps, $N = 400$ facts); (2) our 3-seed exploratory cross-dataset (SciQ) and cross-family (\texttt{SmolLM2-1.7B}) LLM QA replications ($T = 2500$ steps, $N = 400$ facts); and (3) a standalone, gate-only 6-scenario synthetic stress simulation (Section~\ref{sec:theory}) that tests temporal gating dynamics without LLM training.
 
 In the LLM QA stream formulation, at each step $t \in \{0, 1, \dots, T-1\}$, the system receives a (possibly empty) list of arrival events $\mathcal{E}_t = [(r_i, \mathrm{id}_i, q_i, a_i)]$, where $r_i$ denotes the arrival regime, $\mathrm{id}_i$ is a unique fact identifier, $q_i$ is a natural-language question, and $a_i$ is its target answer string. In each stream instance, $N = 400$ distinct $(q, a)$ pairs are sampled without replacement from the source QA dataset and partitioned into four disjoint arrival regimes parameterized by repetition count $k$ and inter-arrival gap $\Delta_n = t_n - t_{n-1}$:
 \begin{itemize}
@@ -227,10 +227,10 @@ To store consolidated facts without altering the frozen backbone $\theta_0$, \te
 \end{equation}
 where $\mathbf{x} \in \mathbb{R}^{B \times S \times d}$ denotes the layer input hidden states and $\gamma = 0.25$ is a fixed residual scale. Inside each \texttt{SparseKeyValueMemoryLayer} $\mathcal{M}_\ell$, $M = 2048$ fixed unit-normalized random keys $\mathbf{K}_\ell \in \mathbb{R}^{M \times d}$ (\texttt{requires\_grad=False}) are paired with zero-initialized trainable values $\mathbf{V}_\ell \in \mathbb{R}^{M \times d}$.
 
-\paragraph{Sparse Retrieval (Forward Pass).}
+\noindent\textbf{Sparse Retrieval (Forward Pass).}
 For each token hidden vector $\mathbf{h} \in \mathbb{R}^d$, let $\tilde{\mathbf{h}} = \mathbf{h}/\|\mathbf{h}\|_2$ and $\tilde{\mathbf{K}}_\ell[j] = \mathbf{K}_\ell[j]/\|\mathbf{K}_\ell[j]\|_2$. Top-$k_{\mathrm{top}} = 8$ routing selects indices $\mathcal{I}(\mathbf{h}) = \mathrm{TopK}_{k_{\mathrm{top}}}(\tilde{\mathbf{h}} \tilde{\mathbf{K}}_\ell^\top)$ with cosine scores $s_j = \tilde{\mathbf{h}}^\top \tilde{\mathbf{K}}_\ell[j]$. Attention weights $w_j = \mathrm{softmax}_j(\tau_{\mathrm{mem}} s_j)$ with temperature $\tau_{\mathrm{mem}} = 12.0$ produce the memory residual $\sum_{j \in \mathcal{I}(\mathbf{h})} w_j \mathbf{V}_\ell[j]$.
 
-\paragraph{Background Calibration and Optional TF-IDF Slot Masking.}
+\noindent\textbf{Background Calibration and Optional TF-IDF Slot Masking.}
 Before stream training, a single calibration pass over $80$ \texttt{wikitext-2-raw-v1} passages, with one model forward call per passage, accumulates background slot activation counts $\mathbf{b}_\ell \in \mathbb{R}_{\ge 1}^{M}$. During each consolidation mini-batch, we capture answer-token hidden states in evaluation mode (falling back to all non-padding tokens if the answer mask is empty), collect the union of top-$k_{\mathrm{top}}$ routed slots $\mathcal{S}_{\mathrm{act}}$ and their batch counts $c_{\mathrm{batch}}[j]$, and score each active slot by:
 \begin{equation}
   \mathrm{score}_{\mathrm{tfidf}}(j) = \frac{c_{\mathrm{batch}}[j]}{\big(\mathbf{b}_\ell[j]\big)^{1.15}}, \qquad j \in \mathcal{S}_{\mathrm{act}}.
@@ -243,7 +243,7 @@ The active update mask $\mathcal{A}_\ell$ retains the top
 \end{equation}
 slots (using Python's \texttt{round()} cast to integer), where $\rho_{\mathrm{keep}} = 0.65$ applies TF-IDF pruning and $\rho_{\mathrm{keep}} = 1.00$ disables extra pruning (retaining all active slots $\mathcal{S}_{\mathrm{act}}$).
 
-\paragraph{Strictly Isolated Parameter and Optimizer-State Updates.}
+\noindent\textbf{Strictly Isolated Parameter and Optimizer-State Updates.}
 Backbone parameters $\theta_0$ are frozen (\texttt{requires\_grad=False}), and $\Phi = \{\mathbf{V}_\ell\}_{\ell \in \mathcal{L}}$ is updated by AdamW ($\mathrm{lr} = 0.014$, $\text{weight\_decay} = 0.0$, gradient norm clipped to $1.0$). To guarantee zero drift on inactive slots $j \notin \mathcal{A}_\ell$, \texttt{strict\_sparse\_adam\_step} (1) saves $\mathbf{V}_\ell[j]$ for $j \notin \mathcal{A}_\ell$, (2) zeroes gradients $\nabla_{\mathbf{V}_\ell[j]}$ and AdamW first/second moments (\texttt{exp\_avg}$[j]$, \texttt{exp\_avg\_sq}$[j]$) prior to \texttt{optimizer.step()}, and (3) restores the saved inactive rows $\mathbf{V}_\ell[j]$ verbatim after the step.
 
 \subsection{Sleep-Interleaved Archive Replay}
@@ -360,7 +360,7 @@ During $I(t)=0$, Eq.~\eqref{eq:diffusive_ode} admits a slow eigenvalue $-\lambda
 ($21.5769$ steps at $\tau_f=4, c=0.06$; proof in Appendix~\ref{app:proofs}).
 \end{theorem}
 
-\paragraph{Scope Distinction.}
+\noindent\textbf{Scope Distinction.}
 Theorem~\ref{thm:autonomous} characterizes the autonomous ceiling of the linear coupled ODE~\eqref{eq:diffusive_ode} in the absence of inputs; it serves as a theoretical motivation for decoupling fast and slow timescales. In contrast, the implemented algorithm in \texttt{UnifiedGateBuffer} replaces symmetric diffusive coupling ($c > 0$) with per-step exponential decay (\texttt{tick}, Eq.~\ref{eq:rsc_tick}) and discrete refractory-saturated hit updates (\texttt{observe}, Eq.~\ref{eq:rsc_hit}). Consequently, Theorem~\ref{thm:autonomous} does not constitute a global convergence or retention guarantee for the full four-layer continual learning system.
 
 \subsection{Discrete Hit-Update Dynamics and Band-Pass Condition (Theorem 2)}
@@ -386,7 +386,7 @@ Over the continuous positive real-gap parameterization $\Delta \in (0, \infty)$,
 \end{enumerate}
 \end{theorem}
 
-\paragraph{Analytical Proof vs.\ Numerical Verification Boundary.}
+\noindent\textbf{Analytical Proof vs.\ Numerical Verification Boundary.}
 In Theorem~\ref{thm:bandpass}, the closed-form trajectory~\eqref{eq:rsc_closed}, the necessary and sufficient condition~\eqref{eq:bandpass_cond} on $\Delta \in (0,\infty)$, and the uniqueness of the positive maximizer $\Delta^*(2)$ for $k=2$ are established \emph{analytically}. For higher repetition counts $k \in \{3, \dots, 10\}$, unimodality of $u_s(k;\Delta)$ is \emph{numerically checked} across $192$ parameter tuples (and verified at the experimental parameters $\tau_f=12.0, \tau_s=450.0, \eta=0.22$), rather than proved analytically for arbitrary $k \ge 3$.
 
 \begin{figure}[t]
@@ -412,20 +412,20 @@ This section describes the models, datasets, continual stream construction, comp
 \subsection{Backbone Models and Datasets}
 \label{subsec:setup_models_datasets}
 
-\paragraph{Primary Backbone and Stream Dataset.}
+\noindent\textbf{Primary Backbone and Stream Dataset.}
 Our primary experiments use the frozen \texttt{Qwen/Qwen2.5-1.5B} language model \citep{qwen2025qwen25} (pinned HuggingFace revision \texttt{8faed761d45a263340a0528343f099c05c9a4323}). Continual factual streams are constructed from \texttt{TriviaQA} (\texttt{rc.nocontext} split) \citep{joshi2017triviaqa}. For each random seed, we sample $400$ distinct factual question--answer pairs partitioned into $80$ Core, $80$ Burst, $80$ Stale, and $160$ One-off facts. Background TF-IDF calibration (Section~\ref{subsec:meth_sparse}) uses $80$ passages from \texttt{wikitext-2-raw-v1}.
 
-\paragraph{General Capability Retention Benchmarks.}
+\noindent\textbf{General Capability Retention Benchmarks.}
 To measure whether continual fact consolidation degrades pre-existing knowledge or reasoning, we evaluate every trained model on two held-out general benchmarks:
 \begin{itemize}
   \item \textbf{NQ-512:} $512$ validation questions from Natural Questions \citep{kwiatkowski2019nq}, evaluated by open-ended generative token F1.
   \item \textbf{ARC-256:} $256$ multiple-choice science questions from the AI2 Reasoning Challenge \citep{clark2018arc}, evaluated by length-normalized sequence log-likelihood accuracy.
 \end{itemize}
 
-\paragraph{Generalization Probes (Wrappers and Paraphrases).}
+\noindent\textbf{Generalization Probes (Wrappers and Paraphrases).}
 Beyond exact-question recall, we evaluate Core facts under two out-of-surface-form probes: (1) \textbf{Prompt-Wrapper}, which wraps each Core question in unseen deterministic prompt templates, and (2) \textbf{Clean Semantic Paraphrase}, generated offline using \texttt{Qwen/Qwen2.5-1.5B-Instruct} (revision \texttt{989aa7980e4cf806f80c7fef2b1adb7bc71aa306}, greedy decoding, \texttt{max\_new\_tokens}=140) and filtered by automated quality and answer-leakage checks. Across the $5$ primary seeds ($42, 101, 202, 303, 404$), this yields $162, 153, 151, 146,$ and $153$ clean paraphrase candidates respectively ($765$ total, verified via SHA-256 manifest).
 
-\paragraph{Exploratory Transfer Suites.}
+\noindent\textbf{Exploratory Transfer Suites.}
 To probe directional behavior beyond the primary TriviaQA/\texttt{Qwen2.5-1.5B} setting, we include two exploratory $3$-seed ($\{42, 101, 202\}$) replications: (1) a cross-dataset stream on \texttt{allenai/sciq} (\textbf{SciQ}) with \texttt{Qwen2.5-1.5B}, and (2) a cross-family backbone replication on \texttt{HuggingFaceTB/SmolLM2-1.7B} over TriviaQA streams. Because each suite uses only $3$ seeds, we treat both strictly as exploratory directional evidence rather than claims of universal cross-model or cross-task generalization.
 
 \subsection{Continual Learning Stream Construction}
@@ -453,13 +453,13 @@ To avoid conflating results across mismatched compute budgets or code pipelines,
 \subsection{Evaluation Metrics and Statistical Protocol}
 \label{subsec:setup_metrics}
 
-\paragraph{QA and General Capability Metrics.}
+\noindent\textbf{QA and General Capability Metrics.}
 For TriviaQA, SciQ, and NQ-512, answers are generated with greedy decoding (\texttt{max\_new\_tokens}=16, truncated at the first newline) and scored by SQuAD-style normalized token F1 (\texttt{squad\_token\_f1}, taking the maximum over gold answer aliases when available). We report \textbf{Core Exact F1}, \textbf{Early-32 F1} (the earliest $32$ Core facts), \textbf{Prompt-Wrapper F1}, and \textbf{Clean Semantic Paraphrase F1}. Long-term retention is summarized by \textbf{Backward Transfer (BWT)}, defined as $\mathrm{Early\text{-}32}(t=2500) - \mathrm{Early\text{-}32}(t=600)$. For ARC-256, we report multiple-choice accuracy under length-normalized choice log-likelihood.
 
-\paragraph{Efficiency and Gate Metrics.}
+\noindent\textbf{Efficiency and Gate Metrics.}
 We record total wall-clock runtime (minutes per stream), cumulative sparse gradient steps (\texttt{grad\_steps}), and gate admission precision/recall with respect to the $80$ ground-truth Core facts.
 
-\paragraph{Statistical Testing and Human Annotation.}
+\noindent\textbf{Statistical Testing and Human Annotation.}
 All paired comparisons use two-sided paired $t$-tests across random seeds ($\mathrm{df}=4$ for $5$-seed suites, $\mathrm{df}=2$ for $3$-seed suites). The verification suite computes and archives the full set of statistics—per-seed differences, mean difference, $t$-statistic, $95\%$ $t$-confidence interval, Cohen's $d_z$, raw $p$-value, and Holm--Bonferroni adjusted $p_{\mathrm{Holm}}$ within each test family ($\alpha = 0.05$)—whereas the main text of Section~\ref{sec:results} reports mean differences, $t$-statistics, and $p_{\mathrm{Holm}}$ (or raw $p$ where noted), together with $95\%$ confidence intervals and $d_z$ for key primary comparisons. For the $100$-item blind paraphrase audit, two independent annotators classify each item into \emph{equivalent}, \emph{meaning\_drift}, or \emph{ambiguous}, and check for answer leakage; we report $3$-class and binary (\emph{equivalent} vs.\ non-\emph{equivalent}) percent agreement and Cohen's $\kappa$.
 
 \subsection{Implementation Details and Reproducibility}
@@ -467,7 +467,7 @@ All paired comparisons use two-sided paired $t$-tests across random seeds ($\mat
 
 Sparse memory layers are attached to the FFN output projections at layers $\lfloor L/2 \rfloor$ and $\lfloor 3L/4 \rfloor$ with $M=2048$ slots, top-$k_{\mathrm{top}}=8$ routing, residual scale $\alpha_{\mathrm{res}}=0.25$, TF-IDF keep ratio $\rho_{\mathrm{keep}}=0.65$ (or $1.00$ in the no-pruning ablation), background power $\gamma_{\mathrm{bg}}=1.15$, and strict sparse AdamW masking (\texttt{memory\_lr}=$0.014$, weight decay $0.0$). RSC uses $\tau_f=12.0$, $\tau_s=450.0$, $\eta=0.22$, and $\theta_{\mathrm{cons}}=0.45$. Sleep replay triggers every $P=50$ steps with replay ratio $\rho_{\mathrm{rep}}=0.30$, mini-batch size $B_{\mathrm{sub}}=16$, and $S_{\mathrm{sub}}=18$ optimization steps per batch.
 
-\paragraph{Configuration Provenance and Execution Environment.}
+\noindent\textbf{Configuration Provenance and Execution Environment.}
 As audited in Section~\ref{sec:method}, \texttt{kaggle\_run/h1\_1\_kaggle\_run.py} prioritizes loading \texttt{config/v6\_3\_config.json} (with \texttt{DEFAULT\_CONFIG} fallback), whose hyperparameter values are identical to \texttt{config/v6\_6\_config.json}; the \texttt{v6.6} release represents a frozen verification, dual-annotator audit, and documentation consolidation over the raw \texttt{v6.3} and historical outputs rather than a new GPU training run. The primary \texttt{v6.3} generalization suite ran on an NVIDIA Tesla T4 GPU under PyTorch \texttt{2.11.0+cu130}, Transformers \texttt{5.20.2}, Datasets \texttt{4.8.5}, and NumPy \texttt{2.1.3}. Exact per-run software environment logs for earlier \texttt{v5.x}/\texttt{v6.0} Kaggle runs beyond the recorded Kaggle Tesla T4 JSON outputs are not separately archived in metadata and are therefore not extrapolated.
 
 \section{Experimental Results}
@@ -649,19 +649,22 @@ Overall, this paper provides an empirically grounded, reproducible framework for
 \backmatter
 
 \bmhead{Acknowledgements}
-Not applicable (or to be completed by the author if applicable).
+[TO BE COMPLETED BY AUTHOR: Add acknowledgements if applicable, or state ``Not applicable.'']
+
+\bmhead{Use of AI-assisted tools}
+During the preparation of this work, AI-assisted tools were used for code implementation and debugging support, experiment pipeline and statistical verification scripting, mathematical proof checking, and English manuscript drafting, editing, and LaTeX formatting ([TO BE CONFIRMED BY AUTHOR: specify exact AI tool names, versions, and scope of use]). AI tools are not listed as authors; the human author takes full responsibility for the research design, experimental decisions, verification of all reported results, and final manuscript content.
 
 \section*{Declarations}
 
 \begin{itemize}
-\item \textbf{Funding:} [TO BE CONFIRMED BY AUTHOR: No external funding was received for this study.]
-\item \textbf{Conflict of interest / Competing interests:} [TO BE CONFIRMED BY AUTHOR: The author declares no competing interests.]
-\item \textbf{Ethics approval and consent to participate:} Not applicable (this study evaluates publicly available benchmark datasets and synthetic LLM-generated paraphrases without human-subject experimentation).
-\item \textbf{Consent for publication:} Not applicable.
-\item \textbf{Data availability:} Experimental configurations, verification scripts, aggregated statistics, per-question predictions, and the 100-item dual-annotator paraphrase audit records are archived in the project repository (\url{https://github.com/43aquarius/dual-memory-continual-learning-llm}, release \texttt{v6.6}; [TO BE CONFIRMED BY AUTHOR: confirm public repository accessibility prior to submission]).
+\item \textbf{Funding:} [TO BE CONFIRMED BY AUTHOR: Specify grant/funding sources, or confirm ``No external funding was received for this study.'']
+\item \textbf{Conflict of interest / Competing interests:} [TO BE CONFIRMED BY AUTHOR: Disclose any competing interests, or confirm ``The author declares no competing interests.'']
+\item \textbf{Ethics approval and consent to participate:} [TO BE CONFIRMED BY AUTHOR: Although the primary benchmarks and LLM-generated paraphrases are non-human-subject datasets, the 100-item paraphrase audit involved two human annotators (\texttt{annotator\_1} and \texttt{annotator\_2}). Specify annotator roles, whether informed consent, compensation, or personal data collection occurred, and whether institutional ethics approval or formal exemption applies.]
+\item \textbf{Consent for publication:} [TO BE CONFIRMED BY AUTHOR: Specify whether applicable, or confirm ``Not applicable.'']
+\item \textbf{Data availability:} Experimental configurations, verification scripts, aggregated statistics, per-question predictions, and the 100-item dual-annotator paraphrase audit records are archived in the public project repository (\url{https://github.com/43aquarius/dual-memory-continual-learning-llm}, release \texttt{v6.6}; [TO BE CONFIRMED BY AUTHOR: confirm permanent archival link/DOI if required]).
 \item \textbf{Materials availability:} Not applicable.
-\item \textbf{Code availability:} The experiment runner, verification scripts, and manuscript source files are archived in the project repository (\url{https://github.com/43aquarius/dual-memory-continual-learning-llm}; [TO BE CONFIRMED BY AUTHOR: confirm public repository accessibility prior to submission]).
-\item \textbf{Author contribution:} Single-author manuscript: [Author Full Name] (undergraduate student, School of Economics and Management, Dalian University of Technology) conceived the study, designed and executed the experiments, performed the theoretical and statistical analyses, and wrote the manuscript.
+\item \textbf{Code availability:} The experiment runner, verification scripts, and manuscript source files are archived in the public project repository (\url{https://github.com/43aquarius/dual-memory-continual-learning-llm}; [TO BE CONFIRMED BY AUTHOR: confirm repository state and license prior to submission]).
+\item \textbf{Author contribution:} Single-author manuscript: [Author Full Name] conceived the study, designed and executed the experiments, performed the theoretical and statistical analyses, and wrote the manuscript.
 \end{itemize}
 
 \begin{appendices}
