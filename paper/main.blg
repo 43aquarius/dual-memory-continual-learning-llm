@@ -3,47 +3,44 @@ Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
 The top-level auxiliary file: main.aux
 The style file: plainnat.bst
 Database file #1: references.bib
-Warning--string name "july" is undefined
---line 122 of file references.bib
-You've used 13 entries,
+You've used 17 entries,
             2773 wiz_defined-function locations,
-            683 strings with 8688 characters,
-and the built_in function-call counts, 8999 in all, are:
-= -- 694
-> -- 957
-< -- 2
-+ -- 319
-- -- 306
-* -- 880
-:= -- 1472
-add.period$ -- 48
-call.type$ -- 13
-change.case$ -- 141
-chr.to.int$ -- 13
-cite$ -- 26
-duplicate$ -- 221
-empty$ -- 462
-format.name$ -- 323
-if$ -- 1783
+            709 strings with 10633 characters,
+and the built_in function-call counts, 13963 in all, are:
+= -- 1065
+> -- 1608
+< -- 3
++ -- 536
+- -- 519
+* -- 1399
+:= -- 2298
+add.period$ -- 63
+call.type$ -- 17
+change.case$ -- 224
+chr.to.int$ -- 17
+cite$ -- 34
+duplicate$ -- 309
+empty$ -- 619
+format.name$ -- 540
+if$ -- 2745
 int.to.chr$ -- 1
 int.to.str$ -- 1
-missing$ -- 3
-newline$ -- 82
-num.names$ -- 52
-pop$ -- 297
+missing$ -- 5
+newline$ -- 104
+num.names$ -- 68
+pop$ -- 467
 preamble$ -- 1
-purify$ -- 128
+purify$ -- 207
 quote$ -- 0
-skip$ -- 271
+skip$ -- 406
 stack$ -- 0
-substring$ -- 119
-swap$ -- 15
-text.length$ -- 0
+substring$ -- 186
+swap$ -- 32
+text.length$ -- 1
 text.prefix$ -- 0
 top$ -- 0
-type$ -- 143
+type$ -- 187
 warning$ -- 0
-while$ -- 42
+while$ -- 62
 width$ -- 0
-write$ -- 184
-(There was 1 warning)
+write$ -- 239
